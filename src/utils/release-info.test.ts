@@ -16,6 +16,7 @@ function movieReq(overrides: Partial<MovieReq> = {}): MovieReq {
     release_dates: { results: [] },
     release_date: "1999-10-15",
     original_language: "en",
+    origin_country: ["US"],
     production_countries: [{ iso_3166_1: "US" }],
     credits: { cast: [], crew: [] },
     videos: { results: [] },

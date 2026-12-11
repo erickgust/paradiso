@@ -143,6 +143,6 @@ test("/550 shows the country and original language", async ({ page }) => {
   const crew = page.locator("section:has(h2:has-text('Detalhes')) dl");
   await expect(crew.locator("dt", { hasText: "País · Idioma" })).toBeVisible();
   await expect(crew.locator("div:has(> dt:has-text('País · Idioma')) > dd")).toHaveText(
-    /^.+ · Inglês$/,
+    "Estados Unidos · Inglês",
   );
 });

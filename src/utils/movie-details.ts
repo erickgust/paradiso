@@ -73,10 +73,7 @@ export function toMovieDetails(movie: MovieReq, genreList: Array<Genre>): MovieD
     trailer: selectTrailer(movie.videos.results),
     ageRestriction: releaseInfo.certification,
     country: releaseInfo.country,
-    origin: movieOrigin(
-      movie.production_countries.at(0)?.iso_3166_1 ?? "",
-      movie.original_language,
-    ),
+    origin: movieOrigin(movie.origin_country.at(0) ?? "", movie.original_language),
     releaseDate,
     year: releaseDate.slice(-4),
     duration,

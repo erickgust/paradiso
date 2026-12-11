@@ -35,6 +35,7 @@ function movieReq(overrides: Partial<MovieReq> = {}): MovieReq {
     },
     release_date: "1999-10-15",
     original_language: "en",
+    origin_country: ["US"],
     production_countries: [{ iso_3166_1: "US" }],
     credits: {
       cast: Array.from({ length: 20 }, (_, index) => ({
@@ -117,10 +118,18 @@ describe("toMovieDetails", () => {
     expect(toMovieDetails(movie, genreList)).toMatchObject({ releaseDate: "", year: "" });
   });
 
+  it("names the country of origin, not the first production country", () => {
+    const movie = movieReq({
+      production_countries: [{ iso_3166_1: "DE" }, { iso_3166_1: "US" }],
+      origin_country: ["US"],
+    });
+
+    expect(toMovieDetails(movie, genreList).origin).toBe("Estados Unidos · Inglês");
+  });
+
   it("has no origin when TMDB has no country and an unknown language", () => {
     expect(
-      toMovieDetails(movieReq({ production_countries: [], original_language: "xx" }), genreList)
-        .origin,
+      toMovieDetails(movieReq({ origin_country: [], original_language: "xx" }), genreList).origin,
     ).toBe("");
   });
 
