@@ -92,7 +92,7 @@ test("/550 defers the trailer thumbnail and recommendation posters", async ({ pa
 
   const poster = page.locator("section:has(h2:has-text('Descubra mais')) article img").first();
   await expect(poster).toHaveAttribute("loading", "lazy");
-  await expect(poster).toHaveAttribute("srcset", / 342w/);
+  await expect(poster).toHaveAttribute("srcset", / 440w/);
 });
 
 test("a movie that failed to load can be retried", async ({ page }) => {

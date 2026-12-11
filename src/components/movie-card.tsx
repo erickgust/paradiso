@@ -32,7 +32,7 @@ export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCa
       >
         {posterPath !== null ? (
           <img
-            src={tmdbImageUrl("w342", posterPath)}
+            src={tmdbImageUrl("w440_and_h660_bestv2", posterPath)}
             srcSet={tmdbPosterSrcSet(posterPath)}
             sizes="(min-width: 1024px) 316px, (min-width: 768px) 33vw, 50vw"
             alt=""

@@ -252,8 +252,8 @@ function MovieDetails() {
         <div className="relative aspect-2/3 overflow-hidden bg-ink md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none">
           {movie.posterPath !== null ? (
             <img
-              src={tmdbImageUrl("w500", movie.posterPath)}
-              srcSet={`${tmdbPosterSrcSet(movie.posterPath)}, ${tmdbImageUrl("w780", movie.posterPath)} 780w`}
+              src={tmdbImageUrl("w600_and_h900_bestv2", movie.posterPath)}
+              srcSet={`${tmdbPosterSrcSet(movie.posterPath)}, ${tmdbImageUrl("w880_and_h1320_bestv2", movie.posterPath)} 880w`}
               sizes="(min-width: 1024px) 456px, (min-width: 768px) 384px, 100vw"
               alt={`Pôster de ${movie.title}`}
               className="size-full object-cover"

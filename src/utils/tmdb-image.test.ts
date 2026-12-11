@@ -10,7 +10,7 @@ describe("tmdbImageUrl", () => {
 describe("tmdbPosterSrcSet", () => {
   it("offers the poster widths a card can use", () => {
     expect(tmdbPosterSrcSet("/abc.jpg")).toBe(
-      "https://image.tmdb.org/t/p/w185/abc.jpg 185w, https://image.tmdb.org/t/p/w342/abc.jpg 342w, https://image.tmdb.org/t/p/w500/abc.jpg 500w",
+      "https://image.tmdb.org/t/p/w220_and_h330_bestv2/abc.jpg 220w, https://image.tmdb.org/t/p/w440_and_h660_bestv2/abc.jpg 440w, https://image.tmdb.org/t/p/w600_and_h900_bestv2/abc.jpg 600w",
     );
   });
 });

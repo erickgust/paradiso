@@ -242,7 +242,7 @@ test("cards load posters sized for the card, lazily", async ({ page }) => {
 
   for (const poster of await posters.all()) {
     await expect(poster).toHaveAttribute("loading", "lazy");
-    await expect(poster).toHaveAttribute("srcset", / 185w, .* 342w, .* 500w$/);
+    await expect(poster).toHaveAttribute("srcset", / 220w, .* 440w, .* 600w$/);
   }
 });
 
