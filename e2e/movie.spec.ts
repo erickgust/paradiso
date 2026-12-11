@@ -193,3 +193,13 @@ test("/550 shows up to three TMDB reviews, rendered on the server", async ({ pag
     expect(href).toMatch(/^https:\/\/www\.themoviedb\.org\/review\//);
   }
 });
+
+for (const width of [375, 1440]) {
+  test(`/550 shows the TMDB score at 64px at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/550");
+
+    const score = page.getByRole("img", { name: /^Nota no TMDB:/ }).filter({ visible: true });
+    await expect(score.locator("span").nth(1)).toHaveCSS("font-size", "64px");
+  });
+}

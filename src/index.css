@@ -40,9 +40,9 @@
   --text-heading: 2.5rem;
   --text-heading--line-height: 1.1;
   --text-heading--letter-spacing: -0.025em;
-  --text-score: 4rem;
-  --text-score--line-height: 1.05;
-  --text-score--letter-spacing: -0.03em;
+  --text-score-lg: 4rem;
+  --text-score-lg--line-height: 1.05;
+  --text-score-lg--letter-spacing: -0.03em;
   --text-poster-sm: 1.25rem;
   --text-poster-sm--line-height: 0.95;
   --text-poster-sm--letter-spacing: -0.03em;

@@ -58,13 +58,12 @@ function MovieDetailsPending() {
 
 type FactProps = {
   label: string;
-  className?: string;
   children: React.ReactNode;
 };
 
-function Fact({ label, className = "", children }: FactProps) {
+function Fact({ label, children }: FactProps) {
   return (
-    <div className={`flex flex-col gap-1.5 ${className}`}>
+    <div className="flex flex-col gap-1.5">
       <dt className="cap text-muted">{label}</dt>
       <dd className="text-value">{children}</dd>
     </div>
@@ -110,7 +109,7 @@ function Score({ movie, className = "" }: ScoreProps) {
       <span className="cap" aria-hidden="true">
         TMDB
       </span>
-      <span className="text-heading lg:text-score" aria-hidden="true">
+      <span className="text-score-lg" aria-hidden="true">
         {movie.userRating}
       </span>
       <span className="cap" aria-hidden="true">
@@ -135,9 +134,8 @@ function Rating({ movie }: { movie: MovieDetailsData }) {
 }
 
 function GenreLinks({ movie }: { movie: MovieDetailsData }) {
-  return movie.genres.map((genre, index) => (
-    <span key={genre.id}>
-      {index > 0 && ", "}
+  return movie.genres.map((genre) => (
+    <span key={genre.id} className="block">
       <Link
         to="/"
         search={{ genres: [genre.id] }}
@@ -163,16 +161,25 @@ function MovieDetails() {
   const { data: movie } = useSuspenseQuery(movieQueryOptions(movieId));
   const castList = useRef<HTMLUListElement>(null);
 
-  const director = movie.crew.find((credit) => credit.job === "Direção")?.names.join(", ") ?? "";
+  const directors = movie.crew.find((credit) => credit.job === "Direção")?.names ?? [];
   const caption = [movie.genres[0]?.name, movie.year].filter(Boolean).join(" · ");
   const trailerUrl = movie.trailer && `https://www.youtube.com/watch?v=${movie.trailer.key}`;
 
-  const facts = [
-    director !== "" && (
-      <Fact key="director" label="Direção">
-        {director}
-      </Fact>
-    ),
+  const directorFact = directors.length > 0 && (
+    <Fact label="Direção">
+      {directors.map((name) => (
+        <span key={name} className="block">
+          {name}
+        </span>
+      ))}
+    </Fact>
+  );
+  const genresFact = movie.genres.length > 0 && (
+    <Fact label="Gêneros">
+      <GenreLinks movie={movie} />
+    </Fact>
+  );
+  const shortFacts = [
     movie.releaseDate !== "" && (
       <Fact key="release" label="Lançamento">
         {movie.releaseDate}
@@ -229,7 +236,10 @@ function MovieDetails() {
           </div>
 
           <div className="grid grid-cols-2 lg:hidden">
-            <dl className="flex flex-col gap-4.5 pr-4">{facts}</dl>
+            <dl className="flex flex-col gap-4.5 pr-4">
+              {directorFact}
+              {shortFacts}
+            </dl>
             <div className="flex flex-col gap-4.5 border-l border-rule pl-4">
               {movie.userRating !== null && <Score movie={movie} />}
               <dl className="flex flex-col gap-4.5">
@@ -242,11 +252,7 @@ function MovieDetails() {
                     ))}
                   </Fact>
                 )}
-                {movie.genres.length > 0 && (
-                  <Fact label="Gêneros">
-                    <GenreLinks movie={movie} />
-                  </Fact>
-                )}
+                {genresFact}
               </dl>
             </div>
           </div>
@@ -262,22 +268,21 @@ function MovieDetails() {
           )}
 
           <div
-            className={`border-t border-rule pt-2.5 lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-12 ${movie.overview === "" ? "hidden" : ""}`}
+            className={`border-t border-rule pt-2.5 lg:grid lg:gap-2.5 min-[90rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] min-[90rem]:gap-6 ${movie.overview === "" ? "hidden" : ""}`}
           >
             {movie.overview !== "" && (
-              <div className="flex flex-col gap-2.5 lg:gap-3">
+              <div className="flex flex-col gap-2.5 lg:gap-3 lg:border-b lg:border-rule lg:pb-8 min-[90rem]:border-r min-[90rem]:border-b-0 min-[90rem]:pr-6 min-[90rem]:pb-0">
                 <span className="cap text-muted">Sinopse</span>
-                <p className="text-lg leading-snug lg:text-xl">{movie.overview}</p>
+                <p className="text-lg leading-snug">{movie.overview}</p>
               </div>
             )}
-            <dl className="hidden content-start gap-6 lg:grid lg:grid-cols-2">
-              {facts}
-              {movie.genres.length > 0 && (
-                <Fact label="Gêneros" className="col-span-2">
-                  <GenreLinks movie={movie} />
-                </Fact>
-              )}
-            </dl>
+            <div className="hidden content-start gap-6 lg:grid lg:grid-cols-2">
+              <dl className="flex flex-col gap-6">
+                {directorFact}
+                {genresFact}
+              </dl>
+              <dl className="flex flex-col gap-6">{shortFacts}</dl>
+            </div>
           </div>
         </div>
       </section>
