@@ -152,6 +152,22 @@ describe("reviewText", () => {
     ).toBe("Ótimo filme.\nVeja o trailer e pense.\n\nFim.");
   });
 
+  it("removes HTML tags but keeps angle brackets in plain text", () => {
+    expect(
+      reviewText(
+        "<article>\n  <h1>Título</h1>\n  <p><em>'Filme'</em> é 3 < 5 > 2.</p>\n</article>",
+      ),
+    ).toBe("Título\n  'Filme' é 3 < 5 > 2.");
+  });
+
+  it.each([
+    ["Melhor filme do ano <sarcasm>", "Melhor filme do ano <sarcasm>"],
+    ["Dirigido por <insert name here>", "Dirigido por <insert name here>"],
+    ["Amei <3", "Amei <3"],
+  ])("keeps joke brackets in %j", (content, text) => {
+    expect(reviewText(content)).toBe(text);
+  });
+
   it("keeps a lone asterisk", () => {
     expect(reviewText("Nota 5 * 2")).toBe("Nota 5 * 2");
   });

@@ -46,9 +46,13 @@ export function fetchReviewsOrNone(movieId: string) {
   );
 }
 
+const htmlTag =
+  /<\/?(?:a|b|i|u|s|em|strong|p|br|hr|h[1-6]|div|span|article|section|blockquote|ul|ol|li)(?=[\s/>])[^>]*>/gi;
+
 export function reviewText(content: string) {
   return content
     .replaceAll(/\r\n?/g, "\n")
+    .replaceAll(htmlTag, "")
     .replaceAll(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replaceAll(/\*\*(.+?)\*\*/g, "$1")
     .replaceAll(/\*(\S[^*]*?)\*/g, "$1")
