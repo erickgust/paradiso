@@ -8,7 +8,7 @@ type ReviewCardProps = {
 };
 
 export const moreLink =
-  "inline-flex items-center gap-2 text-2xs mono text-ink no-underline hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+  "inline-flex items-center gap-2 text-2xs mono text-ink no-underline hover:underline focus-visible:outline-2 [&_svg]:-translate-y-[0.5px] focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 function Avatar({ review }: ReviewCardProps) {
   if (review.avatarPath !== null) {

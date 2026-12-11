@@ -112,7 +112,7 @@ export function FeaturedCarousel({ movies, genres }: FeaturedCarouselProps) {
                   className={actionButton}
                 >
                   Detalhes
-                  <ArrowRight aria-hidden="true" className="h-2.5 w-4" />
+                  <ArrowRight aria-hidden="true" className="h-2.5 w-4 -translate-y-[0.5px]" />
                 </Link>
               </div>
               {movie.score !== null && (
