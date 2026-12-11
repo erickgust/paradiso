@@ -10,6 +10,7 @@ import { MovieCard } from "@/components/movie-card";
 import { Spinner } from "@/components/spinner";
 import { getMovieById, movieIdSchema } from "@/services/movies-services";
 import { cdnCacheHeaders } from "@/utils/cdn-cache";
+import { countLabel } from "@/utils/count-label";
 import { longestWordLength } from "@/utils/longest-word";
 import type { MovieDetails as MovieDetailsData } from "@/utils/movie-details";
 import { scrollByPage } from "@/utils/scroll-by-page";
@@ -279,32 +280,43 @@ function MovieDetails() {
         </div>
       </section>
 
-      {movie.trailer && trailerUrl && (
-        <Section id="videos" title="Vídeos" aside={<span className="cap text-muted">1 vídeo</span>}>
+      {movie.videos.length > 0 && (
+        <Section
+          id="videos"
+          title="Vídeos"
+          aside={
+            <span className="cap text-muted">
+              {countLabel(movie.videos.length, "vídeo", "vídeos")}
+            </span>
+          }
+        >
           <div className="rail md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
-            <a
-              href={trailerUrl}
-              className={`flex w-75 flex-col gap-2.5 text-ink no-underline md:w-auto md:gap-3 ${tileFocus}`}
-            >
-              <div className="relative aspect-video overflow-hidden bg-ink">
-                <img
-                  src={`https://i.ytimg.com/vi/${movie.trailer.key}/hqdefault.jpg`}
-                  alt=""
-                  loading="lazy"
-                  className={zoom}
-                />
-                <span
-                  aria-hidden="true"
-                  className="absolute bottom-2.5 left-2.5 flex size-10 items-center justify-center bg-ink/55 text-cream md:bottom-3 md:left-3"
-                >
-                  <PlayIcon className="h-3.25 w-2.75" />
+            {movie.videos.map((video) => (
+              <a
+                key={video.key}
+                href={`https://www.youtube.com/watch?v=${video.key}`}
+                className={`flex w-75 flex-col gap-2.5 text-ink no-underline md:w-auto md:gap-3 ${tileFocus}`}
+              >
+                <div className="relative aspect-video overflow-hidden bg-ink">
+                  <img
+                    src={`https://i.ytimg.com/vi/${video.key}/hqdefault.jpg`}
+                    alt=""
+                    loading="lazy"
+                    className={zoom}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-2.5 left-2.5 flex size-10 items-center justify-center bg-ink/55 text-cream md:bottom-3 md:left-3"
+                  >
+                    <PlayIcon className="h-3.25 w-2.75" />
+                  </span>
+                </div>
+                <span className="flex flex-col gap-0.5 md:gap-0">
+                  <span className="cap text-muted">{video.label}</span>
+                  <span className="text-card-sm md:text-tile">{video.name}</span>
                 </span>
-              </div>
-              <span className="flex flex-col gap-0.5 md:gap-0">
-                <span className="cap text-muted">Trailer</span>
-                <span className="text-card-sm md:text-tile">{movie.trailer.name}</span>
-              </span>
-            </a>
+              </a>
+            ))}
           </div>
         </Section>
       )}

@@ -7,8 +7,8 @@ import { genreName } from "./genre-name";
 import type { MovieReq } from "./release-info";
 import { getReleaseInfo } from "./release-info";
 import { tmdbScore } from "./tmdb-score";
-import type { Trailer } from "./trailer";
-import { selectTrailer } from "./trailer";
+import type { Trailer, VideoTile } from "./trailer";
+import { selectTrailer, selectVideos } from "./trailer";
 
 type Genre = { id: number; name: string };
 
@@ -29,6 +29,7 @@ export type MovieDetails = {
     score: number | null;
   }>;
   trailer: Trailer | null;
+  videos: Array<VideoTile>;
   ageRestriction: string;
   releaseDate: string;
   year: string;
@@ -71,6 +72,7 @@ export function toMovieDetails(movie: MovieReq, genreList: Array<Genre>): MovieD
         score: tmdbScore(vote_average, vote_count),
       })),
     trailer: selectTrailer(movie.videos.results),
+    videos: selectVideos(movie.videos.results),
     ageRestriction: releaseInfo.certification,
     country: releaseInfo.country,
     origin: movieOrigin(movie.origin_country.at(0) ?? "", movie.original_language),

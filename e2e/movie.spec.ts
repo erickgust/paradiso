@@ -86,7 +86,7 @@ test("successful pages are cacheable on the cdn and failures are not", async ({ 
 test("/550 defers the trailer thumbnail and recommendation posters", async ({ page }) => {
   await page.goto("/550");
 
-  const thumbnail = page.locator("section:has(h2:has-text('Vídeos')) img");
+  const thumbnail = page.locator("section:has(h2:has-text('Vídeos')) img").first();
   await expect(thumbnail).toHaveAttribute("loading", "lazy");
   await expect(thumbnail).toHaveAttribute("src", /^https:\/\/i\.ytimg\.com\/vi\//);
 
@@ -145,4 +145,25 @@ test("/550 shows the country and original language", async ({ page }) => {
   await expect(crew.locator("div:has(> dt:has-text('País · Idioma')) > dd")).toHaveText(
     "Estados Unidos · Inglês",
   );
+});
+
+test("/550 lists up to three videos with the trailer first", async ({ page }) => {
+  await page.goto("/550");
+
+  const section = page.locator("section:has(h2:has-text('Vídeos'))");
+  const tiles = section.locator("a");
+  await expect(tiles.first()).toBeVisible();
+
+  const count = await tiles.count();
+  expect(count).toBeGreaterThanOrEqual(1);
+  expect(count).toBeLessThanOrEqual(3);
+  await expect(section.getByText(/^\d vídeos?$/)).toHaveText(
+    count === 1 ? "1 vídeo" : `${count} vídeos`,
+  );
+  await expect(tiles.first().locator(".cap")).toHaveText("Trailer");
+
+  const hrefs = await tiles.evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  for (const href of hrefs) {
+    expect(href).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=/);
+  }
 });

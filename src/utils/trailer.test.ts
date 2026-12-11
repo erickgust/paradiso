@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Video } from "./trailer";
-import { selectTrailer } from "./trailer";
+import { selectTrailer, selectVideos } from "./trailer";
 
 function video(overrides: Partial<Video> = {}): Video {
   return {
@@ -66,5 +66,54 @@ describe("selectTrailer", () => {
 
   it("returns null for no videos", () => {
     expect(selectTrailer([])).toBeNull();
+  });
+});
+
+describe("selectVideos", () => {
+  it("keeps the best video of each type, trailer first", () => {
+    const videos = [
+      video({ key: "clip", type: "Clip", name: "Cena do bar" }),
+      video({ key: "teaser", type: "Teaser", name: "Teaser" }),
+      video({ key: "trailer-en", type: "Trailer", iso_639_1: "en", name: "Official trailer" }),
+      video({ key: "trailer-pt", type: "Trailer", name: "Trailer oficial" }),
+    ];
+
+    expect(selectVideos(videos)).toEqual([
+      { key: "trailer-pt", name: "Trailer oficial", label: "Trailer" },
+      { key: "teaser", name: "Teaser", label: "Teaser" },
+      { key: "clip", name: "Cena do bar", label: "Cena" },
+    ]);
+  });
+
+  it("shows at most three videos", () => {
+    const videos = ["Trailer", "Teaser", "Featurette", "Behind the Scenes", "Clip"].map((type) =>
+      video({ key: type, type }),
+    );
+
+    expect(selectVideos(videos).map((tile) => tile.label)).toEqual([
+      "Trailer",
+      "Teaser",
+      "Especial",
+    ]);
+  });
+
+  it("labels behind-the-scenes videos", () => {
+    expect(selectVideos([video({ type: "Behind the Scenes" })])).toEqual([
+      { key: "k", name: "Trailer oficial", label: "Bastidores" },
+    ]);
+  });
+
+  it("skips types that are not shown, other sites and other languages", () => {
+    const videos = [
+      video({ type: "Bloopers" }),
+      video({ site: "Vimeo" }),
+      video({ iso_639_1: "fr" }),
+    ];
+
+    expect(selectVideos(videos)).toEqual([]);
+  });
+
+  it("returns no videos for an empty list", () => {
+    expect(selectVideos([])).toEqual([]);
   });
 });

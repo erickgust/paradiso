@@ -9,14 +9,24 @@ export type Video = {
 
 export type Trailer = Pick<Video, "key" | "name">;
 
+export type VideoTile = Pick<Video, "key" | "name"> & { label: string };
+
 const languageRank = ["pt", "en"];
 
-export function selectTrailer(videos: Array<Video>): Trailer | null {
+const videoTypes: Array<[string, string]> = [
+  ["Trailer", "Trailer"],
+  ["Teaser", "Teaser"],
+  ["Featurette", "Especial"],
+  ["Behind the Scenes", "Bastidores"],
+  ["Clip", "Cena"],
+];
+
+const maxVideos = 3;
+
+function bestOfType(videos: Array<Video>, type: string) {
   const candidates = videos.filter(
     (video) =>
-      video.site === "YouTube" &&
-      video.type === "Trailer" &&
-      languageRank.includes(video.iso_639_1),
+      video.site === "YouTube" && video.type === type && languageRank.includes(video.iso_639_1),
   );
 
   candidates.sort(
@@ -25,6 +35,19 @@ export function selectTrailer(videos: Array<Video>): Trailer | null {
       Number(b.official === true) - Number(a.official === true),
   );
 
-  const [trailer] = candidates;
+  return candidates.at(0);
+}
+
+export function selectTrailer(videos: Array<Video>): Trailer | null {
+  const trailer = bestOfType(videos, "Trailer");
   return trailer ? { key: trailer.key, name: trailer.name } : null;
+}
+
+export function selectVideos(videos: Array<Video>): Array<VideoTile> {
+  return videoTypes
+    .flatMap(([type, label]) => {
+      const best = bestOfType(videos, type);
+      return best ? [{ key: best.key, name: best.name, label }] : [];
+    })
+    .slice(0, maxVideos);
 }

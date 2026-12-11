@@ -177,10 +177,18 @@ describe("toMovieDetails", () => {
         "title",
         "trailer",
         "userRating",
+        "videos",
         "votes",
         "year",
       ].sort(),
     );
+  });
+
+  it("lists the videos, trailer first", () => {
+    expect(toMovieDetails(movieReq(), genreList).videos).toEqual([
+      { key: "abc", name: "Trailer oficial", label: "Trailer" },
+      { key: "teaser", name: "Teaser", label: "Teaser" },
+    ]);
   });
 
   it("drops adult recommendations before limiting to 4", () => {
