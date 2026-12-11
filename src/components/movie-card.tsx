@@ -57,7 +57,7 @@ export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCa
             <span className="md:hidden">{genre}</span>
             <span className="hidden md:inline">{caption}</span>
           </span>
-          <h3 className="text-card-sm font-normal text-pretty md:text-card">
+          <h3 className="text-card-sm font-normal text-pretty md:text-card-title">
             <Link
               to="/$movieId"
               params={{ movieId: String(id) }}
@@ -76,7 +76,7 @@ export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCa
           <span className="cap text-score" aria-hidden="true">
             TMDB
           </span>
-          <span className="text-card-sm text-score md:text-card" aria-hidden="true">
+          <span className="text-card-sm text-score md:text-card-title" aria-hidden="true">
             {score ?? "—"}
           </span>
         </div>
