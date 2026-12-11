@@ -74,7 +74,8 @@ export const Route = createFileRoute("/")({
       queryClient.ensureQueryData(featuredQueryOptions()),
       queryClient.ensureInfiniteQueryData(moviesQueryOptions(deps.genres, deps.sort)),
     ]),
-  headers: ({ loaderData }) => cdnCacheHeaders(loaderData, 60 * 60),
+  headers: ({ loaderData }) =>
+    cdnCacheHeaders(loaderData?.[1].length === 0 ? undefined : loaderData, 60 * 60),
   component: Home,
   errorComponent: MoviesError,
 });
