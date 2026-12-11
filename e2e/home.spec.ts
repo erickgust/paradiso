@@ -346,3 +346,48 @@ test("show more keeps keyboard focus while the next page loads", async ({ page }
   await expect.poll(() => cards.count()).toBeGreaterThan(firstPage);
   await expect(showMore).toBeFocused();
 });
+
+const carousel = (page: Page) => page.locator('[aria-roledescription="carousel"]');
+
+test("the featured carousel shows films now playing", async ({ page }) => {
+  await page.goto("/");
+
+  const featured = carousel(page);
+  await expect(featured).toBeVisible();
+  await expect(featured.getByRole("heading", { level: 2 })).not.toBeEmpty();
+  await expect(featured.getByRole("link", { name: "Detalhes" })).toHaveAttribute("href", /^\/\d+$/);
+  await expect(featured.locator("img")).toHaveAttribute("src", /image\.tmdb\.org\/t\/p\/w1280\//);
+  await expect(featured.locator("article")).toHaveCount(0);
+});
+
+test("the featured arrows change the slide", async ({ page }) => {
+  await page.goto("/");
+
+  const featured = carousel(page);
+  const next = featured.getByRole("button", { name: "Próximo filme em destaque" });
+  test.skip((await next.count()) === 0, "TMDB returned a single featured film");
+
+  const slide = featured.locator('[aria-roledescription="slide"]');
+  await expect(slide).toHaveAttribute("aria-label", /^1 de [23]$/);
+  const firstTitle = await featured.getByRole("heading", { level: 2 }).innerText();
+
+  await next.click();
+  await expect(slide).toHaveAttribute("aria-label", /^2 de [23]$/);
+  await expect(featured.getByRole("heading", { level: 2 })).not.toHaveText(firstTitle);
+
+  await featured.getByRole("button", { name: "Filme em destaque anterior" }).click();
+  await expect(slide).toHaveAttribute("aria-label", /^1 de [23]$/);
+});
+
+test("the featured details link opens the movie page", async ({ page }) => {
+  await page.goto("/");
+
+  await carousel(page).getByRole("link", { name: "Detalhes" }).click();
+
+  await expect(page.locator("h2", { hasText: "Detalhes" })).toBeVisible();
+});
+
+test("the featured carousel is rendered on the server", async ({ request }) => {
+  const html = await (await request.get("/")).text();
+  expect(html).toContain('aria-roledescription="carousel"');
+});

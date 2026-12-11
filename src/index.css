@@ -71,6 +71,19 @@
   letter-spacing: 0.04em;
 }
 
+@utility hero-title {
+  font-size: min(var(--hero-size), calc(200cqi / var(--longest-word)));
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  margin-left: -0.05em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+
+  @media (width >= 48rem) {
+    font-size: min(var(--hero-size-md), calc(200cqi / var(--longest-word)));
+  }
+}
+
 @utility display-title {
   font-size: min(6rem, calc(190cqi / var(--longest-word)));
   line-height: 0.88;

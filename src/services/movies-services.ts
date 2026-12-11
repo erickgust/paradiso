@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { discoverQuery } from "@/utils/discover-query";
 import { genreIdsSchema, sortSchema } from "@/utils/genre-search";
+import { fetchFeaturedMovies } from "@/utils/featured-movies";
 import { get } from "@/utils/http";
 import { fetchGenresOrNone } from "@/utils/optional-genres";
 import { toMovieDetails } from "@/utils/movie-details";
@@ -150,3 +151,15 @@ export const getMovieById = createServerFn({ method: "GET" })
 
     return toMovieDetails(movie, genres);
   });
+
+export const listFeaturedMovies = createServerFn({ method: "GET" }).handler(async () => {
+  const featured = await fetchFeaturedMovies();
+
+  if (featured === null) {
+    return [];
+  }
+
+  cacheServerFnResponse(60 * 60);
+
+  return featured;
+});

@@ -12,11 +12,12 @@ import {
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
+import { FeaturedCarousel } from "@/components/featured-carousel";
 import { Genres } from "@/components/genres";
 import { MovieCard, MovieCardSkeleton } from "@/components/movie-card";
 import { SortControl } from "@/components/sort-control";
 import { listGenres } from "@/services/genres-services";
-import { listMovies } from "@/services/movies-services";
+import { listFeaturedMovies, listMovies } from "@/services/movies-services";
 import { cdnCacheHeaders } from "@/utils/cdn-cache";
 import { filmCount } from "@/utils/count-label";
 import { genreName } from "@/utils/genre-name";
@@ -36,6 +37,14 @@ function genresQueryOptions() {
     queryKey: ["genres"],
     queryFn: () => listGenres(),
     staleTime: 1000 * 60 * 60 * 24 * 7,
+  });
+}
+
+function featuredQueryOptions() {
+  return queryOptions({
+    queryKey: ["featured"],
+    queryFn: () => listFeaturedMovies(),
+    staleTime: 1000 * 60 * 60,
   });
 }
 
@@ -62,6 +71,7 @@ export const Route = createFileRoute("/")({
   loader: ({ context: { queryClient }, deps }) =>
     Promise.all([
       queryClient.ensureQueryData(genresQueryOptions()),
+      queryClient.ensureQueryData(featuredQueryOptions()),
       queryClient.ensureInfiniteQueryData(moviesQueryOptions(deps.genres, deps.sort)),
     ]),
   headers: ({ loaderData }) => cdnCacheHeaders(loaderData, 60 * 60),
@@ -98,6 +108,7 @@ function Home() {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
     useSuspenseInfiniteQuery(moviesQueryOptions(selectedGenres, selectedSort));
   const { data: genresData } = useSuspenseQuery(genresQueryOptions());
+  const { data: featured } = useSuspenseQuery(featuredQueryOptions());
 
   const genres = genresData.genres;
   const movies = mergePages(data.pages);
@@ -132,6 +143,7 @@ function Home() {
 
   return (
     <main>
+      <FeaturedCarousel movies={featured} genres={genres} />
       <section className="border-b border-rule bg-white md:sticky md:top-0 md:z-10">
         <div className="mx-auto flex max-w-360 flex-col gap-4 px-5 pt-6 pb-4 md:px-16 md:pt-8 md:pb-5">
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6">
