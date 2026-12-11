@@ -174,7 +174,7 @@ test("sorting by score reorders the grid and keeps the genre filter", async ({ p
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("aria-label") ?? ""));
   const scores = labels.map((label) => Number(/(\d+)$/.exec(label)?.[1]));
   expect(labels.every((label) => label.startsWith("Nota no TMDB: "))).toBe(true);
-  expect(scores.every((score, index) => index === 0 || scores[index - 1] >= score)).toBe(true);
+  expect(scores).toEqual(scores.toSorted((a, b) => b - a));
 });
 
 test("sorting by newest shows no movie from a future year", async ({ page }) => {

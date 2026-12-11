@@ -33,7 +33,7 @@ export function getReleaseInfo(movie: MovieReq) {
     return { certification: "", release_date: movie.release_date, country: originalCountry };
   }
 
-  const releases = [...releasesOf(country)].sort(compareReleases);
+  const releases = releasesOf(country).toSorted(compareReleases);
 
   return {
     certification: releases.find((release) => release.certification !== "")?.certification ?? "",
