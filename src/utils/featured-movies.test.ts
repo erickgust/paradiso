@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchFeaturedMovies } from "./featured-movies";
+import type { TmdbImage } from "./most-voted-image";
+import type { Video } from "./trailer";
 
 function stubTmdb(routes: Record<string, () => Response>) {
   vi.stubGlobal(
@@ -25,10 +27,11 @@ const nowPlayingMovie = (
   ...overrides,
 });
 
-const noVideos = () => Response.json({ results: [] });
+const extras = (videos: Array<Video> = [], backdrops: Array<TmdbImage> = []) =>
+  Response.json({ videos: { results: videos }, images: { backdrops } });
 
-function emptyVideosFor(ids: Array<number>) {
-  return Object.fromEntries(ids.map((id) => [`movie/${id}/videos`, noVideos]));
+function emptyExtrasFor(ids: Array<number>) {
+  return Object.fromEntries(ids.map((id) => [`movie/${id}`, () => extras()]));
 }
 
 describe("fetchFeaturedMovies", () => {
@@ -56,7 +59,7 @@ describe("fetchFeaturedMovies", () => {
             nowPlayingMovie(6),
           ],
         }),
-      ...emptyVideosFor([1, 4, 5, 6]),
+      ...emptyExtrasFor([1, 4, 5, 6]),
     });
 
     const featured = await fetchFeaturedMovies();
@@ -67,12 +70,10 @@ describe("fetchFeaturedMovies", () => {
   it("shapes each film", async () => {
     stubTmdb({
       "movie/now_playing": () => Response.json({ results: [nowPlayingMovie(1)] }),
-      "movie/1/videos": () =>
-        Response.json({
-          results: [
-            { key: "abc", name: "Trailer", site: "YouTube", type: "Trailer", iso_639_1: "pt" },
-          ],
-        }),
+      "movie/1": () =>
+        extras([
+          { key: "abc", name: "Trailer", site: "YouTube", type: "Trailer", iso_639_1: "pt" },
+        ]),
     });
 
     await expect(fetchFeaturedMovies()).resolves.toEqual([
@@ -88,15 +89,34 @@ describe("fetchFeaturedMovies", () => {
     ]);
   });
 
-  it("only drops the trailer when the videos call fails", async () => {
+  it("uses the most voted backdrop", async () => {
     stubTmdb({
       "movie/now_playing": () => Response.json({ results: [nowPlayingMovie(1)] }),
-      "movie/1/videos": () => new Response("", { status: 500 }),
+      "movie/1": () =>
+        extras(
+          [],
+          [
+            { file_path: "/few.jpg", iso_639_1: null, vote_average: 5, vote_count: 2 },
+            { file_path: "/many.jpg", iso_639_1: null, vote_average: 5, vote_count: 9 },
+          ],
+        ),
+    });
+
+    const featured = await fetchFeaturedMovies();
+
+    expect(featured?.[0]?.backdropPath).toBe("/many.jpg");
+  });
+
+  it("keeps the film with its default backdrop and no trailer when the extras call fails", async () => {
+    stubTmdb({
+      "movie/now_playing": () => Response.json({ results: [nowPlayingMovie(1)] }),
+      "movie/1": () => new Response("", { status: 500 }),
     });
 
     const featured = await fetchFeaturedMovies();
 
     expect(featured).toHaveLength(1);
+    expect(featured?.[0]?.backdropPath).toBe("/backdrop-1.jpg");
     expect(featured?.[0]?.trailerKey).toBeNull();
   });
 
@@ -110,7 +130,7 @@ describe("fetchFeaturedMovies", () => {
     stubTmdb({
       "movie/now_playing": () =>
         Response.json({ results: [nowPlayingMovie(1), nowPlayingMovie(2)] }),
-      ...emptyVideosFor([1, 2]),
+      ...emptyExtrasFor([1, 2]),
     });
 
     const featured = await fetchFeaturedMovies();

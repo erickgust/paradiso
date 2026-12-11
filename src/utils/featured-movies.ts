@@ -1,6 +1,7 @@
 import "@tanstack/react-start/server-only";
 import { z } from "zod";
 import { get } from "@/utils/http";
+import { mostVotedImage, tmdbImageSchema } from "@/utils/most-voted-image";
 import { tmdbScore } from "@/utils/tmdb-score";
 import { selectTrailer } from "@/utils/trailer";
 
@@ -19,27 +20,35 @@ const nowPlayingSchema = z.object({
   ),
 });
 
-const videosSchema = z.object({
-  results: z.array(
-    z.object({
-      key: z.string(),
-      name: z.string(),
-      site: z.string(),
-      type: z.string(),
-      iso_639_1: z.string(),
-      official: z.boolean().optional(),
-    }),
-  ),
+const extrasSchema = z.object({
+  videos: z.object({
+    results: z.array(
+      z.object({
+        key: z.string(),
+        name: z.string(),
+        site: z.string(),
+        type: z.string(),
+        iso_639_1: z.string(),
+        official: z.boolean().optional(),
+      }),
+    ),
+  }),
+  images: z.object({ backdrops: z.array(tmdbImageSchema) }),
 });
 
 const featuredCount = 3;
 
-function fetchTrailerKey(id: number) {
-  return get(videosSchema, `movie/${id}/videos`, {
+function fetchExtras(id: number) {
+  return get(extrasSchema, `movie/${id}`, {
+    append_to_response: "videos,images",
     language: "pt-BR",
     include_video_language: "pt,en",
+    include_image_language: "pt,null,en",
   })
-    .then((videos) => selectTrailer(videos.results)?.key ?? null)
+    .then(({ videos, images }) => ({
+      trailerKey: selectTrailer(videos.results)?.key ?? null,
+      backdropPath: mostVotedImage(images.backdrops),
+    }))
     .catch(() => null);
 }
 
@@ -58,16 +67,16 @@ export async function fetchFeaturedMovies() {
     .filter((movie) => movie.adult !== true && movie.backdrop_path !== null)
     .slice(0, featuredCount);
 
-  const trailerKeys = await Promise.all(picks.map((movie) => fetchTrailerKey(movie.id)));
+  const extras = await Promise.all(picks.map((movie) => fetchExtras(movie.id)));
 
   return picks.map((movie, index) => ({
     id: movie.id,
     title: movie.title,
-    backdropPath: movie.backdrop_path ?? "",
+    backdropPath: extras[index]?.backdropPath ?? movie.backdrop_path ?? "",
     releaseDate: movie.release_date,
     genreIds: movie.genre_ids,
     score: tmdbScore(movie.vote_average, movie.vote_count),
-    trailerKey: trailerKeys[index] ?? null,
+    trailerKey: extras[index]?.trailerKey ?? null,
   }));
 }
 
