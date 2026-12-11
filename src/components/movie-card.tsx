@@ -15,6 +15,9 @@ type MovieCardProps = {
 const focusRing =
   "group-has-[h3_a:focus-visible]:outline-2 group-has-[h3_a:focus-visible]:outline-offset-4 group-has-[h3_a:focus-visible]:outline-ink";
 
+const zoom =
+  "transition-transform duration-200 ease-out-quint group-hover:scale-103 motion-reduce:transition-none motion-reduce:group-hover:scale-100";
+
 export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCardProps) {
   const caption = [formatDate(date), genre].filter(Boolean).join(" · ");
 
@@ -34,10 +37,12 @@ export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCa
             sizes="(min-width: 1024px) 316px, (min-width: 768px) 33vw, 50vw"
             alt=""
             loading="lazy"
-            className="absolute inset-0 size-full object-cover transition-transform duration-200 ease-out-quint group-hover:scale-103 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            className={`absolute inset-0 size-full object-cover ${zoom}`}
           />
         ) : (
-          <span className="flex size-full flex-col justify-between p-2.5 text-cream md:p-5">
+          <span
+            className={`flex size-full flex-col justify-between p-2.5 text-cream md:p-5 ${zoom}`}
+          >
             <span className="cap text-dim md:text-xs">Sem pôster no TMDB</span>
             <span className="text-poster-sm font-medium text-balance uppercase md:text-poster">
               {title}
@@ -56,7 +61,7 @@ export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCa
             <Link
               to="/$movieId"
               params={{ movieId: String(id) }}
-              className="text-ink no-underline focus-visible:outline-none"
+              className="text-ink no-underline transition-colors duration-150 ease-out-quint group-hover:text-muted focus-visible:outline-none"
             >
               {title}
             </Link>

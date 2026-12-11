@@ -155,7 +155,7 @@ const pageButton =
   "flex size-11 cursor-pointer items-center justify-center text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 motion-reduce:active:scale-100";
 
 const zoom =
-  "absolute inset-0 size-full object-cover transition-[transform,filter] duration-200 ease-out-quint group-hover:scale-103 motion-reduce:transition-none motion-reduce:group-hover:scale-100";
+  "absolute inset-0 size-full object-cover transition-transform duration-200 ease-out-quint group-hover:scale-103 motion-reduce:transition-none motion-reduce:group-hover:scale-100";
 
 function Synopsis({ text }: { text: string }) {
   const [expanded, setExpanded] = useState(false);
@@ -350,7 +350,7 @@ function MovieDetails() {
               <a
                 key={video.key}
                 href={`https://www.youtube.com/watch?v=${video.key}`}
-                className={`flex w-75 flex-col gap-2.5 text-ink no-underline md:w-auto md:gap-3 ${tileFocus}`}
+                className={`flex w-75 flex-col gap-2.5 text-ink no-underline active:opacity-85 md:w-auto md:gap-3 md:active:opacity-100 ${tileFocus}`}
               >
                 <div className="relative aspect-video overflow-hidden bg-ink">
                   <img
@@ -361,14 +361,16 @@ function MovieDetails() {
                   />
                   <span
                     aria-hidden="true"
-                    className="absolute bottom-2.5 left-2.5 flex size-10 items-center justify-center bg-ink/55 text-cream md:bottom-3 md:left-3"
+                    className="absolute bottom-2.5 left-2.5 flex size-10 items-center justify-center bg-ink/55 text-cream transition-colors duration-150 ease-out-quint group-hover:bg-ink md:bottom-3 md:left-3"
                   >
                     <PlayIcon className="h-3 w-2.5" />
                   </span>
                 </div>
                 <span className="flex flex-col gap-0.5 md:gap-0">
                   <span className="cap text-muted">{video.label}</span>
-                  <span className="text-card-sm text-pretty md:text-tile">{video.name}</span>
+                  <span className="text-card-sm text-pretty transition-colors duration-150 ease-out-quint group-hover:text-muted md:text-tile">
+                    {video.name}
+                  </span>
                 </span>
               </a>
             ))}
@@ -419,7 +421,7 @@ function MovieDetails() {
                         sizes="(min-width: 768px) 204px, 128px"
                         alt=""
                         loading="lazy"
-                        className={`${zoom} grayscale group-hover:grayscale-0`}
+                        className="absolute inset-0 size-full object-cover grayscale transition-[filter] duration-200 ease-[ease] group-hover:grayscale-0"
                       />
                     ) : (
                       <div className="flex size-full items-center justify-center">
