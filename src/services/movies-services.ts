@@ -109,15 +109,19 @@ export const movieReqSchema = z.object({
   }),
 });
 
-const listMoviesInputSchema = z.object({ genres: genreIdsSchema, sort: sortSchema });
+const listMoviesInputSchema = z.object({
+  genres: genreIdsSchema,
+  sort: sortSchema,
+  page: z.number().int().min(1).max(500),
+});
 
 export const listMovies = createServerFn({ method: "GET" })
   .validator(listMoviesInputSchema)
-  .handler(async ({ data: { genres, sort } }) => {
+  .handler(async ({ data: { genres, sort, page } }) => {
     const movies = await get(
       discoverScheme,
       "discover/movie",
-      discoverQuery(genres, sort, new Date()),
+      discoverQuery(genres, sort, new Date(), page),
     );
     cacheServerFnResponse(60 * 60);
 

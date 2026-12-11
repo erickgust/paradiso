@@ -1,4 +1,9 @@
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  infiniteQueryOptions,
+  queryOptions,
+  useSuspenseInfiniteQuery,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 import {
   createFileRoute,
   Link,
@@ -17,6 +22,7 @@ import { filmCount } from "@/utils/count-label";
 import { genreName } from "@/utils/genre-name";
 import { homeSearchSchema } from "@/utils/genre-search";
 import type { Sort } from "@/utils/genre-search";
+import { mergePages, nextPage } from "@/utils/paged-movies";
 import { tmdbScore } from "@/utils/tmdb-score";
 import { toggleGenre } from "@/utils/toggle-genre";
 
@@ -40,9 +46,11 @@ const headings: Record<Sort, string> = {
 };
 
 function moviesQueryOptions(genres: Array<number>, sort: Sort) {
-  return queryOptions({
+  return infiniteQueryOptions({
     queryKey: ["movies", genres, sort],
-    queryFn: () => listMovies({ data: { genres, sort } }),
+    queryFn: ({ pageParam }) => listMovies({ data: { genres, sort, page: pageParam } }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => nextPage(lastPage.page, lastPage.total_pages),
     staleTime: 1000 * 60 * 60,
   });
 }
@@ -54,7 +62,7 @@ export const Route = createFileRoute("/")({
   loader: ({ context: { queryClient }, deps }) =>
     Promise.all([
       queryClient.ensureQueryData(genresQueryOptions()),
-      queryClient.ensureQueryData(moviesQueryOptions(deps.genres, deps.sort)),
+      queryClient.ensureInfiniteQueryData(moviesQueryOptions(deps.genres, deps.sort)),
     ]),
   headers: ({ loaderData }) => cdnCacheHeaders(loaderData, 60 * 60),
   component: Home,
@@ -87,11 +95,13 @@ function Home() {
   const isLoading = useRouterState({ select: (state) => state.isLoading });
   const navigate = Route.useNavigate();
 
-  const { data } = useSuspenseQuery(moviesQueryOptions(selectedGenres, selectedSort));
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
+    useSuspenseInfiniteQuery(moviesQueryOptions(selectedGenres, selectedSort));
   const { data: genresData } = useSuspenseQuery(genresQueryOptions());
 
   const genres = genresData.genres;
-  const movies = data.results;
+  const movies = mergePages(data.pages);
+  const totalResults = data.pages[0]?.total_results ?? 0;
 
   function handleSelectedGenre(id: number) {
     void navigate({
@@ -126,7 +136,7 @@ function Home() {
         <div className="mx-auto flex max-w-360 flex-col gap-4 px-5 pt-6 pb-4 md:px-16 md:pt-8 md:pb-5">
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6">
             <div className="flex flex-col">
-              <span className="cap text-muted">{filmCount(data.total_results)}</span>
+              <span className="cap text-muted">{filmCount(totalResults)}</span>
               <h1 className="text-heading-sm font-normal md:text-heading">
                 {headings[selectedSort]}
               </h1>
@@ -153,18 +163,38 @@ function Home() {
         ) : movies.length === 0 ? (
           <p className="text-value text-muted">Nenhum filme encontrado com esses gêneros</p>
         ) : (
-          <div className={movieGrid}>
-            {movies.map((movie) => (
-              <MovieCard
-                key={movie.id}
-                id={movie.id}
-                title={movie.title}
-                date={movie.release_date}
-                genre={genreName(movie.genre_ids, genres)}
-                score={tmdbScore(movie.vote_average, movie.vote_count)}
-                posterPath={movie.poster_path}
-              />
-            ))}
+          <div className="flex flex-col items-center gap-3 md:gap-12">
+            <div className={`${movieGrid} w-full`}>
+              {movies.map((movie) => (
+                <MovieCard
+                  key={movie.id}
+                  id={movie.id}
+                  title={movie.title}
+                  date={movie.release_date}
+                  genre={genreName(movie.genre_ids, genres)}
+                  score={tmdbScore(movie.vote_average, movie.vote_count)}
+                  posterPath={movie.poster_path}
+                />
+              ))}
+            </div>
+            {hasNextPage && (
+              <div className="flex w-full flex-col items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void fetchNextPage()}
+                  disabled={isFetchingNextPage}
+                  aria-busy={isFetchingNextPage}
+                  className="flex h-12 w-full cursor-pointer items-center justify-center border border-ink bg-white text-xs mono text-ink transition-[transform,background-color,color] duration-150 ease-out-quint hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 disabled:cursor-wait disabled:opacity-60 motion-reduce:active:scale-100 md:h-11 md:w-auto md:px-6"
+                >
+                  {isFetchingNextPage ? "Carregando…" : "Mostrar mais filmes"}
+                </button>
+                {isFetchNextPageError && (
+                  <p role="alert" className="text-value text-muted">
+                    Não foi possível carregar mais filmes. Tente de novo.
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         )}
       </section>

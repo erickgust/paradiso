@@ -293,3 +293,42 @@ test("abc areal is served by the site, not google fonts", async ({ page }) => {
   expect(loaded).toBe(true);
   expect(googleFontRequests).toEqual([]);
 });
+
+test("show more appends the next page of films", async ({ page }) => {
+  const requestUrls: Array<string> = [];
+  page.on("request", (request) => {
+    const url = request.url();
+    if (url.includes("_serverFn") || url.includes("api.themoviedb.org")) {
+      requestUrls.push(url);
+    }
+  });
+
+  await page.goto("/");
+  const cards = page.locator("main article");
+  await expect.poll(() => cards.count()).toBeGreaterThan(5);
+  const firstPage = await cards.count();
+  const firstTitle = await cards.first().locator("h3").innerText();
+
+  await page.getByRole("button", { name: "Mostrar mais filmes" }).click();
+
+  await expect.poll(() => cards.count()).toBeGreaterThan(firstPage);
+  await expect(cards.first().locator("h3")).toHaveText(firstTitle);
+  expect(requestUrls.length).toBeGreaterThan(0);
+  for (const url of requestUrls) {
+    expect(url).toContain("_serverFn");
+  }
+});
+
+test("changing the filter starts again from the first page", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator("main article");
+  await expect.poll(() => cards.count()).toBeGreaterThan(5);
+  const firstPage = await cards.count();
+
+  await page.getByRole("button", { name: "Mostrar mais filmes" }).click();
+  await expect.poll(() => cards.count()).toBeGreaterThan(firstPage);
+
+  await genre(page, "Animação").click();
+  await expect(page).toHaveURL(/genres=/);
+  await expect.poll(() => cards.count()).toBe(firstPage);
+});

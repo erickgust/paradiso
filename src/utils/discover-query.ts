@@ -10,12 +10,12 @@ const sortQueries: Record<Sort, (today: string) => Record<string, string>> = {
   }),
 };
 
-export function discoverQuery(genres: Array<number>, sort: Sort, today: Date) {
+export function discoverQuery(genres: Array<number>, sort: Sort, today: Date, page: number) {
   return {
     language: "pt-BR",
     include_adult: "false",
     include_video: "false",
-    page: "1",
+    page: String(page),
     with_genres: genres.join(","),
     ...sortQueries[sort](today.toISOString().slice(0, 10)),
   };

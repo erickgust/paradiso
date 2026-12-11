@@ -11,14 +11,14 @@ const base = {
 
 describe("discoverQuery", () => {
   it("sorts by popularity", () => {
-    expect(discoverQuery([16, 35], "popular", new Date("2026-12-11T12:00:00Z"))).toEqual({
+    expect(discoverQuery([16, 35], "popular", new Date("2026-12-11T12:00:00Z"), 1)).toEqual({
       ...base,
       sort_by: "popularity.desc",
     });
   });
 
   it("sorts by score with a vote floor", () => {
-    expect(discoverQuery([16, 35], "score", new Date("2026-12-11T12:00:00Z"))).toEqual({
+    expect(discoverQuery([16, 35], "score", new Date("2026-12-11T12:00:00Z"), 1)).toEqual({
       ...base,
       sort_by: "vote_average.desc",
       "vote_count.gte": "300",
@@ -26,7 +26,7 @@ describe("discoverQuery", () => {
   });
 
   it("sorts by release date up to today", () => {
-    expect(discoverQuery([16, 35], "newest", new Date("2026-12-11T23:30:00Z"))).toEqual({
+    expect(discoverQuery([16, 35], "newest", new Date("2026-12-11T23:30:00Z"), 1)).toEqual({
       ...base,
       sort_by: "primary_release_date.desc",
       "primary_release_date.lte": "2026-12-11",
@@ -35,12 +35,16 @@ describe("discoverQuery", () => {
   });
 
   it("uses the UTC date", () => {
-    expect(discoverQuery([16, 35], "newest", new Date("2026-12-12T01:00:00Z"))).toMatchObject({
+    expect(discoverQuery([16, 35], "newest", new Date("2026-12-12T01:00:00Z"), 1)).toMatchObject({
       "primary_release_date.lte": "2026-12-12",
     });
   });
 
   it("sends no genres as an empty string", () => {
-    expect(discoverQuery([], "popular", new Date()).with_genres).toBe("");
+    expect(discoverQuery([], "popular", new Date(), 1).with_genres).toBe("");
+  });
+
+  it("requests the given page", () => {
+    expect(discoverQuery([16, 35], "popular", new Date("2026-12-11T12:00:00Z"), 3).page).toBe("3");
   });
 });
