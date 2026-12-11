@@ -145,7 +145,58 @@ test("a filtered url is rendered with its filter on the server", async ({ page, 
   await expect(page).toHaveURL(/genres=/);
 
   const html = await (await request.get(page.url())).text();
-  expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
+  expect(html.match(/aria-pressed="true"/g)).toHaveLength(2);
+});
+
+const sortButton = (page: Page, name: string) =>
+  page.getByRole("group", { name: "Ordenar filmes" }).getByRole("button", { name, exact: true });
+
+test("sorting by score reorders the grid and keeps the genre filter", async ({ page }) => {
+  await page.goto("/");
+  const titles = page.locator("main article h3");
+  await expect.poll(() => titles.count()).toBeGreaterThan(5);
+  const popularTitles = await titles.allTextContents();
+
+  await genre(page, "Drama").click();
+  await expect(page).toHaveURL(/genres=/);
+  await sortButton(page, "Nota").click();
+
+  await expect(page).toHaveURL(/sort=score/);
+  await expect(page).toHaveURL(/genres=/);
+  await expect(sortButton(page, "Nota")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("h1")).toHaveText("Mais bem avaliados");
+  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect.poll(() => titles.allTextContents()).not.toEqual(popularTitles);
+
+  const labels = await page
+    .locator("main article")
+    .getByRole("img", { name: /TMDB/ })
+    .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("aria-label") ?? ""));
+  const scores = labels.map((label) => Number(/(\d+)$/.exec(label)?.[1]));
+  expect(labels.every((label) => label.startsWith("Nota no TMDB: "))).toBe(true);
+  expect(scores.every((score, index) => index === 0 || scores[index - 1] >= score)).toBe(true);
+});
+
+test("sorting by newest shows no movie from a future year", async ({ page }) => {
+  await page.goto("/?sort=newest");
+  const captions = page.locator("main article .cap").filter({ hasText: " · " });
+  await expect.poll(() => captions.count()).toBeGreaterThan(5);
+
+  const years = (await captions.allTextContents()).map((text) => Number(/(\d{4})/.exec(text)?.[1]));
+  expect(Math.max(...years)).toBeLessThanOrEqual(new Date().getUTCFullYear());
+});
+
+test("the default sort is left out of the url", async ({ page }) => {
+  await page.goto("/?sort=score");
+  await sortButton(page, "Populares").click();
+
+  await expect(page).not.toHaveURL(/sort=/);
+  await expect(page.locator("h1")).toHaveText("Populares");
+});
+
+test("a sorted url is rendered sorted on the server", async ({ request }) => {
+  const html = await (await request.get("/?sort=newest")).text();
+  expect(html).toContain("Mais recentes");
 });
 
 test("quick clicks keep every genre while movies load", async ({ page }) => {

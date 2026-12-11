@@ -9,12 +9,14 @@ import {
 } from "@tanstack/react-router";
 import { Genres } from "@/components/genres";
 import { MovieCard, MovieCardSkeleton } from "@/components/movie-card";
+import { SortControl } from "@/components/sort-control";
 import { listGenres } from "@/services/genres-services";
 import { listMovies } from "@/services/movies-services";
 import { cdnCacheHeaders } from "@/utils/cdn-cache";
 import { filmCount } from "@/utils/count-label";
 import { genreName } from "@/utils/genre-name";
 import { homeSearchSchema } from "@/utils/genre-search";
+import type { Sort } from "@/utils/genre-search";
 import { tmdbScore } from "@/utils/tmdb-score";
 import { toggleGenre } from "@/utils/toggle-genre";
 
@@ -31,22 +33,28 @@ function genresQueryOptions() {
   });
 }
 
-function moviesQueryOptions(genres: Array<number>) {
+const headings: Record<Sort, string> = {
+  popular: "Populares",
+  score: "Mais bem avaliados",
+  newest: "Mais recentes",
+};
+
+function moviesQueryOptions(genres: Array<number>, sort: Sort) {
   return queryOptions({
-    queryKey: ["movies", genres],
-    queryFn: () => listMovies({ data: genres }),
+    queryKey: ["movies", genres, sort],
+    queryFn: () => listMovies({ data: { genres, sort } }),
     staleTime: 1000 * 60 * 60,
   });
 }
 
 export const Route = createFileRoute("/")({
   validateSearch: homeSearchSchema,
-  search: { middlewares: [stripSearchParams({ genres: [] })] },
-  loaderDeps: ({ search }) => ({ genres: search.genres }),
+  search: { middlewares: [stripSearchParams({ genres: [], sort: "popular" })] },
+  loaderDeps: ({ search }) => ({ genres: search.genres, sort: search.sort }),
   loader: ({ context: { queryClient }, deps }) =>
     Promise.all([
       queryClient.ensureQueryData(genresQueryOptions()),
-      queryClient.ensureQueryData(moviesQueryOptions(deps.genres)),
+      queryClient.ensureQueryData(moviesQueryOptions(deps.genres, deps.sort)),
     ]),
   headers: ({ loaderData }) => cdnCacheHeaders(loaderData, 60 * 60),
   component: Home,
@@ -74,14 +82,12 @@ function MoviesError() {
 }
 
 function Home() {
-  const { genres: selectedGenres } = Route.useSearch();
-  const requestedGenres = useLocation({
-    select: (location) => homeSearchSchema.parse(location.search).genres,
-  });
+  const { genres: selectedGenres, sort: selectedSort } = Route.useSearch();
+  const requested = useLocation({ select: (location) => homeSearchSchema.parse(location.search) });
   const isLoading = useRouterState({ select: (state) => state.isLoading });
   const navigate = Route.useNavigate();
 
-  const { data } = useSuspenseQuery(moviesQueryOptions(selectedGenres));
+  const { data } = useSuspenseQuery(moviesQueryOptions(selectedGenres, selectedSort));
   const { data: genresData } = useSuspenseQuery(genresQueryOptions());
 
   const genres = genresData.genres;
@@ -89,28 +95,48 @@ function Home() {
 
   function handleSelectedGenre(id: number) {
     void navigate({
-      search: (previous) => ({ genres: toggleGenre(homeSearchSchema.parse(previous).genres, id) }),
+      search: (previous) => {
+        const search = homeSearchSchema.parse(previous);
+        return { ...search, genres: toggleGenre(search.genres, id) };
+      },
       replace: true,
       resetScroll: false,
     });
   }
 
   function clearGenres() {
-    void navigate({ search: { genres: [] }, replace: true, resetScroll: false });
+    void navigate({
+      search: (previous) => ({ ...homeSearchSchema.parse(previous), genres: [] }),
+      replace: true,
+      resetScroll: false,
+    });
+  }
+
+  function handleSort(sort: Sort) {
+    void navigate({
+      search: (previous) => ({ ...homeSearchSchema.parse(previous), sort }),
+      replace: true,
+      resetScroll: false,
+    });
   }
 
   return (
     <main>
       <section className="border-b border-rule bg-white md:sticky md:top-0 md:z-10">
         <div className="mx-auto flex max-w-360 flex-col gap-4 px-5 pt-6 pb-4 md:px-16 md:pt-8 md:pb-5">
-          <div className="flex flex-col">
-            <span className="cap text-muted">{filmCount(data.total_results)}</span>
-            <h1 className="text-heading-sm font-normal md:text-heading">Populares</h1>
+          <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6">
+            <div className="flex flex-col">
+              <span className="cap text-muted">{filmCount(data.total_results)}</span>
+              <h1 className="text-heading-sm font-normal md:text-heading">
+                {headings[selectedSort]}
+              </h1>
+            </div>
+            <SortControl sort={requested.sort} onSort={handleSort} />
           </div>
 
           <Genres
             genres={genres}
-            selectedGenres={requestedGenres}
+            selectedGenres={requested.genres}
             onSelectedGenre={handleSelectedGenre}
             onClearGenres={clearGenres}
           />

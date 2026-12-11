@@ -1,7 +1,8 @@
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { genreIdsSchema } from "@/utils/genre-search";
+import { discoverQuery } from "@/utils/discover-query";
+import { genreIdsSchema, sortSchema } from "@/utils/genre-search";
 import { get } from "@/utils/http";
 import { fetchGenresOrNone } from "@/utils/optional-genres";
 import { toMovieDetails } from "@/utils/movie-details";
@@ -108,21 +109,16 @@ export const movieReqSchema = z.object({
   }),
 });
 
+const listMoviesInputSchema = z.object({ genres: genreIdsSchema, sort: sortSchema });
+
 export const listMovies = createServerFn({ method: "GET" })
-  .validator(genreIdsSchema)
-  .handler(async ({ data: genres }) => {
-    const selectedGenresQuery = genres.join(",");
-
-    const query = {
-      language: "pt-BR",
-      sort_by: "popularity.desc",
-      include_adult: "false",
-      include_video: "false",
-      page: "1",
-      with_genres: selectedGenresQuery,
-    };
-
-    const movies = await get(discoverScheme, "discover/movie", query);
+  .validator(listMoviesInputSchema)
+  .handler(async ({ data: { genres, sort } }) => {
+    const movies = await get(
+      discoverScheme,
+      "discover/movie",
+      discoverQuery(genres, sort, new Date()),
+    );
     cacheServerFnResponse(60 * 60);
 
     return movies;
