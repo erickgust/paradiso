@@ -17,6 +17,7 @@ import type { MovieDetails as MovieDetailsData } from "@/utils/movie-details";
 import { scrollByPage } from "@/utils/scroll-by-page";
 import { synopsisExcerpt } from "@/utils/synopsis-excerpt";
 import { tmdbImageUrl, tmdbPosterSrcSet } from "@/utils/tmdb-image";
+import { dropMissingMaxRes, youtubeThumbnailUrl } from "@/utils/youtube-thumbnail";
 
 function movieQueryOptions(movieId: string) {
   return queryOptions({
@@ -354,7 +355,14 @@ function MovieDetails() {
               >
                 <div className="relative aspect-video overflow-hidden bg-ink">
                   <img
-                    src={`https://i.ytimg.com/vi/${video.key}/hqdefault.jpg`}
+                    src={youtubeThumbnailUrl(video.key)}
+                    ref={(image) => {
+                      if (image) {
+                        dropMissingMaxRes(image);
+                      }
+                    }}
+                    onLoad={(event) => dropMissingMaxRes(event.currentTarget)}
+                    onError={(event) => dropMissingMaxRes(event.currentTarget)}
                     alt=""
                     loading="lazy"
                     className={zoom}
