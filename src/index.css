@@ -154,6 +154,23 @@
     background: var(--color-white);
   }
 
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd,
+  blockquote,
+  figcaption {
+    text-wrap: pretty;
+  }
+
   /* Firefox */
   * {
     scrollbar-width: thin;

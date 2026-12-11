@@ -39,7 +39,9 @@ export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCa
         ) : (
           <span className="flex size-full flex-col justify-between p-2.5 text-cream md:p-5">
             <span className="cap text-dim md:text-xs">Sem pôster no TMDB</span>
-            <span className="text-poster-sm font-medium uppercase md:text-poster">{title}</span>
+            <span className="text-poster-sm font-medium text-balance uppercase md:text-poster">
+              {title}
+            </span>
           </span>
         )}
       </Link>

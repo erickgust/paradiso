@@ -212,7 +212,7 @@ function MovieDetails() {
           ) : (
             <div className="flex size-full flex-col justify-between p-5 text-cream lg:p-6">
               <span className="text-xs mono text-dim">Sem pôster no TMDB</span>
-              <span className="text-poster font-medium uppercase lg:text-poster-lg">
+              <span className="text-poster font-medium text-balance uppercase lg:text-poster-lg">
                 {movie.title}
               </span>
             </div>
@@ -320,7 +320,7 @@ function MovieDetails() {
                 </div>
                 <span className="flex flex-col gap-0.5 md:gap-0">
                   <span className="cap text-muted">{video.label}</span>
-                  <span className="text-card-sm md:text-tile">{video.name}</span>
+                  <span className="text-card-sm text-pretty md:text-tile">{video.name}</span>
                 </span>
               </a>
             ))}
