@@ -429,7 +429,7 @@ function MovieDetails() {
                         sizes="(min-width: 768px) 204px, 128px"
                         alt=""
                         loading="lazy"
-                        className="absolute inset-0 size-full object-cover grayscale transition-[filter] duration-200 ease-[ease] group-hover:grayscale-0"
+                        className="absolute inset-0 size-full object-cover grayscale transition-[filter] duration-200 ease-[ease] will-change-[filter] group-hover:grayscale-0"
                       />
                     ) : (
                       <div className="flex size-full items-center justify-center">
