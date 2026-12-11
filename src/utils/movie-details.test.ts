@@ -174,6 +174,8 @@ describe("toMovieDetails", () => {
         "posterPath",
         "recommendations",
         "releaseDate",
+        "reviewCount",
+        "reviews",
         "title",
         "trailer",
         "userRating",
@@ -182,6 +184,31 @@ describe("toMovieDetails", () => {
         "year",
       ].sort(),
     );
+  });
+
+  it("has null reviews when the reviews call failed", () => {
+    expect(toMovieDetails(movieReq(), genreList)).toMatchObject({ reviews: null, reviewCount: 0 });
+  });
+
+  it("passes the reviews through", () => {
+    const reviews = {
+      results: [
+        {
+          id: "r1",
+          author: "ana",
+          author_details: { name: "Ana", username: "ana", avatar_path: null, rating: null },
+          content: "Bom.",
+          created_at: "2026-11-16T10:00:00.000Z",
+          url: "https://www.themoviedb.org/review/r1",
+        },
+      ],
+      total_results: 1,
+    };
+
+    const details = toMovieDetails(movieReq(), genreList, reviews);
+
+    expect(details.reviewCount).toBe(1);
+    expect(details.reviews?.map((review) => review.name)).toEqual(["Ana"]);
   });
 
   it("lists the videos, trailer first", () => {

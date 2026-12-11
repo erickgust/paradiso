@@ -2,6 +2,8 @@ import type { CrewCredit } from "./featured-crew";
 import { selectFeaturedCrew } from "./featured-crew";
 import { countLabel } from "./count-label";
 import { movieOrigin } from "./movie-origin";
+import type { Review, ReviewsReq } from "./movie-reviews";
+import { toReviews } from "./movie-reviews";
 import { formatDate } from "./format-date";
 import { genreName } from "./genre-name";
 import type { MovieReq } from "./release-info";
@@ -38,9 +40,15 @@ export type MovieDetails = {
   duration: string;
   userRating: number | null;
   votes: string;
+  reviews: Array<Review> | null;
+  reviewCount: number;
 };
 
-export function toMovieDetails(movie: MovieReq, genreList: Array<Genre>): MovieDetails {
+export function toMovieDetails(
+  movie: MovieReq,
+  genreList: Array<Genre>,
+  reviews: ReviewsReq | null = null,
+): MovieDetails {
   const releaseInfo = getReleaseInfo(movie);
   const releaseDate = formatDate(releaseInfo.release_date);
 
@@ -81,5 +89,6 @@ export function toMovieDetails(movie: MovieReq, genreList: Array<Genre>): MovieD
     duration,
     userRating: tmdbScore(movie.vote_average, movie.vote_count),
     votes: countLabel(movie.vote_count, "voto", "votos"),
+    ...toReviews(reviews),
   };
 }

@@ -7,6 +7,7 @@ import DefaultImage from "@/assets/icons/default.svg?react";
 import PlayIcon from "@/assets/icons/play.svg?react";
 import { ErrorScreen } from "@/components/error-screen";
 import { MovieCard } from "@/components/movie-card";
+import { moreLink, ReviewCard } from "@/components/review-card";
 import { Spinner } from "@/components/spinner";
 import { getMovieById, movieIdSchema } from "@/services/movies-services";
 import { cdnCacheHeaders } from "@/utils/cdn-cache";
@@ -33,7 +34,8 @@ export const Route = createFileRoute("/$movieId")({
     return queryClient.ensureQueryData(movieQueryOptions(params.movieId));
   },
   head: ({ loaderData }) => (loaderData ? { meta: [{ title: `${loaderData.title} - TMDB` }] } : {}),
-  headers: ({ loaderData }) => cdnCacheHeaders(loaderData, 60 * 60 * 24),
+  headers: ({ loaderData }) =>
+    cdnCacheHeaders(loaderData?.reviews === null ? undefined : loaderData, 60 * 60 * 24),
   component: MovieDetails,
   pendingComponent: MovieDetailsPending,
   pendingMs: 0,
@@ -397,6 +399,27 @@ function MovieDetails() {
               {movie.origin !== "" && <Fact label="País · Idioma">{movie.origin}</Fact>}
             </dl>
           )}
+        </Section>
+      )}
+
+      {movie.reviews !== null && movie.reviews.length > 0 && (
+        <Section
+          id="resenhas"
+          title="Resenhas"
+          aside={
+            <a href={`https://www.themoviedb.org/movie/${movie.id}/reviews`} className={moreLink}>
+              {movie.reviewCount === 1
+                ? "Ler a resenha no TMDB"
+                : `Todas as ${countLabel(movie.reviewCount, "resenha", "resenhas")} no TMDB`}
+              <ArrowRight aria-hidden="true" className="h-2.5 w-4" />
+            </a>
+          }
+        >
+          <div className="flex flex-col gap-8 lg:grid lg:grid-cols-3 lg:gap-12">
+            {movie.reviews.map((review) => (
+              <ReviewCard key={review.id} review={review} />
+            ))}
+          </div>
         </Section>
       )}
 

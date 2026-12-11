@@ -167,3 +167,29 @@ test("/550 lists up to three videos with the trailer first", async ({ page }) =>
     expect(href).toMatch(/^https:\/\/www\.youtube\.com\/watch\?v=/);
   }
 });
+
+test("/550 shows up to three TMDB reviews, rendered on the server", async ({ page, request }) => {
+  const html = await (await request.get("/550")).text();
+  expect(html).toContain('id="resenhas"');
+
+  await page.goto("/550");
+
+  const section = page.locator("section:has(h2:has-text('Resenhas'))");
+  const cards = section.locator("article");
+  await expect(cards.first()).toBeVisible();
+  expect(await cards.count()).toBeLessThanOrEqual(3);
+
+  await expect(
+    section.getByRole("link", {
+      name: /^(Ler a resenha no TMDB|Todas as [\d.]+ resenhas no TMDB)$/,
+    }),
+  ).toHaveAttribute("href", "https://www.themoviedb.org/movie/550/reviews");
+
+  const hrefs = await cards
+    .getByRole("link", { name: /^Ler a resenha de .+ no TMDB$/ })
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  expect(hrefs.length).toBe(await cards.count());
+  for (const href of hrefs) {
+    expect(href).toMatch(/^https:\/\/www\.themoviedb\.org\/review\//);
+  }
+});

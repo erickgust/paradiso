@@ -7,6 +7,7 @@ import { fetchFeaturedMovies } from "@/utils/featured-movies";
 import { get } from "@/utils/http";
 import { fetchGenresOrNone } from "@/utils/optional-genres";
 import { toMovieDetails } from "@/utils/movie-details";
+import { fetchReviewsOrNone } from "@/utils/movie-reviews";
 import { cacheServerFnResponse } from "@/utils/server-fn-cache";
 
 export const discoverScheme = z.object({
@@ -140,18 +141,21 @@ export const getMovieById = createServerFn({ method: "GET" })
       include_video_language: "pt,en",
     };
 
-    const [movie, { genres }] = await Promise.all([
+    const [movie, { genres }, reviews] = await Promise.all([
       get(movieReqSchema, `movie/${id}`, query),
       fetchGenresOrNone(),
+      fetchReviewsOrNone(id),
     ]);
 
     if (movie.adult === true) {
       throw notFound();
     }
 
-    cacheServerFnResponse(60 * 60 * 24);
+    if (reviews !== null) {
+      cacheServerFnResponse(60 * 60 * 24);
+    }
 
-    return toMovieDetails(movie, genres);
+    return toMovieDetails(movie, genres, reviews);
   });
 
 export const listFeaturedMovies = createServerFn({ method: "GET" }).handler(async () => {
