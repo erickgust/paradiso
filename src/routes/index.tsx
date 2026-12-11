@@ -181,10 +181,14 @@ function Home() {
               <div className="flex w-full flex-col items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => void fetchNextPage()}
-                  disabled={isFetchingNextPage}
+                  onClick={() => {
+                    if (!isFetchingNextPage) {
+                      void fetchNextPage();
+                    }
+                  }}
+                  aria-disabled={isFetchingNextPage}
                   aria-busy={isFetchingNextPage}
-                  className="flex h-12 w-full cursor-pointer items-center justify-center border border-ink bg-white text-xs mono text-ink transition-[transform,background-color,color] duration-150 ease-out-quint hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 disabled:cursor-wait disabled:opacity-60 motion-reduce:active:scale-100 md:h-11 md:w-auto md:px-6"
+                  className="flex h-12 w-full cursor-pointer items-center justify-center border border-ink bg-white text-xs mono text-ink transition-[transform,background-color,color] duration-150 ease-out-quint hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 aria-disabled:cursor-wait aria-disabled:opacity-60 motion-reduce:active:scale-100 md:h-11 md:w-auto md:px-6"
                 >
                   {isFetchingNextPage ? "Carregando…" : "Mostrar mais filmes"}
                 </button>

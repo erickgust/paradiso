@@ -332,3 +332,17 @@ test("changing the filter starts again from the first page", async ({ page }) =>
   await expect(page).toHaveURL(/genres=/);
   await expect.poll(() => cards.count()).toBe(firstPage);
 });
+
+test("show more keeps keyboard focus while the next page loads", async ({ page }) => {
+  await page.goto("/");
+  const cards = page.locator("main article");
+  await expect.poll(() => cards.count()).toBeGreaterThan(5);
+  const firstPage = await cards.count();
+
+  const showMore = page.getByRole("button", { name: /^(Mostrar mais filmes|Carregando…)$/ });
+  await showMore.focus();
+  await page.keyboard.press("Enter");
+
+  await expect.poll(() => cards.count()).toBeGreaterThan(firstPage);
+  await expect(showMore).toBeFocused();
+});
