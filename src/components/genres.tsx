@@ -1,8 +1,12 @@
 import { useRef } from "react";
+import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import ArrowRight from "@/assets/icons/arrow-right.svg?react";
 import type { GenreList } from "@/services/genres-services";
 import { scrollByPage } from "@/utils/scroll-by-page";
 import { GenreItem } from "./genre-item";
+
+const pageButton =
+  "flex size-8 cursor-pointer items-center justify-center border border-line bg-white text-ink transition-[transform,border-color] duration-150 ease-out-quint hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 motion-reduce:active:scale-100";
 
 type GenresProps = {
   genres: GenreList;
@@ -40,14 +44,24 @@ export function Genres({ genres, selectedGenres, onSelectedGenre, onClearGenres 
           ))}
         </div>
 
-        <button
-          type="button"
-          aria-label="Mostrar mais gêneros"
-          onClick={() => scrollByPage(scroller.current, 1)}
-          className="hidden size-8 flex-none cursor-pointer items-center justify-center border border-line bg-white text-ink transition-[transform,border-color] duration-150 ease-out-quint hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 motion-reduce:active:scale-100 md:flex"
-        >
-          <ArrowRight aria-hidden="true" />
-        </button>
+        <div className="hidden flex-none gap-1.5 md:flex">
+          <button
+            type="button"
+            aria-label="Gêneros anteriores"
+            onClick={() => scrollByPage(scroller.current, -1)}
+            className={pageButton}
+          >
+            <ArrowLeft aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Mostrar mais gêneros"
+            onClick={() => scrollByPage(scroller.current, 1)}
+            className={pageButton}
+          >
+            <ArrowRight aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </div>
   );
