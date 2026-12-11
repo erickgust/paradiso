@@ -1,6 +1,7 @@
 import type { CrewCredit } from "./featured-crew";
 import { selectFeaturedCrew } from "./featured-crew";
 import { countLabel } from "./count-label";
+import { movieOrigin } from "./movie-origin";
 import { formatDate } from "./format-date";
 import { genreName } from "./genre-name";
 import type { MovieReq } from "./release-info";
@@ -32,6 +33,7 @@ export type MovieDetails = {
   releaseDate: string;
   year: string;
   country: string;
+  origin: string;
   duration: string;
   userRating: number | null;
   votes: string;
@@ -71,6 +73,10 @@ export function toMovieDetails(movie: MovieReq, genreList: Array<Genre>): MovieD
     trailer: selectTrailer(movie.videos.results),
     ageRestriction: releaseInfo.certification,
     country: releaseInfo.country,
+    origin: movieOrigin(
+      movie.production_countries.at(0)?.iso_3166_1 ?? "",
+      movie.original_language,
+    ),
     releaseDate,
     year: releaseDate.slice(-4),
     duration,

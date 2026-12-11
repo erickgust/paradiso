@@ -34,6 +34,7 @@ function movieReq(overrides: Partial<MovieReq> = {}): MovieReq {
       ],
     },
     release_date: "1999-10-15",
+    original_language: "en",
     production_countries: [{ iso_3166_1: "US" }],
     credits: {
       cast: Array.from({ length: 20 }, (_, index) => ({
@@ -86,6 +87,7 @@ describe("toMovieDetails", () => {
       genres: [{ id: 18, name: "Drama" }],
       ageRestriction: "18",
       country: "BR",
+      origin: "Estados Unidos · Inglês",
       releaseDate: "29 out 1999",
       year: "1999",
       duration: "2h 19m",
@@ -113,6 +115,13 @@ describe("toMovieDetails", () => {
     const movie = movieReq({ release_date: "", release_dates: { results: [] } });
 
     expect(toMovieDetails(movie, genreList)).toMatchObject({ releaseDate: "", year: "" });
+  });
+
+  it("has no origin when TMDB has no country and an unknown language", () => {
+    expect(
+      toMovieDetails(movieReq({ production_countries: [], original_language: "xx" }), genreList)
+        .origin,
+    ).toBe("");
   });
 
   it("has no duration when TMDB has no runtime", () => {
@@ -147,6 +156,7 @@ describe("toMovieDetails", () => {
         "ageRestriction",
         "cast",
         "country",
+        "origin",
         "crew",
         "duration",
         "genres",

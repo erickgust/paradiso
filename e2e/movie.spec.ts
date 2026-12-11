@@ -136,3 +136,13 @@ test("the cast carousel arrows work on a narrow screen", async ({ page }) => {
   await page.getByRole("button", { name: "Mais atores" }).click();
   await expect.poll(() => cast.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
 });
+
+test("/550 shows the country and original language", async ({ page }) => {
+  await page.goto("/550");
+
+  const crew = page.locator("section:has(h2:has-text('Detalhes')) dl");
+  await expect(crew.locator("dt", { hasText: "País · Idioma" })).toBeVisible();
+  await expect(crew.locator("div:has(> dt:has-text('País · Idioma')) > dd")).toHaveText(
+    /^.+ · Inglês$/,
+  );
+});

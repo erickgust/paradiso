@@ -309,7 +309,7 @@ function MovieDetails() {
         </Section>
       )}
 
-      {(movie.cast.length > 0 || movie.crew.length > 0) && (
+      {(movie.cast.length > 0 || movie.crew.length > 0 || movie.origin !== "") && (
         <Section
           id="detalhes"
           title="Detalhes"
@@ -371,7 +371,7 @@ function MovieDetails() {
             </ul>
           )}
 
-          {movie.crew.length > 0 && (
+          {(movie.crew.length > 0 || movie.origin !== "") && (
             <dl className="grid grid-cols-2 gap-x-4 gap-y-5 border-t border-rule pt-4 md:grid-cols-3 lg:grid-cols-6 lg:gap-4">
               {movie.crew.map((credit) => (
                 <Fact key={credit.job} label={credit.job}>
@@ -382,6 +382,7 @@ function MovieDetails() {
                   ))}
                 </Fact>
               ))}
+              {movie.origin !== "" && <Fact label="País · Idioma">{movie.origin}</Fact>}
             </dl>
           )}
         </Section>

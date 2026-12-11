@@ -90,6 +90,7 @@ export const movieReqSchema = z.object({
     ),
   }),
   release_date: z.string(),
+  original_language: z.string(),
   production_countries: z.array(
     z.object({
       iso_3166_1: z.string(),
