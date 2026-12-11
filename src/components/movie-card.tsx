@@ -1,43 +1,97 @@
 import { Link } from "@tanstack/react-router";
 
-import DefaultImage from "@/assets/icons/default.svg?react";
 import { formatDate } from "@/utils/format-date";
 import { tmdbImageUrl, tmdbPosterSrcSet } from "@/utils/tmdb-image";
 
 type MovieCardProps = {
+  id: number;
   title: string;
   date: string;
+  genre: string;
+  score: number | null;
   posterPath: string | null;
-  id: number;
 };
 
-export function MovieCard({ title, date, posterPath, id }: MovieCardProps) {
+const focusRing =
+  "group-has-[h3_a:focus-visible]:outline-2 group-has-[h3_a:focus-visible]:outline-offset-4 group-has-[h3_a:focus-visible]:outline-ink";
+
+export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCardProps) {
+  const caption = [formatDate(date), genre].filter(Boolean).join(" · ");
+
   return (
-    <article className="inline-block w-39 sm:w-44">
-      <Link to="/$movieId" params={{ movieId: String(id) }}>
+    <article className="group flex flex-col gap-3">
+      <Link
+        to="/$movieId"
+        params={{ movieId: String(id) }}
+        tabIndex={-1}
+        aria-hidden="true"
+        className={`relative block aspect-2/3 overflow-hidden bg-ink active:opacity-85 md:active:opacity-100 ${focusRing}`}
+      >
         {posterPath !== null ? (
           <img
             src={tmdbImageUrl("w342", posterPath)}
             srcSet={tmdbPosterSrcSet(posterPath)}
-            sizes="(min-width: 640px) 176px, 156px"
+            sizes="(min-width: 1024px) 316px, (min-width: 768px) 33vw, 50vw"
             alt=""
             loading="lazy"
-            className="h-58 rounded-sm object-cover object-center sm:h-66"
+            className="absolute inset-0 size-full object-cover transition-transform duration-200 ease-out-quint group-hover:scale-103 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         ) : (
-          <div className="flex h-58 items-center justify-center rounded-sm bg-gray-100 sm:h-66">
-            <DefaultImage className="w-24 sm:w-28" aria-label="Pôster indisponível" />
-          </div>
+          <span className="flex size-full flex-col justify-between p-2.5 text-cream md:p-5">
+            <span className="cap text-dim md:text-xs">Sem pôster no TMDB</span>
+            <span className="text-poster-sm font-medium uppercase md:text-poster">{title}</span>
+          </span>
         )}
+      </Link>
 
-        <div className="mt-2 flex flex-col">
-          <strong className="text-sm sm:text-base">{title}</strong>
+      <div className="flex items-start justify-between gap-3 md:gap-4">
+        <div className="flex min-w-0 flex-col gap-0.5 md:gap-0">
+          <span className="truncate cap text-muted">
+            <span className="md:hidden">{genre}</span>
+            <span className="hidden md:inline">{caption}</span>
+          </span>
+          <h3 className="text-card-sm font-normal md:text-card">
+            <Link
+              to="/$movieId"
+              params={{ movieId: String(id) }}
+              className="text-ink no-underline focus-visible:outline-none"
+            >
+              {title}
+            </Link>
+          </h3>
+        </div>
 
-          <span className="text-xs font-bold text-gray-500 uppercase sm:text-sm">
-            {formatDate(date)}
+        <div
+          role="img"
+          aria-label={score === null ? "Sem nota no TMDB" : `Nota no TMDB: ${score}`}
+          className="flex flex-none flex-col items-end gap-0.5 md:gap-0"
+        >
+          <span className="cap text-score" aria-hidden="true">
+            TMDB
+          </span>
+          <span className="text-card-sm text-score md:text-card" aria-hidden="true">
+            {score ?? "—"}
           </span>
         </div>
-      </Link>
+      </div>
     </article>
+  );
+}
+
+export function MovieCardSkeleton() {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="aspect-2/3 outline-1 -outline-offset-1 outline-line bg-hatch" />
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-1 flex-col gap-1">
+          <div className="h-2.75 w-2/5 bg-line" />
+          <div className="h-5 w-3/5 bg-line md:h-6.5" />
+        </div>
+        <div className="flex flex-col items-end gap-1">
+          <div className="h-2.75 w-8.5 bg-line" />
+          <div className="h-5 w-7.5 bg-line md:h-6.5" />
+        </div>
+      </div>
+    </div>
   );
 }

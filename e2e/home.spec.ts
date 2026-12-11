@@ -9,6 +9,11 @@ test.beforeEach(({ page }) => {
   page.on("pageerror", (error) => hydrationErrors.push(error.message));
 });
 
+const genreButtons = (page: Page) =>
+  page.locator('[aria-label="Filtrar por gênero"] button[aria-pressed]');
+
+const genre = (page: Page, name: string) => genreButtons(page).getByText(name, { exact: true });
+
 test.afterEach(() => {
   expect(hydrationErrors.filter((message) => /hydrat/i.test(message))).toEqual([]);
 });
@@ -17,8 +22,13 @@ test("home renders genres and movies", async ({ page }) => {
   await page.goto("/");
 
   await expect(page).toHaveTitle("Início - TMDB");
-  await expect.poll(() => page.locator("nav ul li label").count()).toBeGreaterThan(5);
+  await expect.poll(() => genreButtons(page).count()).toBeGreaterThan(5);
+  await expect(genre(page, "Todos")).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+  await expect(page.getByText(/^(Mais de )?[\d.]+ filmes?$/)).toBeVisible();
+  await expect(page.locator("main article").first().getByRole("img")).toHaveAccessibleName(
+    /^(Nota no TMDB: \d+|Sem nota no TMDB)$/,
+  );
 });
 
 test("genre filter requests movies through server functions only", async ({ page }) => {
@@ -32,12 +42,12 @@ test("genre filter requests movies through server functions only", async ({ page
 
   await page.goto("/");
 
-  const titles = page.locator("main article strong");
+  const titles = page.locator("main article h3");
   await expect.poll(() => titles.count()).toBeGreaterThan(5);
   const initialTitles = await titles.allTextContents();
 
-  await page.locator("nav ul li label", { hasText: "Animação" }).click();
-  await page.locator("nav ul li label", { hasText: "Comédia" }).click();
+  await genre(page, "Animação").click();
+  await genre(page, "Comédia").click();
 
   await expect.poll(() => titles.allTextContents()).not.toEqual(initialTitles);
   expect(requestUrls.length).toBeGreaterThan(0);
@@ -46,8 +56,8 @@ test("genre filter requests movies through server functions only", async ({ page
   }
   await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(0);
 
-  await page.locator("nav ul li label", { hasText: "Animação" }).click();
-  await page.locator("nav ul li label", { hasText: "Comédia" }).click();
+  await genre(page, "Animação").click();
+  await genre(page, "Comédia").click();
 
   await expect.poll(() => titles.allTextContents()).toEqual(initialTitles);
 });
@@ -59,8 +69,10 @@ test("selecting every genre narrows the grid to movies in all of them", async ({
   await expect.poll(() => cards.count()).toBeGreaterThan(5);
   const fullPage = await cards.count();
 
-  for (const label of await page.locator("nav ul li label").all()) {
-    await label.click();
+  for (const button of await genreButtons(page)
+    .filter({ hasNotText: /^Todos$/ })
+    .all()) {
+    await button.click();
   }
 
   await expect(page.getByRole("status")).toHaveCount(0);
@@ -72,13 +84,25 @@ test("genres can be toggled with the keyboard", async ({ page }) => {
 
   await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
 
-  const animation = page.getByRole("checkbox", { name: "Animação", exact: true });
+  const animation = page.getByRole("button", { name: "Animação", exact: true });
   await animation.focus();
   await page.keyboard.press("Space");
-  await expect(animation).toBeChecked();
+  await expect(animation).toHaveAttribute("aria-pressed", "true");
 
   await page.keyboard.press("Space");
-  await expect(animation).not.toBeChecked();
+  await expect(animation).toHaveAttribute("aria-pressed", "false");
+});
+
+test("todos clears the genre filter", async ({ page }) => {
+  await page.goto("/");
+  await genre(page, "Animação").click();
+  await expect(page).toHaveURL(/genres=/);
+
+  await genre(page, "Todos").click();
+
+  await expect(page).not.toHaveURL(/genres=/);
+  await expect(genre(page, "Todos")).toHaveAttribute("aria-pressed", "true");
+  await expect(genre(page, "Animação")).toHaveAttribute("aria-pressed", "false");
 });
 
 test("a card opens the details page and the header link returns home", async ({ page }) => {
@@ -86,13 +110,10 @@ test("a card opens the details page and the header link returns home", async ({ 
 
   await page.locator("main article a").first().click();
 
-  await expect(page.locator("h2", { hasText: "Elenco" })).toBeVisible();
+  await expect(page.locator("h2", { hasText: "Detalhes" })).toBeVisible();
   const heading = page.locator("h1");
   await expect(heading).not.toBeEmpty();
   const title = await heading.innerText();
-  expect(await page.locator("h2:has-text('Elenco') + div article").count()).toBeGreaterThanOrEqual(
-    1,
-  );
   await expect(page).toHaveTitle(`${title} - TMDB`);
 
   await page.locator("header a").first().click();
@@ -101,16 +122,17 @@ test("a card opens the details page and the header link returns home", async ({ 
   await expect(page).toHaveTitle("Início - TMDB");
 });
 
-const checkedGenres = (page: Page) => page.locator("nav ul li input:checked");
+const checkedGenres = (page: Page) =>
+  page.locator('[aria-label="Filtrar por gênero"] button[aria-pressed="true"]');
 
 test("the genre filter survives opening a movie and going back", async ({ page }) => {
   await page.goto("/");
-  await page.locator("nav ul li label", { hasText: "Animação" }).click();
+  await genre(page, "Animação").click();
   await expect(page).toHaveURL(/genres=/);
   await expect(page.getByRole("status")).toHaveCount(0);
 
   await page.locator("main article a").first().click();
-  await expect(page.locator("h2", { hasText: "Elenco" })).toBeVisible();
+  await expect(page.locator("h2", { hasText: "Detalhes" })).toBeVisible();
   await page.goBack();
 
   await expect(page).toHaveURL(/genres=/);
@@ -119,11 +141,11 @@ test("the genre filter survives opening a movie and going back", async ({ page }
 
 test("a filtered url is rendered with its filter on the server", async ({ page, request }) => {
   await page.goto("/");
-  await page.locator("nav ul li label", { hasText: "Animação" }).click();
+  await genre(page, "Animação").click();
   await expect(page).toHaveURL(/genres=/);
 
   const html = await (await request.get(page.url())).text();
-  expect(html.match(/<input[^>]*checked=""/g)).toHaveLength(1);
+  expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
 });
 
 test("quick clicks keep every genre while movies load", async ({ page }) => {
@@ -140,8 +162,8 @@ test("quick clicks keep every genre while movies load", async ({ page }) => {
     },
   );
 
-  await page.locator("nav ul li label", { hasText: "Animação" }).click();
-  await page.locator("nav ul li label", { hasText: "Comédia" }).click();
+  await genre(page, "Animação").click();
+  await genre(page, "Comédia").click();
 
   await expect(checkedGenres(page)).toHaveCount(2, { timeout: 1000 });
   await expect(page.getByRole("status")).toBeVisible();
@@ -185,7 +207,7 @@ test("data the browser fetches later is cacheable on the cdn", async ({ page }) 
   await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
 
   const movies = page.waitForResponse((response) => isServerFn(response.url()));
-  await page.locator("nav ul li label", { hasText: "Animação" }).click();
+  await genre(page, "Animação").click();
   expect((await movies).headers()["netlify-cdn-cache-control"]).toBe(
     "public, durable, max-age=3600, stale-while-revalidate=3600",
   );
@@ -198,7 +220,7 @@ test("data the browser fetches later is cacheable on the cdn", async ({ page }) 
   );
 });
 
-test("roboto is served by the site, not google fonts", async ({ page }) => {
+test("abc areal is served by the site, not google fonts", async ({ page }) => {
   const googleFontRequests: Array<string> = [];
   page.on("request", (request) => {
     const { hostname } = new URL(request.url());
@@ -210,15 +232,13 @@ test("roboto is served by the site, not google fonts", async ({ page }) => {
   await page.goto("/");
   await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
 
-  const loadedRoboto = await page.evaluate(async () => {
+  const loaded = await page.evaluate(async () => {
     await document.fonts.ready;
-    return [...document.fonts].flatMap((font) =>
-      font.family.replaceAll(/["']/g, "") === "Roboto" && font.status === "loaded"
-        ? [font.weight]
-        : [],
+    return [...document.fonts].some(
+      (font) => font.family.replaceAll(/["']/g, "") === "ABC Areal" && font.status === "loaded",
     );
   });
 
-  expect(loadedRoboto).toEqual(expect.arrayContaining(["400", "700"]));
+  expect(loaded).toBe(true);
   expect(googleFontRequests).toEqual([]);
 });

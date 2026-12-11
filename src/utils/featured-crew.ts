@@ -1,7 +1,6 @@
-export type FeaturedCrewMember = {
-  id: number;
-  name: string;
-  roles: string;
+export type CrewCredit = {
+  job: string;
+  names: Array<string>;
 };
 
 type CrewEntry = {
@@ -10,37 +9,32 @@ type CrewEntry = {
   job: string;
 };
 
-const featuredJobs = [
-  ["Director", "Diretor"],
+const featuredJobs: Array<[string, string]> = [
+  ["Director", "Direção"],
   ["Screenplay", "Roteiro"],
-  ["Writer", "Escritor"],
-  ["Story", "História"],
-  ["Novel", "Romance"],
-  ["Characters", "Personagens"],
-] as const;
+  ["Writer", "Roteiro"],
+  ["Director of Photography", "Fotografia"],
+  ["Original Music Composer", "Música"],
+  ["Editor", "Montagem"],
+];
 
-const maxFeaturedCrew = 6;
+const jobOrder = [...new Set(featuredJobs.map(([, label]) => label))];
 
-export function selectFeaturedCrew(crew: Array<CrewEntry>): Array<FeaturedCrewMember> {
-  const people = new Map<number, { name: string; ranks: Set<number> }>();
+export function selectFeaturedCrew(crew: Array<CrewEntry>): Array<CrewCredit> {
+  const people = new Map<string, Map<number, string>>();
 
   for (const { id, name, job } of crew) {
-    const rank = featuredJobs.findIndex(([featuredJob]) => featuredJob === job);
-    if (rank === -1) {
+    const label = featuredJobs.find(([featuredJob]) => featuredJob === job)?.[1];
+    if (label === undefined) {
       continue;
     }
-    const person = people.get(id) ?? { name, ranks: new Set<number>() };
-    person.ranks.add(rank);
-    people.set(id, person);
+    const names = people.get(label) ?? new Map<number, string>();
+    names.set(id, name);
+    people.set(label, names);
   }
 
-  return [...people.entries()]
-    .map(([id, { name, ranks }]) => ({ id, name, ranks: [...ranks].sort((a, b) => a - b) }))
-    .sort((a, b) => a.ranks[0] - b.ranks[0])
-    .slice(0, maxFeaturedCrew)
-    .map(({ id, name, ranks }) => ({
-      id,
-      name,
-      roles: ranks.map((rank) => featuredJobs[rank][1]).join(", "),
-    }));
+  return jobOrder.flatMap((job) => {
+    const names = people.get(job);
+    return names ? [{ job, names: [...names.values()] }] : [];
+  });
 }

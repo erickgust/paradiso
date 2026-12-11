@@ -1,69 +1,19 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
+import { useRef } from "react";
+import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
+import ArrowRight from "@/assets/icons/arrow-right.svg?react";
 import DefaultImage from "@/assets/icons/default.svg?react";
-import { CircularProgress } from "@/components/circular-progress";
+import PlayIcon from "@/assets/icons/play.svg?react";
 import { ErrorScreen } from "@/components/error-screen";
 import { MovieCard } from "@/components/movie-card";
 import { Spinner } from "@/components/spinner";
 import { getMovieById, movieIdSchema } from "@/services/movies-services";
 import { cdnCacheHeaders } from "@/utils/cdn-cache";
-import { tmdbImageUrl } from "@/utils/tmdb-image";
-
-type CrewInfoProps = {
-  name: string;
-  role: string;
-};
-
-function CrewInfo(props: CrewInfoProps) {
-  return (
-    <div className="text-base">
-      <strong>{props.name}</strong>
-      <p className="text-sm">{props.role}</p>
-    </div>
-  );
-}
-
-type ListItemProps = {
-  children: React.ReactNode;
-};
-
-function ListItem({ children }: ListItemProps) {
-  return (
-    <li className="relative before:absolute before:top-1/2 before:left-2 before:hidden before:h-1 before:w-1 before:-translate-y-1/2 before:rounded-full before:bg-white sm:pl-5 sm:before:block sm:first:pl-0 sm:first:before:hidden">
-      {children}
-    </li>
-  );
-}
-
-type ActorProfileProps = {
-  name: string;
-  character: string;
-  profilePath: string | null;
-};
-
-function ActorProfile(props: ActorProfileProps) {
-  return (
-    <article className="mx-2 inline-block w-48 overflow-hidden rounded-md p-2 shadow-md first:ml-0">
-      {props.profilePath !== null ? (
-        <img
-          src={tmdbImageUrl("w185", props.profilePath)}
-          alt={props.name}
-          className="rounded-md object-cover object-center"
-          loading="lazy"
-        />
-      ) : (
-        <div className="flex h-66 items-center justify-center rounded-md bg-gray-100">
-          <DefaultImage className="w-24" aria-label="Foto indisponível" />
-        </div>
-      )}
-
-      <div className="mt-4">
-        <strong className="text-lg">{props.name}</strong>
-        <p className="overflow-hidden pt-1 text-base text-ellipsis">{props.character}</p>
-      </div>
-    </article>
-  );
-}
+import { longestWordLength } from "@/utils/longest-word";
+import type { MovieDetails as MovieDetailsData } from "@/utils/movie-details";
+import { scrollByPage } from "@/utils/scroll-by-page";
+import { tmdbImageUrl, tmdbPosterSrcSet } from "@/utils/tmdb-image";
 
 function movieQueryOptions(movieId: string) {
   return queryOptions({
@@ -97,136 +47,363 @@ function MovieError() {
 
 function MovieDetailsPending() {
   return (
-    <div className="flex h-[calc(100vh-51px)] items-center justify-center">
+    <div className="flex h-[calc(100vh-57px)] items-center justify-center md:h-[calc(100vh-73px)]">
       <Spinner />
     </div>
   );
 }
 
+type FactProps = {
+  label: string;
+  className?: string;
+  children: React.ReactNode;
+};
+
+function Fact({ label, className = "", children }: FactProps) {
+  return (
+    <div className={`flex flex-col gap-1.5 ${className}`}>
+      <dt className="cap text-muted">{label}</dt>
+      <dd className="text-value">{children}</dd>
+    </div>
+  );
+}
+
+type SectionProps = {
+  id: string;
+  title: string;
+  aside?: React.ReactNode;
+  children: React.ReactNode;
+};
+
+function Section({ id, title, aside, children }: SectionProps) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="mx-auto flex w-full max-w-360 flex-col gap-5 px-5 md:gap-6 md:px-16"
+    >
+      <div className="flex items-baseline justify-between border-t border-rule pt-2.5">
+        <h2 id={id} className="cap font-normal text-faint">
+          {title}
+        </h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+type ScoreProps = {
+  movie: MovieDetailsData;
+  className?: string;
+};
+
+function Score({ movie, className = "" }: ScoreProps) {
+  return (
+    <div
+      role="img"
+      aria-label={`Nota no TMDB: ${movie.userRating}, de ${movie.votes}`}
+      className={`flex flex-col text-score ${className}`}
+    >
+      <span className="cap" aria-hidden="true">
+        TMDB
+      </span>
+      <span className="text-heading lg:text-score" aria-hidden="true">
+        {movie.userRating}
+      </span>
+      <span className="cap" aria-hidden="true">
+        {movie.votes}
+      </span>
+    </div>
+  );
+}
+
+function Rating({ movie }: { movie: MovieDetailsData }) {
+  return (
+    <span className="flex items-center gap-2">
+      <span
+        aria-label={`Classificação ${movie.ageRestriction}`}
+        className="inline-flex h-5.5 min-w-5.5 items-center justify-center border border-ink px-1 text-xs mono tracking-normal"
+      >
+        {movie.ageRestriction}
+      </span>
+      <span className="cap text-muted">{movie.country}</span>
+    </span>
+  );
+}
+
+function GenreLinks({ movie }: { movie: MovieDetailsData }) {
+  return movie.genres.map((genre, index) => (
+    <span key={genre.id}>
+      {index > 0 && ", "}
+      <Link
+        to="/"
+        search={{ genres: [genre.id] }}
+        className="text-ink no-underline hover:underline"
+      >
+        {genre.name}
+      </Link>
+    </span>
+  ));
+}
+
+const tileFocus =
+  "group focus-visible:outline-none [&:focus-visible>div:first-child]:outline-2 [&:focus-visible>div:first-child]:outline-offset-4 [&:focus-visible>div:first-child]:outline-ink";
+
+const pageButton =
+  "flex size-11 cursor-pointer items-center justify-center text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 motion-reduce:active:scale-100";
+
+const zoom =
+  "absolute inset-0 size-full object-cover transition-[transform,filter] duration-200 ease-out-quint group-hover:scale-103 motion-reduce:transition-none motion-reduce:group-hover:scale-100";
+
 function MovieDetails() {
   const { movieId } = Route.useParams();
-  const { data: movieData } = useSuspenseQuery(movieQueryOptions(movieId));
+  const { data: movie } = useSuspenseQuery(movieQueryOptions(movieId));
+  const castList = useRef<HTMLUListElement>(null);
 
-  const hasRecommendations = movieData.recommendations.length > 0;
+  const director = movie.crew.find((credit) => credit.job === "Direção")?.names.join(", ") ?? "";
+  const caption = [movie.genres[0]?.name, movie.year].filter(Boolean).join(" · ");
+  const trailerUrl = movie.trailer && `https://www.youtube.com/watch?v=${movie.trailer.key}`;
+
+  const facts = [
+    director !== "" && (
+      <Fact key="director" label="Direção">
+        {director}
+      </Fact>
+    ),
+    movie.releaseDate !== "" && (
+      <Fact key="release" label="Lançamento">
+        {movie.releaseDate}
+      </Fact>
+    ),
+    movie.duration !== "" && (
+      <Fact key="duration" label="Duração">
+        {movie.duration}
+      </Fact>
+    ),
+    movie.ageRestriction !== "" && (
+      <Fact key="rating" label="Classificação">
+        <Rating movie={movie} />
+      </Fact>
+    ),
+  ];
 
   return (
-    <main>
-      <header className="bg-[#2e1065] p-4 py-16 text-white sm:max-h-144">
-        <div className="mx-auto w-full max-w-7xl items-start gap-8 sm:flex">
-          {movieData.posterPath ? (
+    <main className="flex flex-col gap-14 pb-5 lg:gap-20 lg:pb-20">
+      <section className="mx-auto grid w-full max-w-360 lg:grid-cols-[minmax(0,28.5rem)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-16 lg:pt-12">
+        <div className="relative aspect-2/3 overflow-hidden bg-ink md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none">
+          {movie.posterPath !== null ? (
             <img
-              src={tmdbImageUrl("w600_and_h900_bestv2", movieData.posterPath)}
-              alt={`Pôster de ${movieData.title}`}
-              className="mx-auto my-9 w-44 max-w-sm rounded-lg object-cover object-center drop-shadow-md sm:my-0 sm:w-96"
+              src={tmdbImageUrl("w500", movie.posterPath)}
+              srcSet={`${tmdbPosterSrcSet(movie.posterPath)}, ${tmdbImageUrl("w780", movie.posterPath)} 780w`}
+              sizes="(min-width: 1024px) 456px, (min-width: 768px) 384px, 100vw"
+              alt={`Pôster de ${movie.title}`}
+              className="size-full object-cover"
             />
           ) : (
-            <div className="mx-auto my-9 flex aspect-2/3 w-44 max-w-sm items-center justify-center rounded-lg bg-gray-100 drop-shadow-md sm:my-0 sm:w-96">
-              <DefaultImage className="w-24" aria-label="Pôster indisponível" />
+            <div className="flex size-full flex-col justify-between p-5 text-cream lg:p-6">
+              <span className="text-xs mono text-dim">Sem pôster no TMDB</span>
+              <span className="text-poster font-medium uppercase lg:text-poster-lg">
+                {movie.title}
+              </span>
             </div>
           )}
+        </div>
 
-          <div className="w-full">
-            <h1 className="mb-2 text-3xl font-bold">{movieData.title}</h1>
+        <div className="flex min-w-0 flex-col gap-6 px-5 pt-5 md:px-16 lg:gap-10 lg:p-0">
+          <div className="flex items-start justify-between gap-8">
+            <div className="@container flex min-w-0 flex-1 flex-col gap-1 lg:gap-0">
+              {caption !== "" && <span className="cap text-muted">{caption}</span>}
+              <h1
+                className="display-title font-normal"
+                style={{ "--longest-word": longestWordLength(movie.title) }}
+              >
+                {movie.title}
+              </h1>
+            </div>
+            {movie.userRating !== null && (
+              <Score movie={movie} className="hidden flex-none items-end lg:flex" />
+            )}
+          </div>
 
-            <div>
-              <ul className="flex flex-col flex-wrap gap-2 text-base font-normal sm:flex-row sm:gap-0">
-                {movieData.ageRestriction !== "" && (
-                  <li className="flex h-min w-min items-center rounded-sm border border-gray-400 p-1 leading-none whitespace-nowrap text-gray-400">
-                    {movieData.ageRestriction}
-                  </li>
+          <div className="grid grid-cols-2 lg:hidden">
+            <dl className="flex flex-col gap-4.5 pr-4">{facts}</dl>
+            <div className="flex flex-col gap-4.5 border-l border-rule pl-4">
+              {movie.userRating !== null && <Score movie={movie} />}
+              <dl className="flex flex-col gap-4.5">
+                {movie.cast.length > 0 && (
+                  <Fact label="Elenco">
+                    {movie.cast.slice(0, 3).map((actor) => (
+                      <span key={actor.id} className="block">
+                        {actor.name}
+                      </span>
+                    ))}
+                  </Fact>
                 )}
-
-                {movieData.releaseDate !== "" && (
-                  <ListItem>
-                    {movieData.releaseDate}
-                    {movieData.country ? ` (${movieData.country})` : ""}
-                  </ListItem>
+                {movie.genres.length > 0 && (
+                  <Fact label="Gêneros">
+                    <GenreLinks movie={movie} />
+                  </Fact>
                 )}
-
-                {movieData.genres.length > 0 && (
-                  <ListItem>{movieData.genres.map((genre) => genre.name).join(", ")}</ListItem>
-                )}
-
-                {movieData.duration !== "" && <ListItem>{movieData.duration}</ListItem>}
-              </ul>
-
-              {movieData.userRating !== null && (
-                <div className="my-8 flex w-60 items-center justify-start gap-1">
-                  <CircularProgress size={75} percent={movieData.userRating} />
-                  <span className="inline-block text-base">Avaliação dos usuários</span>
-                </div>
-              )}
-
-              <div>
-                {!!movieData.overview && <h2 className="mb-4 text-xl font-bold">Sinopse</h2>}
-
-                <p className="text-base">{movieData.overview}</p>
-              </div>
-
-              {movieData.crew.length > 0 && (
-                <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(100px,1fr))] gap-6">
-                  {movieData.crew.map((crewMember) => (
-                    <CrewInfo key={crewMember.id} name={crewMember.name} role={crewMember.roles} />
-                  ))}
-                </div>
-              )}
+              </dl>
             </div>
           </div>
+
+          {trailerUrl && (
+            <a
+              href={trailerUrl}
+              className="flex h-11 items-center justify-center gap-2.5 border border-ink bg-ink px-4.5 text-xs mono text-white no-underline transition-[transform,background-color,color] duration-150 ease-out-quint hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 motion-reduce:active:scale-100 lg:self-start"
+            >
+              <PlayIcon aria-hidden="true" className="h-2.75 w-2.25" />
+              Assistir ao trailer
+            </a>
+          )}
+
+          <div
+            className={`border-t border-rule pt-2.5 lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-12 ${movie.overview === "" ? "hidden" : ""}`}
+          >
+            {movie.overview !== "" && (
+              <div className="flex flex-col gap-2.5 lg:gap-3">
+                <span className="cap text-muted">Sinopse</span>
+                <p className="text-lg leading-snug lg:text-xl">{movie.overview}</p>
+              </div>
+            )}
+            <dl className="hidden content-start gap-6 lg:grid lg:grid-cols-2">
+              {facts}
+              {movie.genres.length > 0 && (
+                <Fact label="Gêneros" className="col-span-2">
+                  <GenreLinks movie={movie} />
+                </Fact>
+              )}
+            </dl>
+          </div>
         </div>
-      </header>
+      </section>
 
-      <div className="mx-auto mt-11 max-w-7xl px-4 sm:mt-20">
-        {movieData.cast.length > 0 && (
-          <section>
-            <h2 className="mb-4 text-2xl font-bold sm:mb-6">Elenco</h2>
-
-            <div className="overflow-x-auto whitespace-nowrap">
-              {movieData.cast.map((actor) => (
-                <ActorProfile
-                  key={actor.id}
-                  name={actor.name}
-                  character={actor.character}
-                  profilePath={actor.profile_path}
+      {movie.trailer && trailerUrl && (
+        <Section id="videos" title="Vídeos" aside={<span className="cap text-muted">1 vídeo</span>}>
+          <div className="rail md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
+            <a
+              href={trailerUrl}
+              className={`flex w-75 flex-col gap-2.5 text-ink no-underline md:w-auto md:gap-3 ${tileFocus}`}
+            >
+              <div className="relative aspect-video overflow-hidden bg-ink">
+                <img
+                  src={`https://i.ytimg.com/vi/${movie.trailer.key}/hqdefault.jpg`}
+                  alt=""
+                  loading="lazy"
+                  className={zoom}
                 />
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-2.5 left-2.5 flex size-10 items-center justify-center bg-ink/55 text-cream md:bottom-3 md:left-3"
+                >
+                  <PlayIcon className="h-3.25 w-2.75" />
+                </span>
+              </div>
+              <span className="flex flex-col gap-0.5 md:gap-0">
+                <span className="cap text-muted">Trailer</span>
+                <span className="text-card-sm md:text-tile">{movie.trailer.name}</span>
+              </span>
+            </a>
+          </div>
+        </Section>
+      )}
+
+      {(movie.cast.length > 0 || movie.crew.length > 0) && (
+        <Section
+          id="detalhes"
+          title="Detalhes"
+          aside={
+            movie.cast.length > 0 && (
+              <div className="-my-3 -mr-3 flex">
+                <button
+                  type="button"
+                  aria-label="Atores anteriores"
+                  className={pageButton}
+                  onClick={() => scrollByPage(castList.current, -1)}
+                >
+                  <ArrowLeft aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Mais atores"
+                  className={pageButton}
+                  onClick={() => scrollByPage(castList.current, 1)}
+                >
+                  <ArrowRight aria-hidden="true" />
+                </button>
+              </div>
+            )
+          }
+        >
+          {movie.cast.length > 0 && (
+            <ul
+              ref={castList}
+              aria-label="Elenco"
+              className="rail md:-mx-16 md:scroll-px-16 md:gap-4 md:px-16"
+            >
+              {movie.cast.map((actor) => (
+                <li key={actor.id} className="group flex w-32 flex-col gap-2.5 md:w-51 md:gap-3">
+                  <div className="relative aspect-3/4 overflow-hidden bg-rule">
+                    {actor.profile_path !== null ? (
+                      <img
+                        src={tmdbImageUrl("w185", actor.profile_path)}
+                        srcSet={`${tmdbImageUrl("w185", actor.profile_path)} 185w, ${tmdbImageUrl("h632", actor.profile_path)} 421w`}
+                        sizes="(min-width: 768px) 204px, 128px"
+                        alt=""
+                        loading="lazy"
+                        className={`${zoom} grayscale group-hover:grayscale-0`}
+                      />
+                    ) : (
+                      <div className="flex size-full items-center justify-center">
+                        <DefaultImage className="w-1/2" aria-hidden="true" />
+                      </div>
+                    )}
+                  </div>
+                  <span className="flex min-w-0 flex-col gap-1">
+                    <span className="text-base leading-snug md:text-value">{actor.name}</span>
+                    {actor.character !== "" && (
+                      <span className="cap text-muted">{actor.character}</span>
+                    )}
+                  </span>
+                </li>
               ))}
-            </div>
-          </section>
-        )}
+            </ul>
+          )}
 
-        {!!movieData.trailerKey && (
-          <section className="mt-12 sm:mt-16">
-            <h2 className="mb-4 text-2xl font-bold sm:mb-6">Trailer</h2>
+          {movie.crew.length > 0 && (
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-5 border-t border-rule pt-4 md:grid-cols-3 lg:grid-cols-6 lg:gap-4">
+              {movie.crew.map((credit) => (
+                <Fact key={credit.job} label={credit.job}>
+                  {credit.names.map((name) => (
+                    <span key={name} className="block">
+                      {name}
+                    </span>
+                  ))}
+                </Fact>
+              ))}
+            </dl>
+          )}
+        </Section>
+      )}
 
-            <div className="mt-4 aspect-video max-w-5xl">
-              <iframe
-                src={`https://www.youtube.com/embed/${movieData.trailerKey}`}
-                title={`Trailer de ${movieData.title}`}
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                className="h-full w-full"
+      {movie.recommendations.length > 0 && (
+        <Section id="descubra-mais" title="Descubra mais">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-7 md:grid-cols-3 md:gap-x-4 md:gap-y-10 lg:grid-cols-4">
+            {movie.recommendations.map((recommendation) => (
+              <MovieCard
+                key={recommendation.id}
+                id={recommendation.id}
+                title={recommendation.title}
+                date={recommendation.release_date}
+                genre={recommendation.genre}
+                score={recommendation.score}
+                posterPath={recommendation.poster_path}
               />
-            </div>
-          </section>
-        )}
-
-        {hasRecommendations && (
-          <section className="mt-12 sm:mt-16">
-            <h2 className="mb-4 text-2xl font-bold sm:mb-6">Recomendações</h2>
-
-            <div className="flex flex-wrap gap-4 sm:gap-8">
-              {movieData.recommendations.map((recommendation) => (
-                <MovieCard
-                  key={recommendation.id}
-                  date={recommendation.release_date}
-                  posterPath={recommendation.poster_path}
-                  title={recommendation.title}
-                  id={recommendation.id}
-                />
-              ))}
-            </div>
-          </section>
-        )}
-      </div>
+            ))}
+          </div>
+        </Section>
+      )}
     </main>
   );
 }

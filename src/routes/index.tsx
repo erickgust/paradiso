@@ -8,13 +8,20 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { Genres } from "@/components/genres";
-import { MovieCard } from "@/components/movie-card";
-import { Spinner } from "@/components/spinner";
+import { MovieCard, MovieCardSkeleton } from "@/components/movie-card";
 import { listGenres } from "@/services/genres-services";
 import { listMovies } from "@/services/movies-services";
 import { cdnCacheHeaders } from "@/utils/cdn-cache";
+import { filmCount } from "@/utils/count-label";
+import { genreName } from "@/utils/genre-name";
 import { homeSearchSchema } from "@/utils/genre-search";
+import { tmdbScore } from "@/utils/tmdb-score";
 import { toggleGenre } from "@/utils/toggle-genre";
+
+const movieGrid =
+  "grid grid-cols-2 gap-x-3 gap-y-7 md:grid-cols-3 md:gap-x-4 md:gap-y-10 lg:grid-cols-4";
+
+const skeletonKeys = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
 function genresQueryOptions() {
   return queryOptions({
@@ -88,33 +95,53 @@ function Home() {
     });
   }
 
+  function clearGenres() {
+    void navigate({ search: { genres: [] }, replace: true, resetScroll: false });
+  }
+
   return (
     <main>
-      <Genres
-        genres={genres}
-        selectedGenres={requestedGenres}
-        onSelectedGenre={handleSelectedGenre}
-      />
+      <section className="border-b border-rule bg-white md:sticky md:top-0 md:z-10">
+        <div className="mx-auto flex max-w-360 flex-col gap-4 px-5 pt-6 pb-4 md:px-16 md:pt-8 md:pb-5">
+          <div className="flex flex-col">
+            <span className="cap text-muted">{filmCount(data.total_results)}</span>
+            <h1 className="text-heading-sm font-normal md:text-heading">Populares</h1>
+          </div>
 
-      {isLoading ? (
-        <div className="mt-10 flex items-center justify-center">
-          <Spinner />
+          <Genres
+            genres={genres}
+            selectedGenres={requestedGenres}
+            onSelectedGenre={handleSelectedGenre}
+            onClearGenres={clearGenres}
+          />
         </div>
-      ) : movies.length === 0 ? (
-        <p className="mt-10 text-center">Nenhum filme encontrado com esses gêneros</p>
-      ) : (
-        <section className="mx-auto flex max-w-7xl flex-wrap justify-center gap-4 px-4 py-8 sm:gap-8">
-          {movies.map((movie) => (
-            <MovieCard
-              key={movie.id}
-              date={movie.release_date}
-              posterPath={movie.poster_path}
-              title={movie.title}
-              id={movie.id}
-            />
-          ))}
-        </section>
-      )}
+      </section>
+
+      <section className="mx-auto max-w-360 px-5 pt-6 pb-12 md:px-16 md:pt-8 md:pb-16">
+        {isLoading ? (
+          <div role="status" aria-label="Carregando filmes" aria-busy="true" className={movieGrid}>
+            {skeletonKeys.map((key) => (
+              <MovieCardSkeleton key={key} />
+            ))}
+          </div>
+        ) : movies.length === 0 ? (
+          <p className="text-value text-muted">Nenhum filme encontrado com esses gêneros</p>
+        ) : (
+          <div className={movieGrid}>
+            {movies.map((movie) => (
+              <MovieCard
+                key={movie.id}
+                id={movie.id}
+                title={movie.title}
+                date={movie.release_date}
+                genre={genreName(movie.genre_ids, genres)}
+                score={tmdbScore(movie.vote_average, movie.vote_count)}
+                posterPath={movie.poster_path}
+              />
+            ))}
+          </div>
+        )}
+      </section>
     </main>
   );
 }

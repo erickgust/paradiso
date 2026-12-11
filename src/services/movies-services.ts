@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { genreIdsSchema } from "@/utils/genre-search";
 import { get } from "@/utils/http";
+import { fetchGenresOrNone } from "@/utils/optional-genres";
 import { toMovieDetails } from "@/utils/movie-details";
 import { cacheServerFnResponse } from "@/utils/server-fn-cache";
 
@@ -14,9 +15,13 @@ export const discoverScheme = z.object({
       release_date: z.string(),
       title: z.string(),
       id: z.number(),
+      genre_ids: z.array(z.number()),
+      vote_average: z.number(),
+      vote_count: z.number(),
     }),
   ),
   total_pages: z.number(),
+  total_results: z.number(),
 });
 
 export const creditsSchema = z.object({
@@ -62,6 +67,9 @@ export const movieReqSchema = z.object({
         title: z.string(),
         poster_path: z.string().nullable(),
         release_date: z.string(),
+        genre_ids: z.array(z.number()),
+        vote_average: z.number(),
+        vote_count: z.number(),
       }),
     ),
   }),
@@ -90,6 +98,7 @@ export const movieReqSchema = z.object({
     results: z.array(
       z.object({
         key: z.string(),
+        name: z.string(),
         site: z.string(),
         type: z.string(),
         iso_639_1: z.string(),
@@ -128,7 +137,10 @@ export const getMovieById = createServerFn({ method: "GET" })
       include_video_language: "pt,en",
     };
 
-    const movie = await get(movieReqSchema, `movie/${id}`, query);
+    const [movie, { genres }] = await Promise.all([
+      get(movieReqSchema, `movie/${id}`, query),
+      fetchGenresOrNone(),
+    ]);
 
     if (movie.adult === true) {
       throw notFound();
@@ -136,5 +148,5 @@ export const getMovieById = createServerFn({ method: "GET" })
 
     cacheServerFnResponse(60 * 60 * 24);
 
-    return toMovieDetails(movie);
+    return toMovieDetails(movie, genres);
   });

@@ -1,35 +1,54 @@
+import { useRef } from "react";
+import ArrowRight from "@/assets/icons/arrow-right.svg?react";
 import type { GenreList } from "@/services/genres-services";
+import { scrollByPage } from "@/utils/scroll-by-page";
 import { GenreItem } from "./genre-item";
 
 type GenresProps = {
   genres: GenreList;
   selectedGenres: Array<number>;
   onSelectedGenre: (id: number) => void;
+  onClearGenres: () => void;
 };
 
-export function Genres({ genres, selectedGenres, onSelectedGenre }: GenresProps) {
+export function Genres({ genres, selectedGenres, onSelectedGenre, onClearGenres }: GenresProps) {
+  const scroller = useRef<HTMLDivElement>(null);
+
   return (
-    <header className="bg-[#2e1065] px-4 py-10 text-white sm:text-center">
-      <div className="mx-auto max-w-6xl font-bold">
-        <h1 className="text-2xl sm:text-5xl">
-          Milhões de filmes, séries e pessoas para descobrir. Explore já.
-        </h1>
+    <div role="group" aria-label="Filtrar por gênero" className="flex flex-col gap-1.5">
+      <span className="cap text-muted" aria-hidden="true">
+        Gênero
+      </span>
 
-        <nav className="mt-9">
-          <strong className="mb-2 inline-block text-sm uppercase">Filtre por:</strong>
+      <div className="flex items-center gap-3">
+        <div
+          ref={scroller}
+          className="-mx-5 -my-1 no-scrollbar flex min-w-0 flex-1 scroll-px-5 gap-1.5 overflow-x-auto overscroll-x-contain fade-end px-5 py-1 md:mr-0 md:-ml-1 md:scroll-px-1 md:pr-24 md:pl-1"
+        >
+          <GenreItem
+            genreName="Todos"
+            isSelected={selectedGenres.length === 0}
+            onSelectedGenre={onClearGenres}
+          />
+          {genres.map((genre) => (
+            <GenreItem
+              key={genre.id}
+              genreName={genre.name}
+              isSelected={selectedGenres.includes(genre.id)}
+              onSelectedGenre={() => onSelectedGenre(genre.id)}
+            />
+          ))}
+        </div>
 
-          <ul className="flex flex-wrap gap-3 sm:justify-center">
-            {genres.map((genre) => (
-              <GenreItem
-                key={genre.id}
-                genreName={genre.name}
-                isSelected={selectedGenres.includes(genre.id)}
-                onSelectedGenre={() => onSelectedGenre(genre.id)}
-              />
-            ))}
-          </ul>
-        </nav>
+        <button
+          type="button"
+          aria-label="Mostrar mais gêneros"
+          onClick={() => scrollByPage(scroller.current, 1)}
+          className="hidden size-8 flex-none cursor-pointer items-center justify-center border border-line bg-white text-ink transition-[transform,border-color] duration-150 ease-out-quint hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 motion-reduce:active:scale-100 md:flex"
+        >
+          <ArrowRight aria-hidden="true" />
+        </button>
       </div>
-    </header>
+    </div>
   );
 }

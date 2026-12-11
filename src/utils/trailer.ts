@@ -1,14 +1,17 @@
 export type Video = {
   key: string;
+  name: string;
   site: string;
   type: string;
   iso_639_1: string;
   official?: boolean;
 };
 
+export type Trailer = Pick<Video, "key" | "name">;
+
 const languageRank = ["pt", "en"];
 
-export function selectTrailer(videos: Array<Video>): string | null {
+export function selectTrailer(videos: Array<Video>): Trailer | null {
   const candidates = videos.filter(
     (video) =>
       video.site === "YouTube" &&
@@ -22,5 +25,6 @@ export function selectTrailer(videos: Array<Video>): string | null {
       Number(b.official === true) - Number(a.official === true),
   );
 
-  return candidates[0]?.key ?? null;
+  const [trailer] = candidates;
+  return trailer ? { key: trailer.key, name: trailer.name } : null;
 }

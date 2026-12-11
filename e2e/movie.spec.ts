@@ -19,21 +19,27 @@ test("/550 is rendered on the server and shows the movie details", async ({ page
   await page.goto("/550");
 
   await expect(page.locator("h1")).toHaveText("Clube da Luta");
-  await expect(page.locator("h2", { hasText: "Elenco" })).toBeVisible();
-  await expect(page.getByText("Avaliação dos usuários")).toBeVisible();
-  await expect(page.locator("h2", { hasText: "Recomendações" })).toBeVisible();
-  await expect(page.locator("main header strong", { hasText: "David Fincher" })).toBeVisible();
-  await expect(page.locator("main header p", { hasText: "Diretor" })).toBeVisible();
-  await expect(page.locator('iframe[src^="https://www.youtube.com/embed/"]')).toHaveCount(1);
+  await expect(page.locator("h2", { hasText: "Detalhes" })).toBeVisible();
+  await expect(
+    page.getByRole("img", { name: /^Nota no TMDB: \d+, de [\d.]+ votos$/ }).first(),
+  ).toBeAttached();
+  await expect(page.locator("h2", { hasText: "Descubra mais" })).toBeVisible();
+  const crew = page.locator("section:has(h2:has-text('Detalhes')) dl");
+  await expect(crew.locator("dt", { hasText: "Direção" })).toBeVisible();
+  await expect(crew.locator("dd", { hasText: "David Fincher" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Assistir ao trailer" })).toHaveAttribute(
+    "href",
+    /^https:\/\/www\.youtube\.com\/watch\?v=/,
+  );
 });
 
 test("a recommendation link opens that movie", async ({ page }) => {
   await page.goto("/550");
 
   const recommendation = page
-    .locator("section:has(h2:has-text('Recomendações')) article a")
+    .locator("section:has(h2:has-text('Descubra mais')) article h3 a")
     .first();
-  const title = await recommendation.locator("strong").innerText();
+  const title = await recommendation.innerText();
   await recommendation.click();
 
   await expect(page.locator("h1")).toHaveText(title);
@@ -77,14 +83,14 @@ test("successful pages are cacheable on the cdn and failures are not", async ({ 
   expect(missing.headers()["netlify-cdn-cache-control"]).toBeUndefined();
 });
 
-test("/550 defers the trailer and recommendation posters", async ({ page }) => {
+test("/550 defers the trailer thumbnail and recommendation posters", async ({ page }) => {
   await page.goto("/550");
 
-  const trailer = page.locator('iframe[src^="https://www.youtube.com/embed/"]');
-  await expect(trailer).toHaveAttribute("loading", "lazy");
-  await expect(trailer).toHaveAttribute("title", "Trailer de Clube da Luta");
+  const thumbnail = page.locator("section:has(h2:has-text('Vídeos')) img");
+  await expect(thumbnail).toHaveAttribute("loading", "lazy");
+  await expect(thumbnail).toHaveAttribute("src", /^https:\/\/i\.ytimg\.com\/vi\//);
 
-  const poster = page.locator("section:has(h2:has-text('Recomendações')) article img").first();
+  const poster = page.locator("section:has(h2:has-text('Descubra mais')) article img").first();
   await expect(poster).toHaveAttribute("loading", "lazy");
   await expect(poster).toHaveAttribute("srcset", / 342w/);
 });
@@ -105,5 +111,28 @@ test("a movie that failed to load can be retried", async ({ page }) => {
   await page.unrouteAll();
   await retry.click();
 
-  await expect(page.locator("h2", { hasText: "Elenco" })).toBeVisible();
+  await expect(page.locator("h2", { hasText: "Detalhes" })).toBeVisible();
+});
+
+test("the cast carousel pages through the actors", async ({ page }) => {
+  await page.goto("/550");
+
+  const cast = page.getByRole("list", { name: "Elenco" });
+  await expect.poll(() => cast.getByRole("listitem").count()).toBeGreaterThan(6);
+  await expect(cast.getByText(/^como /)).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Mais atores" }).click();
+  await expect.poll(() => cast.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
+
+  await page.getByRole("button", { name: "Atores anteriores" }).click();
+  await expect.poll(() => cast.evaluate((list) => list.scrollLeft)).toBe(0);
+});
+
+test("the cast carousel arrows work on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/550");
+
+  const cast = page.getByRole("list", { name: "Elenco" });
+  await page.getByRole("button", { name: "Mais atores" }).click();
+  await expect.poll(() => cast.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
 });

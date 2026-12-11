@@ -1,38 +1,45 @@
-import type { FeaturedCrewMember } from "./featured-crew";
+import type { CrewCredit } from "./featured-crew";
 import { selectFeaturedCrew } from "./featured-crew";
+import { countLabel } from "./count-label";
+import { formatDate } from "./format-date";
+import { genreName } from "./genre-name";
 import type { MovieReq } from "./release-info";
 import { getReleaseInfo } from "./release-info";
+import { tmdbScore } from "./tmdb-score";
+import type { Trailer } from "./trailer";
 import { selectTrailer } from "./trailer";
+
+type Genre = { id: number; name: string };
 
 export type MovieDetails = {
   id: number;
   title: string;
   overview: string;
   posterPath: string | null;
-  genres: Array<{ id: number; name: string }>;
+  genres: Array<Genre>;
   cast: Array<{ id: number; name: string; character: string; profile_path: string | null }>;
-  crew: Array<FeaturedCrewMember>;
+  crew: Array<CrewCredit>;
   recommendations: Array<{
     id: number;
     title: string;
     poster_path: string | null;
     release_date: string;
+    genre: string;
+    score: number | null;
   }>;
-  trailerKey: string | null;
+  trailer: Trailer | null;
   ageRestriction: string;
   releaseDate: string;
+  year: string;
   country: string;
   duration: string;
   userRating: number | null;
+  votes: string;
 };
 
-export function toMovieDetails(movie: MovieReq): MovieDetails {
+export function toMovieDetails(movie: MovieReq, genreList: Array<Genre>): MovieDetails {
   const releaseInfo = getReleaseInfo(movie);
-
-  const parsedReleaseDate = new Date(releaseInfo.release_date);
-  const releaseDate = Number.isNaN(parsedReleaseDate.getTime())
-    ? ""
-    : parsedReleaseDate.toLocaleDateString("pt-BR", { timeZone: "UTC" });
+  const releaseDate = formatDate(releaseInfo.release_date);
 
   const { runtime } = movie;
   let duration = `${Math.floor(runtime / 60)}h ${runtime % 60}m`;
@@ -52,18 +59,22 @@ export function toMovieDetails(movie: MovieReq): MovieDetails {
     crew: selectFeaturedCrew(movie.credits.crew),
     recommendations: movie.recommendations.results
       .filter((recommendation) => recommendation.adult !== true)
-      .slice(0, 6)
-      .map(({ id, title, poster_path, release_date }) => ({
+      .slice(0, 4)
+      .map(({ id, title, poster_path, release_date, genre_ids, vote_average, vote_count }) => ({
         id,
         title,
         poster_path,
         release_date,
+        genre: genreName(genre_ids, genreList),
+        score: tmdbScore(vote_average, vote_count),
       })),
-    trailerKey: selectTrailer(movie.videos.results),
+    trailer: selectTrailer(movie.videos.results),
     ageRestriction: releaseInfo.certification,
     country: releaseInfo.country,
     releaseDate,
+    year: releaseDate.slice(-4),
     duration,
-    userRating: movie.vote_count === 0 ? null : Math.round(movie.vote_average * 10),
+    userRating: tmdbScore(movie.vote_average, movie.vote_count),
+    votes: countLabel(movie.vote_count, "voto", "votos"),
   };
 }

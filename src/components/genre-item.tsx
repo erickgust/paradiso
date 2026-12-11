@@ -1,6 +1,3 @@
-import { useId } from "react";
-import CloseIcon from "@/assets/icons/close-icon.svg?react";
-
 type GenreItemProps = {
   genreName: string;
   isSelected: boolean;
@@ -8,24 +5,14 @@ type GenreItemProps = {
 };
 
 export function GenreItem({ genreName, isSelected, onSelectedGenre }: GenreItemProps) {
-  const id = useId();
-
   return (
-    <li>
-      <input
-        type="checkbox"
-        id={id}
-        className="peer sr-only"
-        checked={isSelected}
-        onChange={onSelectedGenre}
-      />
-      <label
-        htmlFor={id}
-        className="inline-flex cursor-pointer items-center justify-center rounded-sm bg-white px-4 py-2 text-neutral-700 peer-checked:bg-yellow-600 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-white"
-      >
-        {genreName}
-        {isSelected && <CloseIcon className="ml-2 inline-block h-5 w-5" aria-hidden="true" />}
-      </label>
-    </li>
+    <button
+      type="button"
+      aria-pressed={isSelected}
+      onClick={onSelectedGenre}
+      className="flex h-8 flex-none cursor-pointer items-center border border-line bg-white px-3 text-xs mono whitespace-nowrap text-ink transition-[transform,border-color,background-color,color] duration-150 ease-out-quint hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white motion-reduce:active:scale-100"
+    >
+      {genreName}
+    </button>
   );
 }

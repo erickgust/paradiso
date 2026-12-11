@@ -3,7 +3,7 @@ import { get } from "@/utils/http";
 import { cacheServerFnResponse } from "@/utils/server-fn-cache";
 import { z } from "zod";
 
-const genresSchema = z.object({
+export const genresSchema = z.object({
   genres: z.array(
     z.object({
       name: z.string(),
