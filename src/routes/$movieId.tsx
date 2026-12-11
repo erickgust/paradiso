@@ -315,7 +315,7 @@ function MovieDetails() {
                     aria-hidden="true"
                     className="absolute bottom-2.5 left-2.5 flex size-10 items-center justify-center bg-ink/55 text-cream md:bottom-3 md:left-3"
                   >
-                    <PlayIcon className="h-3.25 w-2.75" />
+                    <PlayIcon className="h-3 w-2.5" />
                   </span>
                 </div>
                 <span className="flex flex-col gap-0.5 md:gap-0">
