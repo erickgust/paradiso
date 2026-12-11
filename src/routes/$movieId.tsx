@@ -1,6 +1,6 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
-import { useRef } from "react";
+import { Fragment, useId, useRef, useState } from "react";
 import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import ArrowRight from "@/assets/icons/arrow-right.svg?react";
 import DefaultImage from "@/assets/icons/default.svg?react";
@@ -15,6 +15,7 @@ import { countLabel } from "@/utils/count-label";
 import { longestWordLength } from "@/utils/longest-word";
 import type { MovieDetails as MovieDetailsData } from "@/utils/movie-details";
 import { scrollByPage } from "@/utils/scroll-by-page";
+import { synopsisExcerpt } from "@/utils/synopsis-excerpt";
 import { tmdbImageUrl, tmdbPosterSrcSet } from "@/utils/tmdb-image";
 
 function movieQueryOptions(movieId: string) {
@@ -156,6 +157,53 @@ const pageButton =
 const zoom =
   "absolute inset-0 size-full object-cover transition-[transform,filter] duration-200 ease-out-quint group-hover:scale-103 motion-reduce:transition-none motion-reduce:group-hover:scale-100";
 
+function Synopsis({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const [lastWordShown, setLastWordShown] = useState(false);
+  const id = useId();
+  const excerpt = synopsisExcerpt(text);
+  const revealed =
+    expanded && excerpt !== null ? text.slice(excerpt.length).trim().split(/\s+/) : [];
+  const step = Math.min(12, 400 / revealed.length);
+
+  return (
+    <p id={id} className="text-lg leading-snug">
+      {excerpt ?? text}
+      {revealed.map((word, index) => (
+        <Fragment key={index}>
+          {" "}
+          <span
+            className="animate-word-in motion-reduce:animate-fade-in"
+            style={{ animationDelay: `${index * step}ms` }}
+            onAnimationStart={
+              index === revealed.length - 1 ? () => setLastWordShown(true) : undefined
+            }
+          >
+            {word}
+          </span>
+        </Fragment>
+      ))}
+      {excerpt !== null && (
+        <>
+          {" "}
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-controls={id}
+            onClick={() => {
+              setExpanded(!expanded);
+              setLastWordShown(false);
+            }}
+            className={`cursor-pointer cap text-muted transition-colors duration-150 ease-out-quint hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${expanded ? (lastWordShown ? "animate-word-in motion-reduce:animate-fade-in" : "opacity-0") : ""}`}
+          >
+            {expanded ? "(ver menos)" : "(ver mais)"}
+          </button>
+        </>
+      )}
+    </p>
+  );
+}
+
 function MovieDetails() {
   const { movieId } = Route.useParams();
   const { data: movie } = useSuspenseQuery(movieQueryOptions(movieId));
@@ -273,7 +321,7 @@ function MovieDetails() {
             {movie.overview !== "" && (
               <div className="flex flex-col gap-2.5 lg:gap-3 lg:border-b lg:border-rule lg:pb-8 min-[90rem]:border-r min-[90rem]:border-b-0 min-[90rem]:pr-6 min-[90rem]:pb-0">
                 <span className="cap text-muted">Sinopse</span>
-                <p className="text-lg leading-snug">{movie.overview}</p>
+                <Synopsis text={movie.overview} />
               </div>
             )}
             <div className="hidden content-start gap-6 lg:grid lg:grid-cols-2">
