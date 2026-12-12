@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { fixedRevealDelay, openDelay } from "./open-delay";
 
 const hydrationErrors: Array<string> = [];
 
@@ -137,6 +138,15 @@ test("the search code loads only when search is about to open", async ({ page })
   await trigger(page).click();
   expect((await chunk).ok()).toBe(true);
   await expect(searchBox(page)).toBeFocused();
+});
+
+test("search opens at once the first time after its code has loaded", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  await trigger(page).hover();
+  await page.waitForLoadState("networkidle");
+
+  expect(await openDelay(trigger(page))).toBeLessThan(fixedRevealDelay);
 });
 
 test("a search chunk that fails to load reloads the page instead of blanking it", async ({

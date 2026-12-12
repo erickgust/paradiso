@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { lazyComponent } from "@/components/lazy-component";
 import { pressable } from "@/components/pressable";
 import { SearchIcon } from "@/components/search-icon";
@@ -18,12 +18,15 @@ export function MovieSearch() {
 
   function prefetch() {
     prefetchSearchDialog();
+    startTransition(() => setLoaded(true));
     void queryClient.prefetchQuery(searchQueryOptions(""));
   }
 
   function openSearch() {
-    setLoaded(true);
-    setOpen(true);
+    startTransition(() => {
+      setLoaded(true);
+      setOpen(true);
+    });
   }
 
   useEffect(() => {
@@ -72,11 +75,7 @@ export function MovieSearch() {
           Buscar
         </span>
       </button>
-      {loaded && (
-        <Suspense fallback={null}>
-          <SearchDialog open={open} onOpenChange={setOpen} returnFocusTo={trigger} />
-        </Suspense>
-      )}
+      {loaded && <SearchDialog open={open} onOpenChange={setOpen} returnFocusTo={trigger} />}
     </>
   );
 }

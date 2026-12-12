@@ -1,4 +1,4 @@
-import { Suspense, useRef, useState } from "react";
+import { startTransition, useRef, useState } from "react";
 import type { MouseEvent, ReactNode } from "react";
 import { lazyComponent } from "@/components/lazy-component";
 
@@ -23,8 +23,15 @@ export function VideoLink({ videoKey, title, className, children }: VideoLinkPro
       return;
     }
     event.preventDefault();
-    setLoaded(true);
-    setOpen(true);
+    startTransition(() => {
+      setLoaded(true);
+      setOpen(true);
+    });
+  };
+
+  const prefetch = () => {
+    prefetchVideoDialog();
+    startTransition(() => setLoaded(true));
   };
 
   return (
@@ -33,22 +40,20 @@ export function VideoLink({ videoKey, title, className, children }: VideoLinkPro
         ref={link}
         href={`https://www.youtube.com/watch?v=${videoKey}`}
         onClick={openPlayer}
-        onPointerEnter={prefetchVideoDialog}
-        onFocus={prefetchVideoDialog}
+        onPointerEnter={prefetch}
+        onFocus={prefetch}
         className={className}
       >
         {children}
       </a>
       {loaded && (
-        <Suspense fallback={null}>
-          <VideoDialog
-            videoKey={videoKey}
-            title={title}
-            open={open}
-            onOpenChange={setOpen}
-            returnFocusTo={link}
-          />
-        </Suspense>
+        <VideoDialog
+          videoKey={videoKey}
+          title={title}
+          open={open}
+          onOpenChange={setOpen}
+          returnFocusTo={link}
+        />
       )}
     </>
   );

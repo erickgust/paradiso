@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { fixedRevealDelay, openDelay } from "./open-delay";
 
 const hydrationErrors: Array<string> = [];
 
@@ -266,4 +267,16 @@ test("/550 loads the dialog code only when a video is about to open", async ({ p
   await page.getByRole("link", { name: "Assistir ao trailer" }).click();
   await expect(page.getByRole("dialog", { name: "Trailer de Clube da Luta" })).toBeVisible();
   expect(await loadedDialogCode()).toBe(true);
+});
+
+test("/550 opens the trailer at once the first time after its code has loaded", async ({
+  page,
+}) => {
+  await page.goto("/550");
+  await page.waitForLoadState("networkidle");
+  const trailer = page.getByRole("link", { name: "Assistir ao trailer" });
+  await trailer.hover();
+  await page.waitForLoadState("networkidle");
+
+  expect(await openDelay(trailer)).toBeLessThan(fixedRevealDelay);
 });
