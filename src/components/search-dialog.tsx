@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useAsyncOptions } from "@ui-sdk/react/async-options";
 import {
@@ -12,9 +13,10 @@ import { useState } from "react";
 import type { RefObject } from "react";
 import { pressable } from "@/components/pressable";
 import { SearchIcon } from "@/components/search-icon";
-import { searchMovies } from "@/services/movies-services";
+import type { searchMovies } from "@/services/movies-services";
 import { countLabel } from "@/utils/count-label";
 import { matchSegments } from "@/utils/match-segments";
+import { searchQueryOptions } from "@/utils/search-query";
 import type { SearchSuggestion } from "@/utils/search-suggestions";
 import { tmdbImageUrl } from "@/utils/tmdb-image";
 
@@ -44,8 +46,9 @@ export function SearchDialog({ open, onOpenChange, returnFocusTo }: SearchDialog
 
 function SearchPanel({ onChoose }: { onChoose: () => void }) {
   const [text, setText] = useState("");
+  const queryClient = useQueryClient();
   const results = useAsyncOptions<SearchResult>(
-    (query, { signal }) => searchMovies({ data: query, signal }).then((result) => [result]),
+    (query) => queryClient.fetchQuery(searchQueryOptions(query)).then((result) => [result]),
     { debounce: 250, immediate: true },
   );
   const loaded = results.items[0];

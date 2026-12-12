@@ -171,7 +171,7 @@ export const listFeaturedMovies = createServerFn({ method: "GET" }).handler(asyn
   return featured;
 });
 
-const minSearchLength = 2;
+export const minSearchLength = 2;
 const searchLimit = 6;
 const popularLimit = 5;
 

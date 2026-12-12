@@ -1,6 +1,8 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { pressable } from "@/components/pressable";
 import { SearchIcon } from "@/components/search-icon";
+import { searchQueryOptions } from "@/utils/search-query";
 import { isSearchShortcut } from "@/utils/search-shortcut";
 
 const loadSearchDialog = () =>
@@ -19,8 +21,14 @@ const prefetchSearchDialog = () => {
 
 export function MovieSearch() {
   const trigger = useRef<HTMLButtonElement>(null);
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
+
+  function prefetch() {
+    prefetchSearchDialog();
+    void queryClient.prefetchQuery(searchQueryOptions(""));
+  }
 
   function openSearch() {
     setLoaded(true);
@@ -64,8 +72,8 @@ export function MovieSearch() {
         aria-expanded={open}
         aria-keyshortcuts="/"
         onClick={openSearch}
-        onPointerEnter={prefetchSearchDialog}
-        onFocus={prefetchSearchDialog}
+        onPointerEnter={prefetch}
+        onFocus={prefetch}
         className={`flex size-11 items-center justify-center gap-2 text-ink md:w-auto md:px-2 ${pressable}`}
       >
         <SearchIcon className="size-4 md:size-3.25" />

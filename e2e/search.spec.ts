@@ -156,3 +156,41 @@ test("a search chunk that fails to load reloads the page instead of blanking it"
   await expect(page.locator("header a").first()).toBeVisible();
   await expect(trigger(page)).toBeVisible();
 });
+
+function countServerFnRequests(page: Page) {
+  const urls: Array<string> = [];
+  page.on("request", (request) => {
+    if (request.url().includes("_serverFn")) {
+      urls.push(request.url());
+    }
+  });
+  return () => urls.length;
+}
+
+test("hovering the search button starts loading the popular films", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const serverFnRequests = countServerFnRequests(page);
+
+  await trigger(page).hover();
+
+  await expect.poll(serverFnRequests).toBe(1);
+});
+
+test("search reuses results it already loaded", async ({ page }) => {
+  await openSearch(page);
+  await expect.poll(() => page.getByRole("option").count(), { timeout: 10_000 }).toBe(5);
+  await searchBox(page).fill("clube");
+  await expect(page.getByRole("option", { name: /Clube da Luta/ }).first()).toBeVisible();
+  const serverFnRequests = countServerFnRequests(page);
+
+  await searchBox(page).fill("");
+  await expect(page.getByText("Populares agora")).toBeVisible();
+  await searchBox(page).fill("clube");
+  await expect(page.getByText("Filmes", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Fechar busca" }).click();
+  await trigger(page).click();
+  await expect.poll(() => page.getByRole("option").count()).toBe(5);
+
+  expect(serverFnRequests()).toBe(0);
+});
