@@ -23,7 +23,7 @@ import { VideoLink } from "@/components/video-link";
 import { getMovieById, movieIdSchema } from "@/services/movies-services";
 import { cdnCacheHeaders } from "@/utils/cdn-cache";
 import { countLabel } from "@/utils/count-label";
-import { longestWordLength } from "@/utils/longest-word";
+import { longestWordLength, titleLength } from "@/utils/longest-word";
 import type { MovieDetails as MovieDetailsData } from "@/utils/movie-details";
 import { synopsisExcerpt } from "@/utils/synopsis-excerpt";
 import { tmdbImageUrl, tmdbPosterSrcSet } from "@/utils/tmdb-image";
@@ -283,7 +283,10 @@ function MovieDetails() {
               {caption !== "" && <span className="cap text-muted">{caption}</span>}
               <h1
                 className="display-title font-normal"
-                style={{ "--longest-word": longestWordLength(movie.title) }}
+                style={{
+                  "--longest-word": longestWordLength(movie.title),
+                  "--title-length": titleLength(movie.title),
+                }}
               >
                 {movie.title}
               </h1>

@@ -1,3 +1,5 @@
+import { titleLength } from "@/utils/longest-word";
+
 const steps: Array<{ maxLength: number; base: number; md: number }> = [
   { maxLength: 12, base: 72, md: 120 },
   { maxLength: 24, base: 56, md: 96 },
@@ -6,10 +8,8 @@ const steps: Array<{ maxLength: number; base: number; md: number }> = [
 
 const longestTitle = { base: 36, md: 56 };
 
-const segmenter = new Intl.Segmenter("pt-BR", { granularity: "grapheme" });
-
 export function heroTitleSize(title: string) {
-  const length = [...segmenter.segment(title.trim())].length;
+  const length = titleLength(title);
   const { base, md } = steps.find((step) => length <= step.maxLength) ?? longestTitle;
   return { base, md };
 }

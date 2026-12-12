@@ -5,3 +5,7 @@ export function longestWordLength(text: string) {
 
   return Math.max(1, ...lengths);
 }
+
+export function titleLength(text: string) {
+  return Math.max(1, [...segmenter.segment(text.trim())].length);
+}

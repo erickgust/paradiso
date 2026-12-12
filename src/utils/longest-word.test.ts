@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { longestWordLength } from "./longest-word";
+import { longestWordLength, titleLength } from "./longest-word";
 
 describe("longestWordLength", () => {
   it("counts the letters of the longest word", () => {
@@ -13,5 +13,15 @@ describe("longestWordLength", () => {
 
   it("is at least one for an empty title", () => {
     expect(longestWordLength("")).toBe(1);
+  });
+});
+
+describe("titleLength", () => {
+  it("counts graphemes of the trimmed title", () => {
+    expect(titleLength(" Amélie 👨‍👩‍👧 ")).toBe(8);
+  });
+
+  it("is at least one for an empty title", () => {
+    expect(titleLength("")).toBe(1);
   });
 });

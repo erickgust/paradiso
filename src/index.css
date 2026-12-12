@@ -106,14 +106,22 @@
 }
 
 @utility display-title {
-  font-size: min(6rem, calc(190cqi / var(--longest-word)));
+  font-size: min(
+    6rem,
+    calc(190cqi / var(--longest-word)),
+    max(2rem, calc(520cqi / var(--title-length, 1)))
+  );
   line-height: 0.88;
   letter-spacing: -0.055em;
   margin-left: -0.04em;
   text-wrap: balance;
 
   @media (width >= 64rem) {
-    font-size: min(8rem, calc(190cqi / var(--longest-word)));
+    font-size: min(
+      8rem,
+      calc(190cqi / var(--longest-word)),
+      max(2rem, calc(520cqi / var(--title-length, 1)))
+    );
     line-height: 0.95;
     letter-spacing: -0.05em;
   }

@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
 import { primaryButton, secondaryButton } from "@/components/button-styles";
-import { longestWordLength } from "@/utils/longest-word";
+import { longestWordLength, titleLength } from "@/utils/longest-word";
 
 type ErrorScreenProps = {
   onRetry?: () => void;
@@ -39,7 +39,10 @@ export function ErrorScreen({ onRetry }: ErrorScreenProps) {
           <span className="cap text-muted">{label}</span>
           <h1
             className="display-title font-normal"
-            style={{ "--longest-word": longestWordLength(title) }}
+            style={{
+              "--longest-word": longestWordLength(title),
+              "--title-length": titleLength(title),
+            }}
           >
             {title}
           </h1>
