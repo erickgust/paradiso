@@ -10,10 +10,12 @@ const base = {
 };
 
 describe("discoverQuery", () => {
-  it("sorts by popularity", () => {
+  it("sorts released movies by popularity with a vote floor", () => {
     expect(discoverQuery([16, 35], "popular", new Date("2026-12-11T12:00:00Z"), 1)).toEqual({
       ...base,
       sort_by: "popularity.desc",
+      "primary_release_date.lte": "2026-12-11",
+      "vote_count.gte": "100",
     });
   });
 

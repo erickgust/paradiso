@@ -1,7 +1,11 @@
 import type { Sort } from "@/utils/genre-search";
 
 const sortQueries: Record<Sort, (today: string) => Record<string, string>> = {
-  popular: () => ({ sort_by: "popularity.desc" }),
+  popular: (today) => ({
+    sort_by: "popularity.desc",
+    "primary_release_date.lte": today,
+    "vote_count.gte": "100",
+  }),
   score: () => ({ sort_by: "vote_average.desc", "vote_count.gte": "300" }),
   newest: (today) => ({
     sort_by: "primary_release_date.desc",
