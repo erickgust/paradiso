@@ -1,6 +1,6 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
-import { Fragment, useId, useRef, useState } from "react";
+import { Fragment, useCallback, useId, useRef, useState } from "react";
 import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import ArrowRight from "@/assets/icons/arrow-right.svg?react";
 import DefaultImage from "@/assets/icons/default.svg?react";
@@ -12,6 +12,7 @@ import { Spinner } from "@/components/spinner";
 import { getMovieById, movieIdSchema } from "@/services/movies-services";
 import { cdnCacheHeaders } from "@/utils/cdn-cache";
 import { countLabel } from "@/utils/count-label";
+import { dragToScroll } from "@/utils/drag-to-scroll";
 import { longestWordLength } from "@/utils/longest-word";
 import type { MovieDetails as MovieDetailsData } from "@/utils/movie-details";
 import { scrollByPage } from "@/utils/scroll-by-page";
@@ -209,6 +210,14 @@ function MovieDetails() {
   const { movieId } = Route.useParams();
   const { data: movie } = useSuspenseQuery(movieQueryOptions(movieId));
   const castList = useRef<HTMLUListElement>(null);
+  const bindCastList = useCallback((list: HTMLUListElement) => {
+    castList.current = list;
+    const stop = dragToScroll(list);
+    return () => {
+      castList.current = null;
+      stop();
+    };
+  }, []);
 
   const directors = movie.crew.find((credit) => credit.job === "Direção")?.names ?? [];
   const caption = [movie.genres[0]?.name, movie.year].filter(Boolean).join(" · ");
@@ -415,9 +424,9 @@ function MovieDetails() {
         >
           {movie.cast.length > 0 && (
             <ul
-              ref={castList}
+              ref={bindCastList}
               aria-label="Elenco"
-              className="rail md:-mx-16 md:scroll-px-16 md:gap-4 md:px-16"
+              className="rail data-dragging:cursor-grabbing data-dragging:select-none data-unsnapped:snap-none md:-mx-16 md:scroll-px-16 md:gap-4 md:px-16 pointer-fine:data-scrollable:cursor-grab"
             >
               {movie.cast.map((actor) => (
                 <li key={actor.id} className="group flex w-32 flex-col gap-2.5 md:w-51 md:gap-3">
