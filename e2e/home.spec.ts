@@ -21,7 +21,7 @@ test.afterEach(() => {
 test("home renders genres and movies", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page).toHaveTitle("Início - TMDB");
+  await expect(page).toHaveTitle("Início - Paradiso");
   await expect.poll(() => genreButtons(page).count()).toBeGreaterThan(5);
   await expect(genre(page, "Todos")).toHaveAttribute("aria-pressed", "true");
   await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
@@ -114,12 +114,12 @@ test("a card opens the details page and the header link returns home", async ({ 
   const heading = page.locator("h1");
   await expect(heading).not.toBeEmpty();
   const title = await heading.innerText();
-  await expect(page).toHaveTitle(`${title} - TMDB`);
+  await expect(page).toHaveTitle(`${title} - Paradiso`);
 
   await page.locator("header a").first().click();
 
   await page.waitForURL("/");
-  await expect(page).toHaveTitle("Início - TMDB");
+  await expect(page).toHaveTitle("Início - Paradiso");
 });
 
 const checkedGenres = (page: Page) =>

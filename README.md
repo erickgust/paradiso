@@ -1,4 +1,4 @@
-# promobit-tmdb
+# Paradiso
 
 A server-rendered React app for browsing movies from [TMDB](https://www.themoviedb.org). The UI is in Brazilian Portuguese (pt-BR).
 

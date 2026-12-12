@@ -16,7 +16,7 @@ test.afterEach(() => {
 
 test("/550 is rendered on the server and shows the movie details", async ({ page, request }) => {
   const html = await (await request.get("/550")).text();
-  expect(html).toMatch(/<title>Clube da Luta - TMDB<\/title>/);
+  expect(html).toMatch(/<title>Clube da Luta - Paradiso<\/title>/);
 
   await page.goto("/550");
 
@@ -54,7 +54,7 @@ for (const path of ["/abc", "/999999999"]) {
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1, name: "Saiu de cartaz" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Tentar novamente" })).toHaveCount(0);
-    await expect(page).toHaveTitle("Início - TMDB");
+    await expect(page).toHaveTitle("Início - Paradiso");
   });
 }
 
