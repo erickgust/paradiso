@@ -349,40 +349,82 @@ test("show more keeps keyboard focus while the next page loads", async ({ page }
 
 const carousel = (page: Page) => page.locator('[aria-roledescription="carousel"]');
 
+const activeSlide = (page: Page) =>
+  carousel(page).locator('[aria-roledescription="slide"][data-active]');
+
+const nextFeatured = (page: Page) =>
+  carousel(page).getByRole("button", { name: "Próximo filme em destaque" });
+
 test("the featured carousel shows films now playing", async ({ page }) => {
   await page.goto("/");
 
   const featured = carousel(page);
   await expect(featured).toBeVisible();
-  await expect(featured.getByRole("heading", { level: 2 })).not.toBeEmpty();
-  await expect(featured.getByRole("link", { name: "Detalhes" })).toHaveAttribute("href", /^\/\d+$/);
-  await expect(featured.locator("img")).toHaveAttribute("src", /image\.tmdb\.org\/t\/p\/w1280\//);
+  const slide = activeSlide(page);
+  await expect(slide.getByRole("heading", { level: 2 })).not.toBeEmpty();
+  await expect(slide.getByRole("link", { name: "Detalhes" })).toHaveAttribute("href", /^\/\d+$/);
+  await expect(slide.locator("img")).toHaveAttribute("src", /image\.tmdb\.org\/t\/p\/w1280\//);
   await expect(featured.locator("article")).toHaveCount(0);
 });
 
 test("the featured arrows change the slide", async ({ page }) => {
   await page.goto("/");
+  test.skip((await nextFeatured(page).count()) === 0, "TMDB returned a single featured film");
 
-  const featured = carousel(page);
-  const next = featured.getByRole("button", { name: "Próximo filme em destaque" });
-  test.skip((await next.count()) === 0, "TMDB returned a single featured film");
-
-  const slide = featured.locator('[aria-roledescription="slide"]');
+  const slide = activeSlide(page);
   await expect(slide).toHaveAttribute("aria-label", /^1 de [23]$/);
-  const firstTitle = await featured.getByRole("heading", { level: 2 }).innerText();
+  const firstTitle = await slide.getByRole("heading", { level: 2 }).innerText();
 
-  await next.click();
+  await nextFeatured(page).click();
   await expect(slide).toHaveAttribute("aria-label", /^2 de [23]$/);
-  await expect(featured.getByRole("heading", { level: 2 })).not.toHaveText(firstTitle);
+  await expect(slide.getByRole("heading", { level: 2 })).not.toHaveText(firstTitle);
 
-  await featured.getByRole("button", { name: "Filme em destaque anterior" }).click();
+  await carousel(page).getByRole("button", { name: "Filme em destaque anterior" }).click();
   await expect(slide).toHaveAttribute("aria-label", /^1 de [23]$/);
+});
+
+test("the featured previous arrow wraps to the last film", async ({ page }) => {
+  await page.goto("/");
+  test.skip((await nextFeatured(page).count()) === 0, "TMDB returned a single featured film");
+
+  await expect(activeSlide(page)).toHaveAttribute("aria-label", /^1 de [23]$/);
+  await carousel(page).getByRole("button", { name: "Filme em destaque anterior" }).click();
+  await expect(activeSlide(page)).toHaveAttribute("aria-label", /^([23]) de \1$/);
+});
+
+test("dragging the featured carousel changes the slide", async ({ page }) => {
+  await page.goto("/");
+  test.skip((await nextFeatured(page).count()) === 0, "TMDB returned a single featured film");
+  await expect(activeSlide(page)).toHaveAttribute("aria-label", /^1 de [23]$/);
+
+  const box = await carousel(page).boundingBox();
+  if (box === null) {
+    throw new Error("the featured carousel has no box");
+  }
+  const y = box.y + box.height / 4;
+  await page.mouse.move(box.x + box.width * 0.8, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.2, y, { steps: 12 });
+  await page.mouse.up();
+
+  await expect(activeSlide(page)).toHaveAttribute("aria-label", /^2 de [23]$/);
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("the arrow keys change the featured slide", async ({ page }) => {
+  await page.goto("/");
+  test.skip((await nextFeatured(page).count()) === 0, "TMDB returned a single featured film");
+
+  await activeSlide(page).getByRole("link", { name: "Detalhes" }).focus();
+  await page.keyboard.press("ArrowRight");
+
+  await expect(activeSlide(page)).toHaveAttribute("aria-label", /^2 de [23]$/);
 });
 
 test("the featured details link opens the movie page", async ({ page }) => {
   await page.goto("/");
 
-  await carousel(page).getByRole("link", { name: "Detalhes" }).click();
+  await activeSlide(page).getByRole("link", { name: "Detalhes" }).click();
 
   await expect(page.locator("h2", { hasText: "Detalhes" })).toBeVisible();
 });
@@ -390,4 +432,5 @@ test("the featured details link opens the movie page", async ({ page }) => {
 test("the featured carousel is rendered on the server", async ({ request }) => {
   const html = await (await request.get("/")).text();
   expect(html).toContain('aria-roledescription="carousel"');
+  expect(html).toContain('aria-roledescription="slide"');
 });
