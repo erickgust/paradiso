@@ -19,7 +19,7 @@ function Avatar({ review }: ReviewCardProps) {
         sizes="40px"
         alt=""
         loading="lazy"
-        className="size-10 flex-none rounded-full object-cover grayscale"
+        className="size-10 flex-none object-cover grayscale"
       />
     );
   }
@@ -28,7 +28,7 @@ function Avatar({ review }: ReviewCardProps) {
     return (
       <span
         aria-hidden="true"
-        className="flex size-10 flex-none items-center justify-center rounded-full border border-rule bg-cream text-xs mono text-muted uppercase"
+        className="flex size-10 flex-none items-center justify-center border border-ink bg-white text-xs mono text-ink uppercase"
       >
         {review.initials}
       </span>
@@ -38,7 +38,7 @@ function Avatar({ review }: ReviewCardProps) {
   return (
     <span
       aria-hidden="true"
-      className="flex size-10 flex-none items-center justify-center overflow-hidden rounded-full bg-rule"
+      className="flex size-10 flex-none items-center justify-center overflow-hidden bg-rule"
     >
       <DefaultImage className="w-1/2" />
     </span>
