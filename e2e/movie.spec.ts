@@ -50,7 +50,7 @@ for (const path of ["/abc", "/999999999"]) {
     const response = await page.goto(path);
 
     expect(response?.status()).toBe(404);
-    await expect(page.getByText("Ocorreu um erro!")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Saiu de cartaz" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Tentar novamente" })).toHaveCount(0);
     await expect(page).toHaveTitle("Início - TMDB");
   });
@@ -59,7 +59,7 @@ for (const path of ["/abc", "/999999999"]) {
 test("an unknown nested route shows the error screen", async ({ page }) => {
   await page.goto("/foo/bar");
 
-  await expect(page.getByText("Ocorreu um erro!")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Saiu de cartaz" })).toBeVisible();
 });
 
 test("successful pages are cacheable on the cdn and failures are not", async ({ request }) => {
