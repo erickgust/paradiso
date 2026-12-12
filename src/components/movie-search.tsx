@@ -5,7 +5,6 @@ import {
   CommandEmpty,
   CommandInput,
   CommandItem,
-  CommandItemText,
   CommandList,
 } from "@ui-sdk/react/command";
 import {
@@ -18,6 +17,7 @@ import {
 import { useState } from "react";
 import { searchMovies } from "@/services/movies-services";
 import { countLabel } from "@/utils/count-label";
+import { matchSegments } from "@/utils/match-segments";
 import type { SearchSuggestion } from "@/utils/search-suggestions";
 import { tmdbImageUrl } from "@/utils/tmdb-image";
 
@@ -134,9 +134,9 @@ function SearchPanel({ onChoose }: { onChoose: () => void }) {
           </span>
         </div>
 
-        <CommandEmpty className="flex flex-col gap-1.5 py-8 md:border-t md:border-rule md:p-4">
-          {() =>
-            results.status === "error" ? (
+        <CommandEmpty className="hidden flex-col gap-1.5 py-8 data-empty:flex md:border-t md:border-rule md:p-4">
+          {(state) =>
+            !state.empty ? null : results.status === "error" ? (
               <>
                 <p className="m-0 text-card-sm md:text-value">Não foi possível buscar agora.</p>
                 <p className="m-0 cap text-muted">Tente de novo em instantes</p>
@@ -154,7 +154,7 @@ function SearchPanel({ onChoose }: { onChoose: () => void }) {
 
         <CommandList className="-mx-5 min-h-0 flex-1 overflow-y-auto md:mx-0 md:border-t md:border-rule">
           {suggestions.map((movie) => (
-            <SuggestionRow key={movie.id} movie={movie} />
+            <SuggestionRow key={movie.id} movie={movie} query={searching ? text : ""} />
           ))}
         </CommandList>
       </div>
@@ -162,7 +162,7 @@ function SearchPanel({ onChoose }: { onChoose: () => void }) {
   );
 }
 
-function SuggestionRow({ movie }: { movie: SearchSuggestion }) {
+function SuggestionRow({ movie, query }: { movie: SearchSuggestion; query: string }) {
   const desktopCaption = [movie.year, movie.genre].filter(Boolean).join(" · ");
   const phoneCaption = [movie.genre, movie.year].filter(Boolean).join(" · ");
 
@@ -186,22 +186,18 @@ function SuggestionRow({ movie }: { movie: SearchSuggestion }) {
       <span className="flex min-w-0 flex-col gap-0.5">
         {phoneCaption !== "" && <span className="cap text-muted md:hidden">{phoneCaption}</span>}
         <span className="truncate text-card-sm md:text-value">
-          <CommandItemText>
-            {(text) =>
-              text.segments.map((segment, index) =>
-                segment.match ? (
-                  <span
-                    key={index}
-                    className="underline decoration-[1.5px] underline-offset-3 md:decoration-[1.5px]"
-                  >
-                    {segment.text}
-                  </span>
-                ) : (
-                  segment.text
-                ),
-              )
-            }
-          </CommandItemText>
+          {matchSegments(movie.title, query).map((segment, index) =>
+            segment.match ? (
+              <mark
+                key={index}
+                className="bg-transparent text-inherit underline decoration-[1.5px] underline-offset-3"
+              >
+                {segment.text}
+              </mark>
+            ) : (
+              segment.text
+            ),
+          )}
         </span>
         {desktopCaption !== "" && (
           <span className="hidden cap text-muted md:block">{desktopCaption}</span>

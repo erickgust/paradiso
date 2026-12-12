@@ -29,6 +29,8 @@ test("opening search shows popular films", async ({ page }) => {
   await expect(searchBox(page)).toBeFocused();
   await expect(page.getByText("Populares agora")).toBeVisible();
   await expect.poll(() => page.getByRole("option").count(), { timeout: 10_000 }).toBe(5);
+  await expect(page.locator('[data-slot="command-empty"]')).toBeHidden();
+  await expect(page.getByRole("option").first().locator("mark")).toHaveCount(0);
 });
 
 test("typing finds a movie and choosing it opens its page", async ({ page }) => {
@@ -39,6 +41,8 @@ test("typing finds a movie and choosing it opens its page", async ({ page }) => 
   const option = page.getByRole("option", { name: /Clube da Luta/ }).first();
   await expect(option).toBeVisible();
   await expect(option).toHaveAttribute("href", "/550");
+  await expect(page.getByText(/Nenhum filme encontrado/)).toBeHidden();
+  await expect(option.locator("mark")).toHaveText(/clube da luta/i);
   await option.click();
 
   await expect(page).toHaveURL(/\/550$/);
