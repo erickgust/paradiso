@@ -122,3 +122,20 @@ test.describe("on a phone", () => {
     await expect(dialog(page)).toBeHidden();
   });
 });
+
+test("the search code loads only when search is about to open", async ({ page }) => {
+  const scripts: Array<string> = [];
+  page.on("response", async (response) => {
+    if (response.request().resourceType() === "script") {
+      scripts.push(await response.text());
+    }
+  });
+
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  expect(scripts.some((source) => source.includes("movie-search-input"))).toBe(false);
+
+  await trigger(page).click();
+  await expect(searchBox(page)).toBeFocused();
+  expect(scripts.some((source) => source.includes("movie-search-input"))).toBe(true);
+});
