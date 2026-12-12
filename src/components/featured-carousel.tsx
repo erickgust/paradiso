@@ -1,5 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  CarouselViewport,
+} from "@ui-sdk/react/carousel";
 import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import ArrowRight from "@/assets/icons/arrow-right.svg?react";
 import Play from "@/assets/icons/play.svg?react";
@@ -17,6 +24,13 @@ type FeaturedCarouselProps = {
   genres: GenreList;
 };
 
+type FeaturedSlideProps = {
+  movie: FeaturedMovie;
+  genres: GenreList;
+  first: boolean;
+  withControls: boolean;
+};
+
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream";
 
@@ -24,48 +38,32 @@ const actionButton = `inline-flex h-11 items-center gap-2.5 border border-transp
 
 const arrowButton = `flex size-11 cursor-pointer items-center justify-center bg-transparent text-cream ${focusRing}`;
 
-export function FeaturedCarousel({ movies, genres }: FeaturedCarouselProps) {
-  const [index, setIndex] = useState(0);
-  const movie = movies[index];
-
-  if (movie === undefined) {
-    return null;
-  }
-
+function FeaturedSlide({ movie, genres, first, withControls }: FeaturedSlideProps) {
   const size = heroTitleSize(movie.title);
   const date = formatDate(movie.releaseDate);
   const genre = genreName(movie.genreIds, genres);
-  const counter = `${String(index + 1).padStart(2, "0")} / ${String(movies.length).padStart(2, "0")}`;
 
   return (
-    <section
-      aria-roledescription="carousel"
-      aria-label="Filmes em destaque"
-      className="relative h-161 overflow-hidden bg-ink text-cream md:h-182"
-    >
+    <>
       <img
-        key={movie.id}
         src={tmdbImageUrl("w1280", movie.backdropPath)}
         srcSet={`${tmdbImageUrl("w780", movie.backdropPath)} 780w, ${tmdbImageUrl("w1280", movie.backdropPath)} 1280w`}
         sizes="100vw"
         alt=""
-        fetchPriority={index === 0 ? "high" : "auto"}
+        draggable={false}
+        loading={first ? "eager" : "lazy"}
+        fetchPriority={first ? "high" : "auto"}
         className="absolute inset-0 size-full object-cover"
       />
       <div
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-b from-transparent to-black/50 md:h-3/5"
       />
-
-      <div className="absolute inset-x-0 bottom-4 md:bottom-12">
-        <div className="mx-auto flex max-w-360 flex-col gap-4 px-5 md:gap-5 md:px-16">
-          <div
-            aria-live="polite"
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${index + 1} de ${movies.length}`}
-            className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8"
-          >
+      <div
+        className={`absolute inset-x-0 ${withControls ? "bottom-20.25 md:bottom-29.25" : "bottom-4 md:bottom-12"}`}
+      >
+        <div className="mx-auto max-w-360 px-5 md:px-16">
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
             <div className="@container flex min-w-0 flex-col gap-3 md:flex-1 md:gap-4">
               <div className="flex flex-col gap-1">
                 <span className="cap font-semibold text-cream/70">Em destaque</span>
@@ -133,42 +131,79 @@ export function FeaturedCarousel({ movies, genres }: FeaturedCarouselProps) {
               )}
             </div>
           </div>
+        </div>
+      </div>
+    </>
+  );
+}
 
-          {movies.length > 1 && (
-            <div className="flex items-center justify-between border-t border-cream/35 pt-1">
-              <div aria-hidden="true" className="flex gap-1.5">
-                {movies.map((slide, slideIndex) => (
-                  <span
-                    key={slide.id}
-                    className={`h-0.5 w-5 md:w-6 ${slideIndex === index ? "bg-cream" : "bg-cream/35"}`}
+export function FeaturedCarousel({ movies, genres }: FeaturedCarouselProps) {
+  if (movies.length === 0) {
+    return null;
+  }
+
+  const withControls = movies.length > 1;
+  const total = String(movies.length).padStart(2, "0");
+
+  return (
+    <Carousel
+      loop
+      aria-label="Filmes em destaque"
+      className="relative h-161 overflow-hidden bg-ink text-cream md:h-182"
+    >
+      {({ page }) => (
+        <>
+          <CarouselViewport className="no-scrollbar size-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cream">
+            <CarouselContent className="h-full">
+              {movies.map((movie, index) => (
+                <CarouselItem
+                  key={movie.id}
+                  aria-label={`${index + 1} de ${movies.length}`}
+                  className="relative h-full basis-full"
+                >
+                  <FeaturedSlide
+                    movie={movie}
+                    genres={genres}
+                    first={index === 0}
+                    withControls={withControls}
                   />
-                ))}
-              </div>
-              <div className="flex items-center">
-                <button
-                  type="button"
-                  aria-label="Filme em destaque anterior"
-                  onClick={() => setIndex((index - 1 + movies.length) % movies.length)}
-                  className={arrowButton}
-                >
-                  <ArrowLeft aria-hidden="true" className="h-2.5 w-4" />
-                </button>
-                <span aria-hidden="true" className="min-w-14 text-center cap">
-                  {counter}
-                </span>
-                <button
-                  type="button"
-                  aria-label="Próximo filme em destaque"
-                  onClick={() => setIndex((index + 1) % movies.length)}
-                  className={arrowButton}
-                >
-                  <ArrowRight aria-hidden="true" className="h-2.5 w-4" />
-                </button>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+          </CarouselViewport>
+
+          {withControls && (
+            <div className="absolute inset-x-0 bottom-4 md:bottom-12">
+              <div className="mx-auto max-w-360 px-5 md:px-16">
+                <div className="flex items-center justify-between border-t border-cream/35 pt-1">
+                  <div aria-hidden="true" className="flex gap-1.5">
+                    {movies.map((slide, slideIndex) => (
+                      <span
+                        key={slide.id}
+                        className={`h-0.5 w-5 md:w-6 ${slideIndex === page - 1 ? "bg-cream" : "bg-cream/35"}`}
+                      />
+                    ))}
+                  </div>
+                  <div className="flex items-center">
+                    <CarouselPrevious
+                      aria-label="Filme em destaque anterior"
+                      className={arrowButton}
+                    >
+                      <ArrowLeft aria-hidden="true" className="h-2.5 w-4" />
+                    </CarouselPrevious>
+                    <span aria-hidden="true" className="min-w-14 text-center cap">
+                      {`${String(page).padStart(2, "0")} / ${total}`}
+                    </span>
+                    <CarouselNext aria-label="Próximo filme em destaque" className={arrowButton}>
+                      <ArrowRight aria-hidden="true" className="h-2.5 w-4" />
+                    </CarouselNext>
+                  </div>
+                </div>
               </div>
             </div>
           )}
-        </div>
-      </div>
-    </section>
+        </>
+      )}
+    </Carousel>
   );
 }
