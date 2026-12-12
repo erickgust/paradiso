@@ -1,17 +1,11 @@
 import { Link } from "@tanstack/react-router";
 
+import { primaryButton, secondaryButton } from "@/components/button-styles";
 import { longestWordLength } from "@/utils/longest-word";
 
 type ErrorScreenProps = {
   onRetry?: () => void;
 };
-
-const button =
-  "flex h-11 cursor-pointer items-center justify-center border px-4.5 text-xs mono no-underline transition-[transform,background-color,border-color,color] duration-150 ease-out-quint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 motion-reduce:active:scale-100";
-
-const primary = `${button} border-ink bg-ink text-white hover:bg-white hover:text-ink`;
-
-const secondary = `${button} border-line bg-white text-ink hover:border-ink`;
 
 const notFound = {
   label: "Erro 404",
@@ -24,7 +18,7 @@ const failure = {
   label: "Erro",
   code: "Sem sinal",
   title: "Sessão interrompida",
-  text: "Não conseguimos falar com o TMDB agora. Tente de novo em alguns segundos.",
+  text: "Não foi possível carregar esta página. Tente de novo em alguns segundos.",
 };
 
 export function ErrorScreen({ onRetry }: ErrorScreenProps) {
@@ -55,11 +49,11 @@ export function ErrorScreen({ onRetry }: ErrorScreenProps) {
 
         <div className="flex flex-col gap-2 sm:flex-row">
           {onRetry && (
-            <button type="button" className={primary} onClick={onRetry}>
+            <button type="button" className={primaryButton} onClick={onRetry}>
               Tentar novamente
             </button>
           )}
-          <Link to="/" className={onRetry ? secondary : primary}>
+          <Link to="/" className={onRetry ? secondaryButton : primaryButton}>
             {onRetry ? "Voltar ao início" : "Ver filmes em cartaz"}
           </Link>
         </div>

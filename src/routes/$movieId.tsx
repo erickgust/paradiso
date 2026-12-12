@@ -5,6 +5,7 @@ import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import ArrowRight from "@/assets/icons/arrow-right.svg?react";
 import DefaultImage from "@/assets/icons/default.svg?react";
 import PlayIcon from "@/assets/icons/play.svg?react";
+import { primaryButton } from "@/components/button-styles";
 import { ErrorScreen } from "@/components/error-screen";
 import { MovieCard } from "@/components/movie-card";
 import { moreLink, ReviewCard } from "@/components/review-card";
@@ -316,10 +317,7 @@ function MovieDetails() {
           </div>
 
           {trailerUrl && (
-            <a
-              href={trailerUrl}
-              className="flex h-11 items-center justify-center gap-2.5 border border-ink bg-ink px-4.5 text-xs mono text-white no-underline transition-[transform,background-color,color] duration-150 ease-out-quint hover:bg-white hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 motion-reduce:active:scale-100 lg:self-start"
-            >
+            <a href={trailerUrl} className={`${primaryButton} lg:self-start`}>
               <PlayIcon aria-hidden="true" className="h-2.75 w-2.25" />
               Assistir ao trailer
             </a>
