@@ -18,13 +18,16 @@ import { primaryButton } from "@/components/button-styles";
 import { RetryErrorScreen } from "@/components/error-screen";
 import { MovieCard } from "@/components/movie-card";
 import { moreLink, ReviewCard } from "@/components/review-card";
+import { ShareButton } from "@/components/share-button";
 import { Spinner } from "@/components/spinner";
 import { VideoLink } from "@/components/video-link";
 import { getMovieById, movieIdSchema } from "@/services/movies-services";
 import { cdnCacheHeaders } from "@/utils/cdn-cache";
 import { countLabel } from "@/utils/count-label";
 import { longestWordLength, titleLength } from "@/utils/longest-word";
+import { filmMeta } from "@/utils/og-card";
 import type { MovieDetails as MovieDetailsData } from "@/utils/movie-details";
+import { siteOrigin } from "@/utils/site-origin";
 import { synopsisExcerpt } from "@/utils/synopsis-excerpt";
 import { tmdbImageUrl, tmdbPosterSrcSet } from "@/utils/tmdb-image";
 import { dropMissingMaxRes, youtubeThumbnailUrl } from "@/utils/youtube-thumbnail";
@@ -46,7 +49,14 @@ export const Route = createFileRoute("/$movieId")({
     return queryClient.ensureQueryData(movieQueryOptions(params.movieId));
   },
   head: ({ loaderData }) =>
-    loaderData ? { meta: [{ title: `${loaderData.title} - Paradiso` }] } : {},
+    loaderData
+      ? {
+          meta: [
+            { title: `${loaderData.title} - Paradiso` },
+            ...filmMeta(loaderData, siteOrigin()),
+          ],
+        }
+      : {},
   headers: ({ loaderData }) =>
     cdnCacheHeaders(loaderData?.reviews === null ? undefined : loaderData, 60 * 60 * 24),
   component: MovieDetails,
@@ -313,16 +323,19 @@ function MovieDetails() {
             </div>
           </div>
 
-          {movie.trailer && (
-            <VideoLink
-              videoKey={movie.trailer.key}
-              title={`Trailer de ${movie.title}`}
-              className={`${primaryButton} lg:self-start`}
-            >
-              <PlayIcon aria-hidden="true" className="h-2.75 w-2.25" />
-              Assistir ao trailer
-            </VideoLink>
-          )}
+          <div className="flex gap-2">
+            {movie.trailer && (
+              <VideoLink
+                videoKey={movie.trailer.key}
+                title={`Trailer de ${movie.title}`}
+                className={`${primaryButton} flex-1 lg:flex-none`}
+              >
+                <PlayIcon aria-hidden="true" className="h-2.75 w-2.25" />
+                Assistir ao trailer
+              </VideoLink>
+            )}
+            <ShareButton title={movie.title} />
+          </div>
 
           <div
             className={`border-t border-rule pt-2.5 lg:grid lg:gap-2.5 min-[90rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] min-[90rem]:gap-6 ${movie.overview === "" ? "hidden" : ""}`}

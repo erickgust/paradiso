@@ -16,6 +16,8 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@jsquash/jpeg": "1.6.0",
+    "@resvg/resvg-js": "2.6.2",
     "@tanstack/react-query": "5.108.7",
     "@tanstack/react-router": "1.171.0",
     "@tanstack/react-router-ssr-query": "1.167.3",
@@ -24,6 +26,7 @@
     "@ui-sdk/react": "0.1.0-beta.25",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "satori": "0.64.3",
     "zod": "4.6.7"
   },
   "devDependencies": {

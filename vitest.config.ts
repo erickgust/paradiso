@@ -2,6 +2,7 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  assetsInclude: ["**/*.wasm"],
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],

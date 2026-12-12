@@ -7,6 +7,7 @@ import svgr from "vite-plugin-svgr";
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
+  assetsInclude: ["**/*.wasm"],
   plugins: [
     netlify({ dev: { edgeFunctions: { enabled: false } } }),
     tailwindcss(),

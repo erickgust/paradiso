@@ -280,3 +280,69 @@ test("/550 opens the trailer at once the first time after its code has loaded", 
 
   expect(await openDelay(trailer)).toBeLessThan(fixedRevealDelay);
 });
+
+test("/550 has share tags pointing at its own image, rendered on the server", async ({
+  request,
+}) => {
+  const html = await (await request.get("/550")).text();
+  const tag = (property: string) =>
+    html.match(new RegExp(`<meta property="${property}" content="([^"]*)"`))?.[1];
+
+  expect(tag("og:title")).toBe("Clube da Luta (1999)");
+  expect(tag("og:type")).toBe("video.movie");
+  expect(tag("og:image")).toMatch(/^https?:\/\/[^/]+\/og\/film\/550\.jpg$/);
+  expect(tag("og:image:alt")).toContain("David Fincher");
+  expect(tag("og:description")?.length).toBeLessThanOrEqual(160);
+  expect(html.match(/property="og:title"/g)).toHaveLength(1);
+
+  const image = await request.get(new URL(tag("og:image") ?? "").pathname);
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toBe("image/jpeg");
+});
+
+test("the home page shares the static image", async ({ request }) => {
+  const html = await (await request.get("/")).text();
+
+  expect(html).toMatch(/<meta property="og:image" content="https?:\/\/[^/]+\/og\/home\.jpg"/);
+  const image = await request.get("/og/home.jpg");
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toBe("image/jpeg");
+});
+
+test("an unknown movie has no share image", async ({ request }) => {
+  expect((await request.get("/og/film/999999999.jpg")).status()).toBe(404);
+});
+
+test("share copies the page link where the share sheet is missing", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: undefined });
+  });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/550");
+
+  await page.getByRole("button", { name: "Compartilhar" }).click();
+
+  await expect(page.getByRole("button", { name: "Link copiado" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
+  await expect(page.getByRole("button", { name: "Compartilhar" })).toBeVisible();
+});
+
+test("share opens the share sheet with the page link", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", {
+      value: (data: ShareData) => {
+        sessionStorage.setItem("shared", JSON.stringify(data));
+        return Promise.resolve();
+      },
+    });
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/550");
+
+  await page.getByRole("button", { name: "Compartilhar" }).click();
+
+  await expect
+    .poll(() => page.evaluate(() => sessionStorage.getItem("shared")))
+    .toBe(JSON.stringify({ title: "Clube da Luta", url: page.url() }));
+});

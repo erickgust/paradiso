@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MovieIdRouteImport } from './routes/$movieId'
+import { Route as OgHomeDotjpgRouteImport } from './routes/og/home[.]jpg'
+import { Route as OgFilmChar123movieIdChar125DotjpgRouteImport } from './routes/og/film/{$movieId}[.]jpg'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +24,51 @@ const MovieIdRoute = MovieIdRouteImport.update({
   path: '/$movieId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OgHomeDotjpgRoute = OgHomeDotjpgRouteImport.update({
+  id: '/og/home.jpg',
+  path: '/og/home.jpg',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OgFilmChar123movieIdChar125DotjpgRoute =
+  OgFilmChar123movieIdChar125DotjpgRouteImport.update({
+    id: '/og/film/{$movieId}.jpg',
+    path: '/og/film/{$movieId}.jpg',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$movieId': typeof MovieIdRoute
+  '/og/home.jpg': typeof OgHomeDotjpgRoute
+  '/og/film/{$movieId}.jpg': typeof OgFilmChar123movieIdChar125DotjpgRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$movieId': typeof MovieIdRoute
+  '/og/home.jpg': typeof OgHomeDotjpgRoute
+  '/og/film/{$movieId}.jpg': typeof OgFilmChar123movieIdChar125DotjpgRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$movieId': typeof MovieIdRoute
+  '/og/home.jpg': typeof OgHomeDotjpgRoute
+  '/og/film/{$movieId}.jpg': typeof OgFilmChar123movieIdChar125DotjpgRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$movieId'
+  fullPaths: '/' | '/$movieId' | '/og/home.jpg' | '/og/film/{$movieId}.jpg'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$movieId'
-  id: '__root__' | '/' | '/$movieId'
+  to: '/' | '/$movieId' | '/og/home.jpg' | '/og/film/{$movieId}.jpg'
+  id:
+    '__root__' | '/' | '/$movieId' | '/og/home.jpg' | '/og/film/{$movieId}.jpg'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MovieIdRoute: typeof MovieIdRoute
+  OgHomeDotjpgRoute: typeof OgHomeDotjpgRoute
+  OgFilmChar123movieIdChar125DotjpgRoute: typeof OgFilmChar123movieIdChar125DotjpgRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +87,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MovieIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/og/home.jpg': {
+      id: '/og/home.jpg'
+      path: '/og/home.jpg'
+      fullPath: '/og/home.jpg'
+      preLoaderRoute: typeof OgHomeDotjpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/og/film/{$movieId}.jpg': {
+      id: '/og/film/{$movieId}.jpg'
+      path: '/og/film/{$movieId}.jpg'
+      fullPath: '/og/film/{$movieId}.jpg'
+      preLoaderRoute: typeof OgFilmChar123movieIdChar125DotjpgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MovieIdRoute: MovieIdRoute,
+  OgHomeDotjpgRoute: OgHomeDotjpgRoute,
+  OgFilmChar123movieIdChar125DotjpgRoute:
+    OgFilmChar123movieIdChar125DotjpgRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

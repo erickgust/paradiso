@@ -4,6 +4,8 @@ import { ErrorScreen } from "@/components/error-screen";
 import { Header } from "@/components/header";
 import appCss from "@/index.css?url";
 import { StrictMode } from "react";
+import { siteMeta } from "@/utils/og-card";
+import { siteOrigin } from "@/utils/site-origin";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -11,6 +13,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
       { title: "Início - Paradiso" },
+      ...siteMeta(siteOrigin()),
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
