@@ -26,7 +26,7 @@ export function VideoDialog({
         <div className="flex justify-end pb-2">
           <DialogClose
             aria-label="Fechar vídeo"
-            className="flex size-11 cursor-pointer items-center justify-center text-cream transition-transform duration-150 ease-out-quad focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream active:scale-97 motion-reduce:active:scale-100"
+            className="flex size-11 cursor-pointer items-center justify-center text-cream transition-transform duration-150 ease-out-quint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream active:scale-97 motion-reduce:active:scale-100"
           >
             <svg
               viewBox="0 0 10 10"

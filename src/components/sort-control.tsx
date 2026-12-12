@@ -24,7 +24,7 @@ export function SortControl({ sort, onSort }: SortControlProps) {
             type="button"
             aria-pressed={sort === value}
             onClick={() => onSort(value)}
-            className="flex h-11 flex-1 cursor-pointer items-center justify-center border border-line bg-white px-3.5 text-xs mono whitespace-nowrap text-ink transition-[border-color,background-color,color] duration-150 ease-out-quint not-first:-ml-px hover:relative hover:z-1 hover:border-ink focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:bg-cream aria-pressed:relative aria-pressed:z-2 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white md:h-8 md:flex-none md:px-3"
+            className="flex h-11 flex-1 cursor-pointer items-center justify-center border border-line bg-white px-3.5 text-xs mono whitespace-nowrap text-ink not-first:-ml-px hover:relative hover:z-1 hover:border-ink focus-visible:relative focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:bg-cream aria-pressed:relative aria-pressed:z-2 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white md:h-8 md:flex-none md:px-3"
           >
             {label}
           </button>
