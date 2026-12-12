@@ -8,6 +8,7 @@ import { get } from "@/utils/http";
 import { fetchGenresOrNone } from "@/utils/optional-genres";
 import { toMovieDetails } from "@/utils/movie-details";
 import { fetchReviewsOrNone } from "@/utils/movie-reviews";
+import { toSearchSuggestions } from "@/utils/search-suggestions";
 import { cacheServerFnResponse } from "@/utils/server-fn-cache";
 
 export const discoverScheme = z.object({
@@ -169,3 +170,50 @@ export const listFeaturedMovies = createServerFn({ method: "GET" }).handler(asyn
 
   return featured;
 });
+
+const minSearchLength = 2;
+const searchLimit = 6;
+const popularLimit = 5;
+
+export const searchTextSchema = z.string().max(100);
+
+export const searchSchema = z.object({
+  results: z.array(
+    z.object({
+      id: z.number(),
+      title: z.string(),
+      release_date: z.string(),
+      poster_path: z.string().nullable(),
+      genre_ids: z.array(z.number()),
+      vote_average: z.number(),
+      vote_count: z.number(),
+      adult: z.boolean().optional(),
+    }),
+  ),
+});
+
+export const searchMovies = createServerFn({ method: "GET" })
+  .validator(searchTextSchema)
+  .handler(async ({ data: text }) => {
+    const query = text.trim();
+    const searching = query.length >= minSearchLength;
+
+    const [{ results }, { genres }] = await Promise.all([
+      searching
+        ? get(searchSchema, "search/movie", {
+            query,
+            language: "pt-BR",
+            include_adult: "false",
+            page: "1",
+          })
+        : get(discoverScheme, "discover/movie", discoverQuery([], "popular", new Date(), 1)),
+      fetchGenresOrNone(),
+    ]);
+
+    cacheServerFnResponse(60 * 60);
+
+    return {
+      mode: searching ? ("search" as const) : ("popular" as const),
+      suggestions: toSearchSuggestions(results, genres, searching ? searchLimit : popularLimit),
+    };
+  });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { movieReqSchema } from "./movies-services";
+import { movieReqSchema, searchSchema } from "./movies-services";
 
 const movie = {
   id: 1,
@@ -23,5 +23,21 @@ const movie = {
 describe("movieReqSchema", () => {
   it("accepts a movie without a poster", () => {
     expect(movieReqSchema.parse(movie).poster_path).toBeNull();
+  });
+});
+
+describe("searchSchema", () => {
+  it("accepts a result without a poster, a release date or the adult flag", () => {
+    const result = {
+      id: 1,
+      title: "Filme",
+      release_date: "",
+      poster_path: null,
+      genre_ids: [],
+      vote_average: 0,
+      vote_count: 0,
+    };
+
+    expect(searchSchema.parse({ results: [result] }).results[0]?.poster_path).toBeNull();
   });
 });
