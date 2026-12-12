@@ -35,7 +35,7 @@ export function SearchDialog({ open, onOpenChange, returnFocusTo }: SearchDialog
         inline
         initialFocus="#movie-search-input"
         finalFocus={() => returnFocusTo.current}
-        className="fixed inset-0 z-50 m-0 flex max-h-none w-full max-w-none flex-col border-0 bg-white p-0 text-ink md:absolute md:inset-auto md:top-4 md:right-0 md:block md:w-90"
+        className="pointer-events-auto fixed inset-0 z-50 m-0 flex max-h-none w-full max-w-none flex-col border-0 bg-white p-0 text-ink md:absolute md:inset-auto md:top-4 md:right-0 md:block md:w-90"
       >
         <DialogTitle className="sr-only">Buscar filmes</DialogTitle>
         <SearchPanel onChoose={() => onOpenChange(false)} />

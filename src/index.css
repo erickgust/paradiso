@@ -1,6 +1,8 @@
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 
+@custom-variant over-hero (body:has([data-featured]) &);
+
 @font-face {
   font-family: "ABC Areal";
   src: url("./assets/fonts/abc-areal.woff2") format("woff2");

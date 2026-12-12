@@ -65,7 +65,7 @@ export function MovieSearch() {
         onClick={openSearch}
         onPointerEnter={prefetch}
         onFocus={prefetch}
-        className={`flex size-11 items-center justify-center gap-2 text-ink md:w-auto md:px-2 ${pressable}`}
+        className={`pointer-events-auto flex size-11 items-center justify-center gap-2 text-current md:w-auto md:px-2 ${pressable} over-hero:focus-visible:outline-cream`}
       >
         <SearchIcon className="size-4 md:size-3.25" />
         <span aria-hidden="true" className="hidden text-xs mono md:inline">

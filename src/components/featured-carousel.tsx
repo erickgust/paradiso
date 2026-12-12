@@ -148,6 +148,7 @@ export function FeaturedCarousel({ movies, genres }: FeaturedCarouselProps) {
   return (
     <Carousel
       loop
+      data-featured
       aria-label="Filmes em destaque"
       className="relative h-161 overflow-hidden bg-ink text-cream md:h-182"
     >
@@ -171,6 +172,10 @@ export function FeaturedCarousel({ movies, genres }: FeaturedCarouselProps) {
               ))}
             </CarouselContent>
           </CarouselViewport>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/40 to-transparent md:h-40"
+          />
 
           {withControls && (
             <div className="absolute inset-x-0 bottom-4 md:bottom-12">
