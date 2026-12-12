@@ -69,7 +69,7 @@ function SearchPanel({ onChoose }: { onChoose: () => void }) {
       className="flex min-h-0 flex-1 flex-col md:block"
     >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-rule py-1.5 pr-3 pl-5 md:block md:border-0 md:p-0">
-        <div className="flex h-11 items-center gap-2.5 border border-ink bg-white px-3 md:h-10 md:pr-1.5">
+        <div className="flex h-11 items-center gap-2.5 border border-line bg-white px-3 md:h-10 md:pr-1.5">
           <SearchIcon className="size-3.75 flex-none md:size-3.5" />
           <CommandInput
             id="movie-search-input"
@@ -102,7 +102,7 @@ function SearchPanel({ onChoose }: { onChoose: () => void }) {
           )}
           <DialogClose
             aria-label="Fechar busca"
-            className={`hidden h-5.5 min-w-5.5 flex-none items-center justify-center border border-ink px-1.25 cap text-ink md:inline-flex ${pressable}`}
+            className={`hidden h-5.5 min-w-5.5 flex-none items-center justify-center border border-line px-1.25 cap text-ink md:inline-flex ${pressable}`}
           >
             Esc
           </DialogClose>
@@ -114,7 +114,7 @@ function SearchPanel({ onChoose }: { onChoose: () => void }) {
         </DialogClose>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col px-5 pt-5 md:-mt-px md:block md:border md:border-ink md:bg-white md:p-0 md:shadow-[0_16px_40px_rgba(10,10,10,0.12)]">
+      <div className="flex min-h-0 flex-1 flex-col px-5 pt-5 md:-mt-px md:block md:border md:border-line md:bg-white md:p-0 md:shadow-[0_16px_40px_rgba(10,10,10,0.12)]">
         <div className="flex items-center justify-between border-b border-rule pb-2.5 md:border-0 md:px-4 md:pt-3">
           <span className="cap text-faint">{searching ? "Filmes" : "Populares agora"}</span>
           <span className="cap text-muted">
