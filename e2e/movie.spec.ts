@@ -137,6 +137,26 @@ test("the cast carousel arrows work on a narrow screen", async ({ page }) => {
   await expect.poll(() => cast.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
 });
 
+test("the cast carousel starts at the first actor after opening another movie", async ({
+  page,
+}) => {
+  await page.goto("/550");
+
+  const cast = page.getByRole("list", { name: "Elenco" });
+  await page.getByRole("button", { name: "Mais atores" }).click();
+  await expect.poll(() => cast.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
+
+  const recommendation = page
+    .locator("section:has(h2:has-text('Descubra mais')) article h3 a")
+    .first();
+  const title = await recommendation.innerText();
+  await recommendation.click();
+  await expect(page.locator("h1")).toHaveText(title);
+
+  test.skip((await cast.count()) === 0, "the recommended movie has no cast on TMDB");
+  await expect.poll(() => cast.evaluate((list) => list.scrollLeft)).toBe(0);
+});
+
 test("/550 shows the country and original language", async ({ page }) => {
   await page.goto("/550");
 

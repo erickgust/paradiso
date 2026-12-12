@@ -357,7 +357,10 @@ function MovieDetails() {
             </span>
           }
         >
-          <div className="rail md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
+          <div
+            data-reset-scroll="videos"
+            className="rail md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0"
+          >
             {movie.videos.map((video) => (
               <VideoLink
                 key={video.key}
@@ -427,6 +430,7 @@ function MovieDetails() {
         >
           {movie.cast.length > 0 && (
             <ul
+              data-reset-scroll="cast"
               ref={bindCastList}
               aria-label="Elenco"
               className="rail data-dragging:cursor-grabbing data-dragging:select-none data-unsnapped:snap-none md:-mx-16 md:scroll-px-16 md:gap-4 md:px-16 pointer-fine:data-scrollable:cursor-grab"
