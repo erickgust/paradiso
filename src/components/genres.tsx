@@ -27,7 +27,7 @@ export function Genres({ genres, selectedGenres, onSelectedGenre, onClearGenres 
       <div className="flex items-center gap-3">
         <div
           ref={scroller}
-          className="-mx-5 -my-1 no-scrollbar flex min-w-0 flex-1 scroll-px-5 gap-1.5 overflow-x-auto overscroll-x-contain fade-end px-5 py-1 md:mr-0 md:-ml-1 md:scroll-px-1 md:pr-24 md:pl-1"
+          className="-mx-5 -my-2.5 no-scrollbar flex min-w-0 flex-1 scroll-px-5 gap-1.5 overflow-x-auto overscroll-x-contain fade-end px-5 py-2.5 md:mr-0 md:-ml-1 md:scroll-px-1 md:pr-24 md:pl-1"
         >
           <GenreItem
             genreName="Todos"

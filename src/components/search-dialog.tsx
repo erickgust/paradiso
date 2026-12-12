@@ -86,7 +86,7 @@ function SearchPanel({ onChoose }: { onChoose: () => void }) {
                 setText("");
                 results.setQuery("");
               }}
-              className={`-mr-2 flex size-8 flex-none items-center justify-center text-muted md:hidden ${pressable}`}
+              className={`-mr-3.5 flex size-11 flex-none items-center justify-center text-muted md:hidden ${pressable}`}
             >
               <svg
                 viewBox="0 0 10 10"
