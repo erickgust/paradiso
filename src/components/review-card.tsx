@@ -83,7 +83,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
         <span className="cap text-muted">{review.date}</span>
         <a
           href={review.url}
-          aria-label={`Ler a resenha de ${review.name} no TMDB`}
+          aria-label={`Ler a review de ${review.name} no TMDB`}
           className={moreLink}
         >
           Ler no TMDB

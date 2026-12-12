@@ -474,13 +474,13 @@ function MovieDetails() {
 
       {movie.reviews !== null && movie.reviews.length > 0 && (
         <Section
-          id="resenhas"
-          title="Resenhas"
+          id="reviews"
+          title="Reviews"
           aside={
             <a href={`https://www.themoviedb.org/movie/${movie.id}/reviews`} className={moreLink}>
               {movie.reviewCount === 1
-                ? "Ler a resenha no TMDB"
-                : `Todas as ${countLabel(movie.reviewCount, "resenha", "resenhas")} no TMDB`}
+                ? "Ler a review no TMDB"
+                : `Todas as ${countLabel(movie.reviewCount, "review", "reviews")} no TMDB`}
               <ArrowRight aria-hidden="true" className="h-2.5 w-4" />
             </a>
           }
