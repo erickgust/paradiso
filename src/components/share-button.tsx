@@ -42,7 +42,7 @@ export function ShareButton({ title, className = "" }: ShareButtonProps) {
     >
       <ShareIcon aria-hidden="true" className="size-3.5 flex-none lg:size-3" />
       <span aria-live="polite" className={copied ? "" : "sr-only lg:not-sr-only"}>
-        {copied ? "Link copiado" : "Compartilhar"}
+        {copied ? <span className="animate-word-in">Link copiado</span> : "Compartilhar"}
       </span>
     </button>
   );
