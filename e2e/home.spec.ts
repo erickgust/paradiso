@@ -398,13 +398,15 @@ test("dragging the featured carousel changes the slide", async ({ page }) => {
   await expect(activeSlide(page)).toHaveAttribute("aria-label", /^1 de [23]$/);
 
   const box = await carousel(page).boundingBox();
-  if (box === null) {
-    throw new Error("the featured carousel has no box");
+  const link = await activeSlide(page).getByRole("link", { name: "Detalhes" }).boundingBox();
+  if (box === null || link === null) {
+    throw new Error("the featured carousel or its details link has no box");
   }
-  const y = box.y + box.height / 4;
-  await page.mouse.move(box.x + box.width * 0.8, y);
+  const x = link.x + link.width / 2;
+  const y = link.y + link.height / 2;
+  await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.2, y, { steps: 12 });
+  await page.mouse.move(x - box.width * 0.6, y, { steps: 12 });
   await page.mouse.up();
 
   await expect(activeSlide(page)).toHaveAttribute("aria-label", /^2 de [23]$/);
