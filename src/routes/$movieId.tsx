@@ -158,7 +158,7 @@ const tileFocus =
   "group focus-visible:outline-none [&:focus-visible>div:first-child]:outline-2 [&:focus-visible>div:first-child]:outline-offset-4 [&:focus-visible>div:first-child]:outline-ink";
 
 const pageButton =
-  "flex size-11 cursor-pointer items-center justify-center text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 data-disabled:cursor-default data-disabled:text-muted data-disabled:active:scale-100 motion-reduce:active:scale-100";
+  "flex size-11 cursor-pointer items-center justify-center text-ink transition-transform duration-150 ease-out-quint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 data-disabled:cursor-default data-disabled:text-muted data-disabled:active:scale-100 motion-reduce:active:scale-100";
 
 const zoom =
   "absolute inset-0 size-full object-cover transition-transform duration-200 ease-out-quint group-hover:scale-103 motion-reduce:transition-none motion-reduce:group-hover:scale-100";
