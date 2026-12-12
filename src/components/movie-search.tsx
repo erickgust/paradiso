@@ -1,23 +1,14 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { lazyComponent } from "@/components/lazy-component";
 import { pressable } from "@/components/pressable";
 import { SearchIcon } from "@/components/search-icon";
 import { searchQueryOptions } from "@/utils/search-query";
 import { isSearchShortcut } from "@/utils/search-shortcut";
 
-const loadSearchDialog = () =>
-  import("@/components/search-dialog").then((module) => ({ default: module.SearchDialog }));
-
-const SearchDialog = lazy(() =>
-  loadSearchDialog().catch(() => {
-    window.location.reload();
-    return new Promise<never>(() => {});
-  }),
+const [SearchDialog, prefetchSearchDialog] = lazyComponent(() =>
+  import("@/components/search-dialog").then((module) => module.SearchDialog),
 );
-
-const prefetchSearchDialog = () => {
-  loadSearchDialog().catch(() => undefined);
-};
 
 export function MovieSearch() {
   const trigger = useRef<HTMLButtonElement>(null);

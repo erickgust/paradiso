@@ -222,3 +222,22 @@ test("/550 plays the trailer in a modal and closes it", async ({ page }) => {
   await expect(player).toBeHidden();
   await expect(trailer).toBeFocused();
 });
+
+test("/550 loads the dialog code only when a video is about to open", async ({ page }) => {
+  const scripts: Array<Promise<string>> = [];
+  page.on("response", (response) => {
+    if (response.request().resourceType() === "script") {
+      scripts.push(response.text());
+    }
+  });
+  const loadedDialogCode = async () =>
+    (await Promise.all(scripts)).some((script) => script.includes("aria-modal"));
+
+  await page.goto("/550");
+  await page.waitForLoadState("networkidle");
+  expect(await loadedDialogCode()).toBe(false);
+
+  await page.getByRole("link", { name: "Assistir ao trailer" }).click();
+  await expect(page.getByRole("dialog", { name: "Trailer de Clube da Luta" })).toBeVisible();
+  expect(await loadedDialogCode()).toBe(true);
+});
