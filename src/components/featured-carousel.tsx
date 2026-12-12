@@ -34,9 +34,9 @@ type FeaturedSlideProps = {
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream";
 
-const actionButton = `inline-flex h-11 items-center gap-2.5 border border-transparent px-4 text-xs mono text-cream no-underline transition-[transform,background-color,border-color] duration-150 ease-out-quint hover:border-cream/60 hover:bg-cream/6 active:scale-97 motion-reduce:active:scale-100 ${focusRing}`;
+const actionButton = `inline-flex h-11 items-center gap-2.5 border border-transparent px-4 text-xs mono text-cream no-underline transition-[transform,background-color,border-color] duration-150 ease-out-quad hover:border-cream/60 hover:bg-cream/6 active:scale-97 motion-reduce:active:scale-100 ${focusRing}`;
 
-const arrowButton = `flex size-11 cursor-pointer items-center justify-center bg-transparent text-cream transition-transform duration-150 ease-out-quint active:scale-97 motion-reduce:active:scale-100 ${focusRing}`;
+const arrowButton = `flex size-11 cursor-pointer items-center justify-center bg-transparent text-cream transition-transform duration-150 ease-out-quad active:scale-97 motion-reduce:active:scale-100 ${focusRing}`;
 
 function FeaturedSlide({ movie, genres, first, withControls }: FeaturedSlideProps) {
   const size = heroTitleSize(movie.title);

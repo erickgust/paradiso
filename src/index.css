@@ -60,6 +60,7 @@
   --text-poster-lg--letter-spacing: -0.03em;
 
   --ease-out-quint: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out-quad: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --animate-word-in: word-in 300ms var(--ease-out-quint) both;
   --animate-fade-in: fade-in 200ms ease both;
 
