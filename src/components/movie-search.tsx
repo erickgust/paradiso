@@ -1,0 +1,240 @@
+import { Link } from "@tanstack/react-router";
+import { useAsyncOptions } from "@ui-sdk/react/async-options";
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandItemText,
+  CommandList,
+} from "@ui-sdk/react/command";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from "@ui-sdk/react/dialog";
+import { useState } from "react";
+import { searchMovies } from "@/services/movies-services";
+import { countLabel } from "@/utils/count-label";
+import type { SearchSuggestion } from "@/utils/search-suggestions";
+import { tmdbImageUrl } from "@/utils/tmdb-image";
+
+type SearchResult = Awaited<ReturnType<typeof searchMovies>>;
+
+const pressable =
+  "cursor-pointer transition-transform duration-150 ease-out-quint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 motion-reduce:active:scale-100";
+
+export function MovieSearch() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger
+        shortcut="/"
+        aria-label="Buscar filmes"
+        className={`flex size-11 items-center justify-center gap-2 text-ink md:w-auto md:px-2 ${pressable}`}
+      >
+        <SearchIcon className="size-4 md:size-3.25" />
+        <span aria-hidden="true" className="hidden text-xs mono md:inline">
+          Buscar
+        </span>
+      </DialogTrigger>
+      <DialogContent
+        inline
+        initialFocus="#movie-search-input"
+        className="fixed inset-0 z-50 m-0 flex max-h-none w-full max-w-none flex-col border-0 bg-white p-0 text-ink md:absolute md:inset-auto md:top-4 md:right-0 md:block md:w-90"
+      >
+        <DialogTitle className="sr-only">Buscar filmes</DialogTitle>
+        <SearchPanel onChoose={() => setOpen(false)} />
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function SearchPanel({ onChoose }: { onChoose: () => void }) {
+  const [text, setText] = useState("");
+  const results = useAsyncOptions<SearchResult>(
+    (query, { signal }) => searchMovies({ data: query, signal }).then((result) => [result]),
+    { debounce: 250, immediate: true },
+  );
+  const loaded = results.items[0];
+  const suggestions = loaded?.suggestions ?? [];
+  const searching = loaded?.mode === "search";
+
+  return (
+    <Command
+      query={text}
+      onQueryChange={(query) => {
+        setText(query);
+        results.setQuery(query);
+      }}
+      filter={false}
+      status={results.status}
+      autoHighlight
+      onAction={onChoose}
+      className="flex min-h-0 flex-1 flex-col md:block"
+    >
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-rule py-1.5 pr-3 pl-5 md:block md:border-0 md:p-0">
+        <div className="flex h-11 items-center gap-2.5 border border-ink bg-white px-3 md:h-10 md:pr-1.5">
+          <SearchIcon className="size-3.75 flex-none md:size-3.5" />
+          <CommandInput
+            id="movie-search-input"
+            type="search"
+            aria-label="Buscar filmes"
+            placeholder="Buscar filmes"
+            className="min-w-0 flex-1 bg-transparent text-value text-ink outline-none placeholder:text-faint md:text-base [&::-webkit-search-cancel-button]:hidden"
+          />
+          {text !== "" && (
+            <button
+              type="button"
+              aria-label="Limpar busca"
+              onClick={() => {
+                setText("");
+                results.setQuery("");
+              }}
+              className={`-mr-2 flex size-8 flex-none items-center justify-center text-muted md:hidden ${pressable}`}
+            >
+              <svg
+                viewBox="0 0 10 10"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.3"
+                aria-hidden="true"
+                className="size-2.5"
+              >
+                <path d="M1 1l8 8M9 1l-8 8" />
+              </svg>
+            </button>
+          )}
+          <DialogClose
+            aria-label="Fechar busca"
+            className={`hidden h-5.5 min-w-5.5 flex-none items-center justify-center border border-ink px-1.25 cap text-ink md:inline-flex ${pressable}`}
+          >
+            Esc
+          </DialogClose>
+        </div>
+        <DialogClose
+          className={`flex h-11 items-center px-2 text-xs mono text-ink md:hidden ${pressable}`}
+        >
+          Cancelar
+        </DialogClose>
+      </div>
+
+      <div className="flex min-h-0 flex-1 flex-col px-5 pt-5 md:-mt-px md:block md:border md:border-ink md:bg-white md:p-0 md:shadow-[0_16px_40px_rgba(10,10,10,0.12)]">
+        <div className="flex items-center justify-between border-b border-rule pb-2.5 md:border-0 md:px-4 md:pt-3">
+          <span className="cap text-faint">{searching ? "Filmes" : "Populares agora"}</span>
+          <span className="cap text-muted">
+            {results.status === "loading" && loaded === undefined
+              ? "Buscando…"
+              : searching
+                ? countLabel(suggestions.length, "resultado", "resultados")
+                : ""}
+          </span>
+        </div>
+
+        <CommandEmpty className="flex flex-col gap-1.5 py-8 md:border-t md:border-rule md:p-4">
+          {() =>
+            results.status === "error" ? (
+              <>
+                <p className="m-0 text-card-sm md:text-value">Não foi possível buscar agora.</p>
+                <p className="m-0 cap text-muted">Tente de novo em instantes</p>
+              </>
+            ) : searching ? (
+              <>
+                <p className="m-0 text-card-sm md:text-value">
+                  Nenhum filme encontrado para “{text.trim()}”
+                </p>
+                <p className="m-0 cap text-muted">Confira a grafia ou tente o título original</p>
+              </>
+            ) : null
+          }
+        </CommandEmpty>
+
+        <CommandList className="-mx-5 min-h-0 flex-1 overflow-y-auto md:mx-0 md:border-t md:border-rule">
+          {suggestions.map((movie) => (
+            <SuggestionRow key={movie.id} movie={movie} />
+          ))}
+        </CommandList>
+      </div>
+    </Command>
+  );
+}
+
+function SuggestionRow({ movie }: { movie: SearchSuggestion }) {
+  const desktopCaption = [movie.year, movie.genre].filter(Boolean).join(" · ");
+  const phoneCaption = [movie.genre, movie.year].filter(Boolean).join(" · ");
+
+  return (
+    <CommandItem
+      value={String(movie.id)}
+      label={movie.title}
+      render={<Link to="/$movieId" params={{ movieId: String(movie.id) }} />}
+      className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3.5 border-b border-rule px-5 py-2.5 text-ink no-underline data-highlighted:bg-cream md:grid-cols-[2rem_minmax(0,1fr)_auto] md:gap-3 md:px-4 md:py-2"
+    >
+      <span className="relative aspect-2/3 overflow-hidden bg-ink">
+        {movie.posterPath !== null && (
+          <img
+            src={tmdbImageUrl("w92", movie.posterPath)}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 size-full object-cover"
+          />
+        )}
+      </span>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        {phoneCaption !== "" && <span className="cap text-muted md:hidden">{phoneCaption}</span>}
+        <span className="truncate text-card-sm md:text-value">
+          <CommandItemText>
+            {(text) =>
+              text.segments.map((segment, index) =>
+                segment.match ? (
+                  <span
+                    key={index}
+                    className="underline decoration-[1.5px] underline-offset-3 md:decoration-[1.5px]"
+                  >
+                    {segment.text}
+                  </span>
+                ) : (
+                  segment.text
+                ),
+              )
+            }
+          </CommandItemText>
+        </span>
+        {desktopCaption !== "" && (
+          <span className="hidden cap text-muted md:block">{desktopCaption}</span>
+        )}
+      </span>
+      <span
+        role="img"
+        aria-label={movie.score === null ? "Sem nota no TMDB" : `Nota no TMDB: ${movie.score}`}
+        className="flex flex-col items-end text-score"
+      >
+        <span aria-hidden="true" className="cap text-score md:hidden">
+          TMDB
+        </span>
+        <span aria-hidden="true" className="text-card-sm md:text-value">
+          {movie.score ?? "—"}
+        </span>
+      </span>
+    </CommandItem>
+  );
+}
+
+function SearchIcon({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 14 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      aria-hidden="true"
+      className={className}
+    >
+      <circle cx="6" cy="6" r="5" />
+      <path d="M10 10l3.5 3.5" />
+    </svg>
+  );
+}
