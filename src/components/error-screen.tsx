@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 
 import { primaryButton, secondaryButton } from "@/components/button-styles";
 import { longestWordLength, titleLength } from "@/utils/longest-word";
@@ -20,6 +20,12 @@ const failure = {
   title: "Sessão interrompida",
   text: "Não foi possível carregar esta página. Tente de novo em alguns segundos.",
 };
+
+export function RetryErrorScreen() {
+  const router = useRouter();
+
+  return <ErrorScreen onRetry={() => void router.invalidate()} />;
+}
 
 export function ErrorScreen({ onRetry }: ErrorScreenProps) {
   const { label, code, title, text } = onRetry ? failure : notFound;

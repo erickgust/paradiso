@@ -1,5 +1,5 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   Carousel,
   CarouselContent,
@@ -15,7 +15,7 @@ import ArrowRight from "@/assets/icons/arrow-right.svg?react";
 import DefaultImage from "@/assets/icons/default.svg?react";
 import PlayIcon from "@/assets/icons/play.svg?react";
 import { primaryButton } from "@/components/button-styles";
-import { ErrorScreen } from "@/components/error-screen";
+import { RetryErrorScreen } from "@/components/error-screen";
 import { MovieCard } from "@/components/movie-card";
 import { moreLink, ReviewCard } from "@/components/review-card";
 import { Spinner } from "@/components/spinner";
@@ -51,14 +51,8 @@ export const Route = createFileRoute("/$movieId")({
   component: MovieDetails,
   pendingComponent: MovieDetailsPending,
   pendingMs: 0,
-  errorComponent: MovieError,
+  errorComponent: RetryErrorScreen,
 });
-
-function MovieError() {
-  const router = useRouter();
-
-  return <ErrorScreen onRetry={() => void router.invalidate()} />;
-}
 
 function MovieDetailsPending() {
   return (

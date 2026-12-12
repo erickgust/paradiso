@@ -6,12 +6,11 @@ import {
 } from "@tanstack/react-query";
 import {
   createFileRoute,
-  Link,
   stripSearchParams,
   useLocation,
-  useRouter,
   useRouterState,
 } from "@tanstack/react-router";
+import { RetryErrorScreen } from "@/components/error-screen";
 import { FeaturedCarousel } from "@/components/featured-carousel";
 import { Genres } from "@/components/genres";
 import { MovieCard, MovieCardSkeleton } from "@/components/movie-card";
@@ -77,28 +76,8 @@ export const Route = createFileRoute("/")({
   headers: ({ loaderData }) =>
     cdnCacheHeaders(loaderData?.[1].length === 0 ? undefined : loaderData, 60 * 60),
   component: Home,
-  errorComponent: MoviesError,
+  errorComponent: RetryErrorScreen,
 });
-
-function MoviesError() {
-  const router = useRouter();
-
-  return (
-    <div className="mt-10 flex flex-col items-center gap-2">
-      <p>Não foi possível obter os filmes</p>
-      <button
-        type="button"
-        className="text-blue-500 hover:underline"
-        onClick={() => void router.invalidate()}
-      >
-        Tentar novamente
-      </button>
-      <Link to="/" search={{ genres: [] }} className="text-blue-500 hover:underline">
-        Limpar filtros
-      </Link>
-    </div>
-  );
-}
 
 function Home() {
   const { genres: selectedGenres, sort: selectedSort } = Route.useSearch();

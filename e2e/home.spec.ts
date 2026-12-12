@@ -224,6 +224,25 @@ test("quick clicks keep every genre while movies load", async ({ page }) => {
   expect(genres).toHaveLength(2);
 });
 
+test("movies that failed to load show the error screen and can be retried", async ({ page }) => {
+  await page.goto("/");
+  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+
+  await page.route(
+    (url) => url.pathname.includes("_serverFn"),
+    (route) => route.fulfill({ status: 500, body: "" }),
+  );
+  await genre(page, "Animação").click();
+
+  await expect(page.getByRole("heading", { level: 1, name: "Sessão interrompida" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Voltar ao início" })).toHaveAttribute("href", "/");
+
+  await page.unrouteAll();
+  await page.getByRole("button", { name: "Tentar novamente" }).click();
+
+  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+});
+
 test("hovering a movie card does not hide the grid", async ({ page }) => {
   await page.goto("/");
   await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
