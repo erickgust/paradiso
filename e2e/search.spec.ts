@@ -123,19 +123,36 @@ test.describe("on a phone", () => {
   });
 });
 
+const isSearchChunk = (url: string) => url.includes("search-dialog");
+
 test("the search code loads only when search is about to open", async ({ page }) => {
-  const scripts: Array<string> = [];
-  page.on("response", async (response) => {
-    if (response.request().resourceType() === "script") {
-      scripts.push(await response.text());
-    }
-  });
+  const requested: Array<string> = [];
+  page.on("request", (request) => requested.push(request.url()));
 
   await page.goto("/");
   await page.waitForLoadState("networkidle");
-  expect(scripts.some((source) => source.includes("movie-search-input"))).toBe(false);
+  expect(requested.some(isSearchChunk)).toBe(false);
 
+  const chunk = page.waitForResponse((response) => isSearchChunk(response.url()));
   await trigger(page).click();
+  expect((await chunk).ok()).toBe(true);
   await expect(searchBox(page)).toBeFocused();
-  expect(scripts.some((source) => source.includes("movie-search-input"))).toBe(true);
+});
+
+test("a search chunk that fails to load reloads the page instead of blanking it", async ({
+  page,
+}) => {
+  await page.route(
+    (url) => isSearchChunk(url.href),
+    (route) => route.abort(),
+  );
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+
+  const reload = page.waitForEvent("load");
+  await trigger(page).click();
+  await reload;
+
+  await expect(page.locator("header a").first()).toBeVisible();
+  await expect(trigger(page)).toBeVisible();
 });

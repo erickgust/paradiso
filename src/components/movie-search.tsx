@@ -6,7 +6,16 @@ import { isSearchShortcut } from "@/utils/search-shortcut";
 const loadSearchDialog = () =>
   import("@/components/search-dialog").then((module) => ({ default: module.SearchDialog }));
 
-const SearchDialog = lazy(loadSearchDialog);
+const SearchDialog = lazy(() =>
+  loadSearchDialog().catch(() => {
+    window.location.reload();
+    return new Promise<never>(() => {});
+  }),
+);
+
+const prefetchSearchDialog = () => {
+  loadSearchDialog().catch(() => undefined);
+};
 
 export function MovieSearch() {
   const trigger = useRef<HTMLButtonElement>(null);
@@ -55,8 +64,8 @@ export function MovieSearch() {
         aria-expanded={open}
         aria-keyshortcuts="/"
         onClick={openSearch}
-        onPointerEnter={() => void loadSearchDialog()}
-        onFocus={() => void loadSearchDialog()}
+        onPointerEnter={prefetchSearchDialog}
+        onFocus={prefetchSearchDialog}
         className={`flex size-11 items-center justify-center gap-2 text-ink md:w-auto md:px-2 ${pressable}`}
       >
         <SearchIcon className="size-4 md:size-3.25" />
