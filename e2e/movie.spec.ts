@@ -203,3 +203,22 @@ for (const width of [375, 1440]) {
     await expect(score.locator("span").nth(1)).toHaveCSS("font-size", "64px");
   });
 }
+
+test("/550 plays the trailer in a modal and closes it", async ({ page }) => {
+  await page.goto("/550");
+
+  const trailer = page.getByRole("link", { name: "Assistir ao trailer" });
+  await trailer.click();
+
+  const player = page.getByRole("dialog", { name: "Trailer de Clube da Luta" });
+  await expect(player).toBeVisible();
+  await expect(player.locator("iframe")).toHaveAttribute(
+    "src",
+    /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]+\?autoplay=1/,
+  );
+  expect(page.url()).toMatch(/\/550$/);
+
+  await page.keyboard.press("Escape");
+  await expect(player).toBeHidden();
+  await expect(trailer).toBeFocused();
+});

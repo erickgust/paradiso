@@ -3,6 +3,7 @@ import { useState } from "react";
 import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import ArrowRight from "@/assets/icons/arrow-right.svg?react";
 import Play from "@/assets/icons/play.svg?react";
+import { VideoLink } from "@/components/video-link";
 import type { GenreList } from "@/services/genres-services";
 import type { FeaturedMovie } from "@/utils/featured-movies";
 import { formatDate } from "@/utils/format-date";
@@ -98,13 +99,14 @@ export function FeaturedCarousel({ movies, genres }: FeaturedCarouselProps) {
             <div className="flex items-end justify-between md:flex-col md:items-end md:justify-start md:gap-5">
               <div className="-ml-4 flex md:order-last md:-mr-4 md:ml-0">
                 {movie.trailerKey !== null && (
-                  <a
-                    href={`https://www.youtube.com/watch?v=${movie.trailerKey}`}
+                  <VideoLink
+                    videoKey={movie.trailerKey}
+                    title={`Trailer de ${movie.title}`}
                     className={actionButton}
                   >
                     <Play aria-hidden="true" className="h-2.75 w-2.25" />
                     Trailer
-                  </a>
+                  </VideoLink>
                 )}
                 <Link
                   to="/$movieId"

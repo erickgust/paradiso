@@ -10,6 +10,7 @@ import { ErrorScreen } from "@/components/error-screen";
 import { MovieCard } from "@/components/movie-card";
 import { moreLink, ReviewCard } from "@/components/review-card";
 import { Spinner } from "@/components/spinner";
+import { VideoLink } from "@/components/video-link";
 import { getMovieById, movieIdSchema } from "@/services/movies-services";
 import { cdnCacheHeaders } from "@/utils/cdn-cache";
 import { countLabel } from "@/utils/count-label";
@@ -222,7 +223,6 @@ function MovieDetails() {
 
   const directors = movie.crew.find((credit) => credit.job === "Direção")?.names ?? [];
   const caption = [movie.genres[0]?.name, movie.year].filter(Boolean).join(" · ");
-  const trailerUrl = movie.trailer && `https://www.youtube.com/watch?v=${movie.trailer.key}`;
 
   const directorFact = directors.length > 0 && (
     <Fact label="Direção">
@@ -316,11 +316,15 @@ function MovieDetails() {
             </div>
           </div>
 
-          {trailerUrl && (
-            <a href={trailerUrl} className={`${primaryButton} lg:self-start`}>
+          {movie.trailer && (
+            <VideoLink
+              videoKey={movie.trailer.key}
+              title={`Trailer de ${movie.title}`}
+              className={`${primaryButton} lg:self-start`}
+            >
               <PlayIcon aria-hidden="true" className="h-2.75 w-2.25" />
               Assistir ao trailer
-            </a>
+            </VideoLink>
           )}
 
           <div
@@ -355,9 +359,10 @@ function MovieDetails() {
         >
           <div className="rail md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
             {movie.videos.map((video) => (
-              <a
+              <VideoLink
                 key={video.key}
-                href={`https://www.youtube.com/watch?v=${video.key}`}
+                videoKey={video.key}
+                title={video.name}
                 className={`flex w-75 flex-col gap-2.5 text-ink no-underline active:opacity-85 md:w-auto md:gap-3 md:active:opacity-100 ${tileFocus}`}
               >
                 <div className="relative aspect-video overflow-hidden bg-ink">
@@ -387,7 +392,7 @@ function MovieDetails() {
                     {video.name}
                   </span>
                 </span>
-              </a>
+              </VideoLink>
             ))}
           </div>
         </Section>
