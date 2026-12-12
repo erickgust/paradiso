@@ -1,6 +1,15 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
-import { Fragment, useCallback, useId, useRef, useState } from "react";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  CarouselViewport,
+  createCarouselController,
+} from "@ui-sdk/react/carousel";
+import { Fragment, useId, useState } from "react";
 import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import ArrowRight from "@/assets/icons/arrow-right.svg?react";
 import DefaultImage from "@/assets/icons/default.svg?react";
@@ -14,10 +23,8 @@ import { VideoLink } from "@/components/video-link";
 import { getMovieById, movieIdSchema } from "@/services/movies-services";
 import { cdnCacheHeaders } from "@/utils/cdn-cache";
 import { countLabel } from "@/utils/count-label";
-import { dragToScroll } from "@/utils/drag-to-scroll";
 import { longestWordLength } from "@/utils/longest-word";
 import type { MovieDetails as MovieDetailsData } from "@/utils/movie-details";
-import { scrollByPage } from "@/utils/scroll-by-page";
 import { synopsisExcerpt } from "@/utils/synopsis-excerpt";
 import { tmdbImageUrl, tmdbPosterSrcSet } from "@/utils/tmdb-image";
 import { dropMissingMaxRes, youtubeThumbnailUrl } from "@/utils/youtube-thumbnail";
@@ -156,7 +163,7 @@ const tileFocus =
   "group focus-visible:outline-none [&:focus-visible>div:first-child]:outline-2 [&:focus-visible>div:first-child]:outline-offset-4 [&:focus-visible>div:first-child]:outline-ink";
 
 const pageButton =
-  "flex size-11 cursor-pointer items-center justify-center text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 motion-reduce:active:scale-100";
+  "flex size-11 cursor-pointer items-center justify-center text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 data-disabled:cursor-default data-disabled:text-muted data-disabled:active:scale-100 motion-reduce:active:scale-100";
 
 const zoom =
   "absolute inset-0 size-full object-cover transition-transform duration-200 ease-out-quint group-hover:scale-103 motion-reduce:transition-none motion-reduce:group-hover:scale-100";
@@ -211,15 +218,7 @@ function Synopsis({ text }: { text: string }) {
 function MovieDetails() {
   const { movieId } = Route.useParams();
   const { data: movie } = useSuspenseQuery(movieQueryOptions(movieId));
-  const castList = useRef<HTMLUListElement>(null);
-  const bindCastList = useCallback((list: HTMLUListElement) => {
-    castList.current = list;
-    const stop = dragToScroll(list);
-    return () => {
-      castList.current = null;
-      stop();
-    };
-  }, []);
+  const [castCarousel] = useState(createCarouselController);
 
   const directors = movie.crew.find((credit) => credit.job === "Direção")?.names ?? [];
   const caption = [movie.genres[0]?.name, movie.year].filter(Boolean).join(" · ");
@@ -408,60 +407,69 @@ function MovieDetails() {
           aside={
             movie.cast.length > 0 && (
               <div className="-my-3 -mr-3 flex">
-                <button
-                  type="button"
+                <CarouselPrevious
+                  controller={castCarousel}
                   aria-label="Atores anteriores"
                   className={pageButton}
-                  onClick={() => scrollByPage(castList.current, -1)}
                 >
                   <ArrowLeft aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
+                </CarouselPrevious>
+                <CarouselNext
+                  controller={castCarousel}
                   aria-label="Mais atores"
                   className={pageButton}
-                  onClick={() => scrollByPage(castList.current, 1)}
                 >
                   <ArrowRight aria-hidden="true" />
-                </button>
+                </CarouselNext>
               </div>
             )
           }
         >
           {movie.cast.length > 0 && (
-            <ul
-              data-reset-scroll="cast"
-              ref={bindCastList}
+            <Carousel
+              key={movie.id}
+              controller={castCarousel}
+              slidesPerPage="auto"
               aria-label="Elenco"
-              className="rail data-dragging:cursor-grabbing data-dragging:select-none data-unsnapped:snap-none md:-mx-16 md:scroll-px-16 md:gap-4 md:px-16 pointer-fine:data-scrollable:cursor-grab"
+              className={({ canPrevious, canNext }) =>
+                canPrevious || canNext ? "pointer-fine:cursor-grab" : ""
+              }
             >
-              {movie.cast.map((actor) => (
-                <li key={actor.id} className="group flex w-32 flex-col gap-2.5 md:w-51 md:gap-3">
-                  <div className="relative aspect-3/4 overflow-hidden bg-rule">
-                    {actor.profile_path !== null ? (
-                      <img
-                        src={tmdbImageUrl("w185", actor.profile_path)}
-                        srcSet={`${tmdbImageUrl("w185", actor.profile_path)} 185w, ${tmdbImageUrl("h632", actor.profile_path)} 421w`}
-                        sizes="(min-width: 768px) 204px, 128px"
-                        alt=""
-                        loading="lazy"
-                        className="absolute inset-0 size-full object-cover grayscale transition-[filter] duration-200 ease-[ease] will-change-[filter] group-hover:grayscale-0"
-                      />
-                    ) : (
-                      <div className="flex size-full items-center justify-center">
-                        <DefaultImage className="w-1/2" aria-hidden="true" />
+              <CarouselViewport className="rail focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink data-dragging:cursor-grabbing data-dragging:select-none md:-mx-16 md:scroll-px-16 md:px-16">
+                <CarouselContent className="gap-3 md:gap-4">
+                  {movie.cast.map((actor, index) => (
+                    <CarouselItem
+                      key={actor.id}
+                      aria-label={`${index + 1} de ${movie.cast.length}`}
+                      className="group flex w-32 flex-col gap-2.5 md:w-51 md:gap-3"
+                    >
+                      <div className="relative aspect-3/4 overflow-hidden bg-rule">
+                        {actor.profile_path !== null ? (
+                          <img
+                            src={tmdbImageUrl("w185", actor.profile_path)}
+                            srcSet={`${tmdbImageUrl("w185", actor.profile_path)} 185w, ${tmdbImageUrl("h632", actor.profile_path)} 421w`}
+                            sizes="(min-width: 768px) 204px, 128px"
+                            alt=""
+                            loading="lazy"
+                            className="absolute inset-0 size-full object-cover grayscale transition-[filter] duration-200 ease-[ease] will-change-[filter] group-hover:grayscale-0"
+                          />
+                        ) : (
+                          <div className="flex size-full items-center justify-center">
+                            <DefaultImage className="w-1/2" aria-hidden="true" />
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                  <span className="flex min-w-0 flex-col gap-1">
-                    <span className="text-base leading-snug md:text-value">{actor.name}</span>
-                    {actor.character !== "" && (
-                      <span className="cap text-muted">{actor.character}</span>
-                    )}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                      <span className="flex min-w-0 flex-col gap-1">
+                        <span className="text-base leading-snug md:text-value">{actor.name}</span>
+                        {actor.character !== "" && (
+                          <span className="cap text-muted">{actor.character}</span>
+                        )}
+                      </span>
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+              </CarouselViewport>
+            </Carousel>
           )}
 
           {(movie.crew.length > 0 || movie.origin !== "") && (

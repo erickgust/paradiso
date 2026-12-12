@@ -10,7 +10,7 @@ export function getRouter() {
     routeTree,
     context: { queryClient },
     scrollRestoration: true,
-    scrollToTopSelectors: ["[data-reset-scroll=videos]", "[data-reset-scroll=cast]"],
+    scrollToTopSelectors: ["[data-reset-scroll=videos]"],
     defaultPreload: "intent",
   });
 

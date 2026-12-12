@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
 const hydrationErrors: Array<string> = [];
@@ -114,27 +115,32 @@ test("a movie that failed to load can be retried", async ({ page }) => {
   await expect(page.locator("h2", { hasText: "Detalhes" })).toBeVisible();
 });
 
+const castViewport = (page: Page) =>
+  page.locator('[aria-label="Elenco"] [data-slot="carousel-viewport"]');
+
 test("the cast carousel pages through the actors", async ({ page }) => {
   await page.goto("/550");
 
-  const cast = page.getByRole("list", { name: "Elenco" });
-  await expect.poll(() => cast.getByRole("listitem").count()).toBeGreaterThan(6);
+  const cast = castViewport(page);
+  await expect
+    .poll(() => page.locator('[aria-label="Elenco"] [data-slot="carousel-item"]').count())
+    .toBeGreaterThan(6);
   await expect(cast.getByText(/^como /)).toHaveCount(0);
 
   await page.getByRole("button", { name: "Mais atores" }).click();
-  await expect.poll(() => cast.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
+  await expect.poll(() => cast.evaluate((viewport) => viewport.scrollLeft)).toBeGreaterThan(0);
 
   await page.getByRole("button", { name: "Atores anteriores" }).click();
-  await expect.poll(() => cast.evaluate((list) => list.scrollLeft)).toBe(0);
+  await expect.poll(() => cast.evaluate((viewport) => viewport.scrollLeft)).toBe(0);
 });
 
 test("the cast carousel arrows work on a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/550");
 
-  const cast = page.getByRole("list", { name: "Elenco" });
+  const cast = castViewport(page);
   await page.getByRole("button", { name: "Mais atores" }).click();
-  await expect.poll(() => cast.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
+  await expect.poll(() => cast.evaluate((viewport) => viewport.scrollLeft)).toBeGreaterThan(0);
 });
 
 test("the cast carousel starts at the first actor after opening another movie", async ({
@@ -142,9 +148,9 @@ test("the cast carousel starts at the first actor after opening another movie", 
 }) => {
   await page.goto("/550");
 
-  const cast = page.getByRole("list", { name: "Elenco" });
+  const cast = castViewport(page);
   await page.getByRole("button", { name: "Mais atores" }).click();
-  await expect.poll(() => cast.evaluate((list) => list.scrollLeft)).toBeGreaterThan(0);
+  await expect.poll(() => cast.evaluate((viewport) => viewport.scrollLeft)).toBeGreaterThan(0);
 
   const recommendation = page
     .locator("section:has(h2:has-text('Descubra mais')) article h3 a")
@@ -154,7 +160,7 @@ test("the cast carousel starts at the first actor after opening another movie", 
   await expect(page.locator("h1")).toHaveText(title);
 
   test.skip((await cast.count()) === 0, "the recommended movie has no cast on TMDB");
-  await expect.poll(() => cast.evaluate((list) => list.scrollLeft)).toBe(0);
+  await expect.poll(() => cast.evaluate((viewport) => viewport.scrollLeft)).toBe(0);
 });
 
 test("/550 shows the country and original language", async ({ page }) => {
