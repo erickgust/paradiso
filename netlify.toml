@@ -5,3 +5,9 @@ publish = "dist/client"
 [build.environment]
 NODE_VERSION = "24"
 BUN_VERSION = "1.4.4"
+
+[[redirects]]
+from = "https://erickgust-tmdb.netlify.app/*"
+to = "https://paradiso.erickgust.dev/:splat"
+status = 301
+force = true
