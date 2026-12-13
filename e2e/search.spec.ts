@@ -11,7 +11,9 @@ test.beforeEach(({ page }) => {
 });
 
 test.afterEach(() => {
-  expect(hydrationErrors.filter((message) => /hydrat/i.test(message))).toEqual([]);
+  expect(
+    hydrationErrors.filter((message) => /hydrat|React error #(418|423|425)/i.test(message)),
+  ).toEqual([]);
 });
 
 const searchBox = (page: Page) => page.getByRole("combobox", { name: "Buscar filmes" });

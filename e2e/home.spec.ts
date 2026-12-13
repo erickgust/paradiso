@@ -15,7 +15,9 @@ const genreButtons = (page: Page) =>
 const genre = (page: Page, name: string) => genreButtons(page).getByText(name, { exact: true });
 
 test.afterEach(() => {
-  expect(hydrationErrors.filter((message) => /hydrat/i.test(message))).toEqual([]);
+  expect(
+    hydrationErrors.filter((message) => /hydrat|React error #(418|423|425)/i.test(message)),
+  ).toEqual([]);
 });
 
 test("home renders genres and movies", async ({ page }) => {
