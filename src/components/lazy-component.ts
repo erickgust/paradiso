@@ -10,8 +10,10 @@ export function lazyComponent<Props extends object>(load: () => Promise<Componen
         return new Promise<never>(() => {});
       }),
   );
-  const prefetch = () => {
-    load().catch(() => undefined);
-  };
+  const prefetch = () =>
+    load().then(
+      () => true,
+      () => false,
+    );
   return [Component, prefetch] as const;
 }

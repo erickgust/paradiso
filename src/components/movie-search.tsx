@@ -18,8 +18,11 @@ export function MovieSearch() {
   const [loaded, setLoaded] = useState(false);
 
   function prefetch() {
-    prefetchSearchDialog();
-    startTransition(() => setLoaded(true));
+    void prefetchSearchDialog().then((ok) => {
+      if (ok) {
+        startTransition(() => setLoaded(true));
+      }
+    });
     void queryClient.prefetchQuery(searchQueryOptions(""));
   }
 

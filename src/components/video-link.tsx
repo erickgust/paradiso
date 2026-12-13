@@ -30,8 +30,11 @@ export function VideoLink({ videoKey, title, className, children }: VideoLinkPro
   };
 
   const prefetch = () => {
-    prefetchVideoDialog();
-    startTransition(() => setLoaded(true));
+    void prefetchVideoDialog().then((ok) => {
+      if (ok) {
+        startTransition(() => setLoaded(true));
+      }
+    });
   };
 
   return (

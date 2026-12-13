@@ -167,6 +167,25 @@ test("a search chunk that fails to load reloads the page instead of blanking it"
   await expect(trigger(page)).toBeVisible();
 });
 
+test("hovering search while its code fails to load doesn't reload the page", async ({ page }) => {
+  await page.route(
+    (url) => isSearchChunk(url.href),
+    (route) => route.abort(),
+  );
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+
+  const failed = page.waitForEvent("requestfailed", (request) => isSearchChunk(request.url()));
+  await trigger(page).hover();
+  await failed;
+
+  const reloaded = await page
+    .waitForEvent("load", { timeout: 2000 })
+    .then(() => true)
+    .catch(() => false);
+  expect(reloaded).toBe(false);
+});
+
 function countServerFnRequests(page: Page) {
   const urls: Array<string> = [];
   page.on("request", (request) => {
