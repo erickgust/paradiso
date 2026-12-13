@@ -401,7 +401,7 @@ function MovieDetails() {
       <section className="mx-auto grid w-full max-w-360 lg:grid-cols-[minmax(0,28.5rem)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-16 lg:pt-12">
         <div
           data-poster-hero
-          className={`relative aspect-2/3 overflow-hidden ${movie.posterPath !== null ? "bg-hatch" : "bg-ink"} md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none`}
+          className={`relative aspect-2/3 overflow-hidden ${movie.posterPath !== null ? "bg-hatch max-md:bg-ink max-md:bg-none" : "bg-ink"} md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none`}
         >
           {movie.posterPath !== null ? (
             <img
