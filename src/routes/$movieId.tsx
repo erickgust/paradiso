@@ -490,7 +490,7 @@ function MovieDetails() {
             {movie.overview !== "" && (
               <div className="flex flex-col gap-2.5 lg:gap-3 lg:border-b lg:border-rule lg:pb-8 min-[90rem]:border-r min-[90rem]:border-b-0 min-[90rem]:pr-6 min-[90rem]:pb-0">
                 <span className="cap text-muted">Sinopse</span>
-                <Synopsis text={movie.overview} />
+                <Synopsis key={movie.id} text={movie.overview} />
               </div>
             )}
             <div className="hidden content-start gap-6 lg:grid lg:grid-cols-2">

@@ -208,6 +208,41 @@ test("the cast carousel starts at the first actor after opening another movie", 
   await expect.poll(() => cast.evaluate((viewport) => viewport.scrollLeft)).toBe(0);
 });
 
+test("the synopsis starts collapsed after opening another movie", async ({ page, request }) => {
+  await page.goto("/");
+  const paths = await page
+    .locator("main article h3 a")
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
+  let path = "";
+  for (const candidate of paths) {
+    if ((await (await request.get(candidate)).text()).includes("(ver mais)")) {
+      path = candidate;
+      break;
+    }
+  }
+  test.skip(path === "", "no popular movie has a synopsis long enough to expand");
+
+  await page.goto(path);
+  const title = await page.locator("h1").innerText();
+  await page.getByRole("button", { name: "(ver mais)" }).click();
+  await expect(page.getByRole("button", { name: "(ver menos)" })).toBeVisible();
+
+  const recommendation = page
+    .locator("section:has(h2:has-text('Descubra mais')) article h3 a")
+    .first();
+  test.skip((await recommendation.count()) === 0, "the movie has no recommendations");
+  const next = await recommendation.innerText();
+  await recommendation.click();
+  await expect(page.locator("h1")).toHaveText(next);
+
+  await page.goBack();
+  await expect(page.locator("h1")).toHaveText(title);
+  await expect(page.getByRole("button", { name: "(ver mais)" })).toHaveAttribute(
+    "aria-expanded",
+    "false",
+  );
+});
+
 test("/550 shows the country and original language", async ({ page }) => {
   await page.goto("/550");
 
