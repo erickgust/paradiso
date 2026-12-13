@@ -4,8 +4,10 @@ A server-rendered React app for browsing movies from [TMDB](https://www.themovie
 
 ## Features
 
-- Home: popular movies, filtered by one or more genres. The filter is kept in the URL (`?genres=...`), so a filtered view can be shared or reloaded.
-- Movie page: poster, age rating, release date and country, genres, runtime, user score, synopsis, director and writers, cast, YouTube trailer and recommendations.
+- Search from the header, with suggestions as you type (press `/` to open it).
+- Home: a carousel of films now playing in Brazil, then popular movies filtered by one or more genres and sorted by popularity, score or release date. Filter and sort live in the URL (`?genres=...&sort=...`), so a view can be shared or reloaded. "Mostrar mais filmes" loads the next page.
+- Movie page: poster, age rating, release date and country, genres, runtime, user score, synopsis, director and writers, country and language, cast, videos played in a dialog, TMDB reviews, recommendations and a share button.
+- Share images: each film and the home page have a 1200×630 Open Graph image, drawn on the server.
 - Pages are rendered on the server and cached on Netlify's CDN.
 
 ## Stack

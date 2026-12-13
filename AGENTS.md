@@ -1,6 +1,6 @@
 # AGENTS.md
 
-A server-rendered React app for browsing TMDB movies. You can filter popular movies by genre and open a details page with cast, crew, trailer and recommendations. The UI text is in Brazilian Portuguese (pt-BR).
+A server-rendered React app for browsing TMDB movies. You can search movies from the header, browse a carousel of films now playing in Brazil, filter and sort popular movies and load more, and open a details page with cast, crew, videos, reviews and recommendations. Every page has an Open Graph share image. The UI text is in Brazilian Portuguese (pt-BR).
 
 ## Stack
 
@@ -66,7 +66,7 @@ src/
   services/             Zod schemas + TMDB calls as server functions (createServerFn)
   utils/http.ts         get(schema, path, query): server-only fetch + Bearer auth + zod parse
   utils/movie-details.ts toMovieDetails(): the movie page's data, built on the server
-  utils/*.ts            pure helpers, each with a *.test.ts beside it
+  utils/*.ts            pure helpers, each with a *.test.ts beside it (site-origin.ts, a request/window wrapper, has none)
   assets/icons/         SVGs
 .github/workflows/ci.yml  GitHub Actions: checks, unit tests, build, end-to-end tests (see CI)
 netlify.toml            Netlify build and runtime settings (see Deploy)
@@ -83,7 +83,7 @@ playwright.config.ts    playwright config (chromium; builds and previews locally
 - **Data for a route:** define a `queryOptions(...)` helper in the route file with a `queryKey` that includes every variable the `queryFn` uses (oxlint enforces this) and an explicit `staleTime`. Prefetch it in the route's `loader` with `context.queryClient.ensureQueryData(...)` and read it in the component with `useSuspenseQuery`, so the page is rendered on the server. Use `useQuery` only for data that changes with client state (like the genre filter). When a page needs only part of a TMDB response, shape it inside the server function with a pure `toX` function in `src/utils/` (see `toMovieDetails`), so only the page's data reaches the browser and the HTML.
 - **Page title and meta:** set them in the route's `head()`; `loaderData` is available there but is `undefined` when the loader fails, so return `{}` then and let the root's default title apply.
 - **Errors and loading:** use the route's `errorComponent` / `pendingComponent`. `ErrorScreen` is the shared error page. The router waits 1s before showing a `pendingComponent` unless the route sets `pendingMs` (the movie page uses `pendingMs: 0`).
-- **Images:** build URLs from `https://image.tmdb.org/t/p/<size><path>`. `poster_path` and `profile_path` can be null, so handle that case: a missing poster becomes the black "Sem pôster no TMDB" title card (see `MovieCard` and the poster in `routes/$movieId.tsx`), a missing profile shows the `default.svg` placeholder.
+- **Images:** build URLs with `tmdbImageUrl(size, path)` or `tmdbPosterSrcSet(path)` from `@/utils/tmdb-image`, the only module that knows TMDB's image host. `poster_path` and `profile_path` can be null, so handle that case: a missing poster becomes the black "Sem pôster no TMDB" title card (see `MovieCard` and the poster in `routes/$movieId.tsx`), a missing profile shows the `default.svg` placeholder.
 - **Testable logic:** put pure functions in `src/utils/<name>.ts` with a `<name>.test.ts` beside it; keep components and route files free of logic worth testing.
 - **Routes:** add a file under `src/routes/` (`$param` for path params); the route tree regenerates on `bun run dev` or `bun run build`.
 
@@ -94,7 +94,7 @@ playwright.config.ts    playwright config (chromium; builds and previews locally
 - Never reach the network from a unit test: stub `fetch` with `vi.stubGlobal` and the token with `vi.stubEnv`, and undo them in `afterEach` (see `src/utils/http.test.ts`).
 - `TZ` is pinned to `America/Sao_Paulo` in tests, so a date formatted without `timeZone: "UTC"` fails instead of passing on a UTC machine.
 - The lint preset (`@nkzw/no-instanceof`) rejects checks like `error instanceof z.ZodError`; assert error types with `await expect(promise).rejects.toBeInstanceOf(z.ZodError)`.
-- **End-to-end tests** (`e2e/*.spec.ts`, Playwright, Chromium) hit the real TMDB API, so assert structure (counts, presence, whether the whole grid changed), never which movie appears. The only fixed content is `/550`: title "Clube da Luta", director "David Fincher" and a YouTube trailer. Each spec fails on hydration errors in the console.
+- **End-to-end tests** (`e2e/*.spec.ts`, Playwright, Chromium) hit the real TMDB API, so assert structure (counts, presence, whether the whole grid changed), never which movie appears. The only fixed content is `/550`: title "Clube da Luta" (1999), director "David Fincher", country and language "Estados Unidos · Inglês", a YouTube trailer, and that searching "clube da luta" finds it. Each spec fails on hydration errors in the console.
 - Locally, `bun run test:e2e` builds and previews the app and needs the token in `.env.local`; in CI the build step runs first and Playwright only previews.
 - Fix bugs test-first: write a test that fails for the bug, then the fix.
 
