@@ -1,4 +1,5 @@
 import { clsx as cn } from "cn/lite";
+import { press } from "@/components/pressable";
 import { Link } from "@tanstack/react-router";
 import {
   Carousel,
@@ -35,9 +36,17 @@ type FeaturedSlideProps = {
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream";
 
-const actionButton = `inline-flex h-11 items-center gap-2.5 border border-transparent px-4 text-xs mono text-cream no-underline transition-transform duration-150 ease-out-quint hover:border-cream/60 hover:bg-cream/6 active:scale-97 motion-reduce:active:scale-100 ${focusRing}`;
+const actionButton = cn(
+  "inline-flex h-11 items-center gap-2.5 border border-transparent px-4 text-xs mono text-cream no-underline hover:border-cream/60 hover:bg-cream/6",
+  press,
+  focusRing,
+);
 
-const arrowButton = `flex size-11 cursor-pointer items-center justify-center bg-transparent text-cream transition-transform duration-150 ease-out-quint active:scale-97 motion-reduce:active:scale-100 ${focusRing}`;
+const arrowButton = cn(
+  "flex size-11 items-center justify-center bg-transparent text-cream",
+  press,
+  focusRing,
+);
 
 function FeaturedSlide({ movie, genres, first, withControls }: FeaturedSlideProps) {
   const size = heroTitleSize(movie.title);

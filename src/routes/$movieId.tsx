@@ -18,6 +18,7 @@ import PlayIcon from "@/assets/icons/play.svg?react";
 import { primaryButton } from "@/components/button-styles";
 import { RetryErrorScreen } from "@/components/error-screen";
 import { MovieCard, MovieCardSkeleton } from "@/components/movie-card";
+import { pressable } from "@/components/pressable";
 import { moreLink, ReviewCard } from "@/components/review-card";
 import { ShareButton } from "@/components/share-button";
 import { VideoLink } from "@/components/video-link";
@@ -261,7 +262,7 @@ function Score({ movie, className }: ScoreProps) {
     <div
       role="img"
       aria-label={`Nota no TMDB: ${movie.userRating}, de ${movie.votes}`}
-      className={cn("flex flex-col text-score", className)}
+      className={cn("flex-col text-score", className)}
     >
       <span className="cap" aria-hidden="true">
         TMDB
@@ -307,8 +308,10 @@ function GenreLinks({ movie }: { movie: MovieDetailsData }) {
 const tileFocus =
   "group focus-visible:outline-none [&:focus-visible>div:first-child]:outline-2 [&:focus-visible>div:first-child]:outline-offset-4 [&:focus-visible>div:first-child]:outline-ink";
 
-const pageButton =
-  "flex size-11 cursor-pointer items-center justify-center text-ink transition-transform duration-150 ease-out-quint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 data-disabled:cursor-default data-disabled:text-muted data-disabled:active:scale-100 motion-reduce:active:scale-100";
+const pageButton = cn(
+  "flex size-11 items-center justify-center text-ink data-disabled:cursor-default data-disabled:text-muted data-disabled:active:scale-100",
+  pressable,
+);
 
 const zoom =
   "absolute inset-0 size-full object-cover transition-transform duration-200 ease-out-quint group-hover:scale-103 motion-reduce:transition-none motion-reduce:group-hover:scale-100";
@@ -462,7 +465,7 @@ function MovieDetails() {
               {shortFacts}
             </dl>
             <div className="flex flex-col gap-4.5 border-l border-rule pl-4">
-              {movie.userRating !== null && <Score movie={movie} />}
+              {movie.userRating !== null && <Score movie={movie} className="flex" />}
               <dl className="flex flex-col gap-4.5">{genresFact}</dl>
             </div>
           </div>

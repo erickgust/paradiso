@@ -1,12 +1,16 @@
+import { clsx as cn } from "cn/lite";
 import { useRef } from "react";
 import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import ArrowRight from "@/assets/icons/arrow-right.svg?react";
+import { pressable } from "@/components/pressable";
 import type { GenreList } from "@/services/genres-services";
 import { scrollByPage } from "@/utils/scroll-by-page";
 import { GenreItem } from "./genre-item";
 
-const pageButton =
-  "flex size-8 cursor-pointer items-center justify-center border border-line bg-white text-ink transition-transform duration-150 ease-out-quint hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 motion-reduce:active:scale-100";
+const pageButton = cn(
+  "flex size-8 items-center justify-center border border-line bg-white text-ink hover:border-ink",
+  pressable,
+);
 
 type GenresProps = {
   genres: GenreList;

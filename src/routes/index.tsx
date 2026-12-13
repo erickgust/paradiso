@@ -15,6 +15,7 @@ import { RetryErrorScreen } from "@/components/error-screen";
 import { FeaturedCarousel } from "@/components/featured-carousel";
 import { Genres } from "@/components/genres";
 import { MovieCard, MovieCardSkeleton } from "@/components/movie-card";
+import { pressable } from "@/components/pressable";
 import { SortControl } from "@/components/sort-control";
 import { listGenres } from "@/services/genres-services";
 import { listFeaturedMovies, listMovies } from "@/services/movies-services";
@@ -181,7 +182,10 @@ function Home() {
                   }}
                   aria-disabled={isFetchingNextPage}
                   aria-busy={isFetchingNextPage}
-                  className="flex h-12 w-full cursor-pointer items-center justify-center border border-ink bg-white text-xs mono text-ink transition-transform duration-150 ease-out-quint hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:scale-97 aria-disabled:cursor-wait aria-disabled:opacity-60 aria-disabled:active:scale-100 motion-reduce:active:scale-100 md:h-11 md:w-auto md:px-6"
+                  className={cn(
+                    "flex h-12 w-full items-center justify-center border border-ink bg-white text-xs mono text-ink hover:bg-ink hover:text-white aria-disabled:cursor-wait aria-disabled:opacity-60 aria-disabled:active:scale-100 md:h-11 md:w-auto md:px-6",
+                    pressable,
+                  )}
                 >
                   {isFetchingNextPage ? "Carregando…" : "Mostrar mais filmes"}
                 </button>

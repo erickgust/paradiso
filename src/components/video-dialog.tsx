@@ -1,5 +1,7 @@
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@ui-sdk/react/dialog";
+import { clsx as cn } from "cn/lite";
 import type { RefObject } from "react";
+import { press } from "@/components/pressable";
 
 type VideoDialogProps = {
   videoKey: string;
@@ -26,7 +28,10 @@ export function VideoDialog({
         <div className="flex justify-end pb-2">
           <DialogClose
             aria-label="Fechar vídeo"
-            className="flex size-11 cursor-pointer items-center justify-center text-cream transition-transform duration-150 ease-out-quint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream active:scale-97 motion-reduce:active:scale-100"
+            className={cn(
+              "flex size-11 items-center justify-center text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream",
+              press,
+            )}
           >
             <svg
               viewBox="0 0 10 10"
