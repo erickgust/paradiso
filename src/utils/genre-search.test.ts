@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { genreIdsSchema, homeSearchSchema } from "./genre-search";
+import { genreIdsSchema, parseHomeSearch } from "./genre-search";
 
-describe("homeSearchSchema", () => {
+describe("parseHomeSearch", () => {
   it("defaults to no genres", () => {
-    expect(homeSearchSchema.parse({})).toEqual({ genres: [], sort: "popular" });
+    expect(parseHomeSearch({})).toEqual({ genres: [], sort: "popular" });
   });
 
   it("keeps a valid selection", () => {
-    expect(homeSearchSchema.parse({ genres: [16, 35] })).toEqual({
+    expect(parseHomeSearch({ genres: [16, 35] })).toEqual({
       genres: [16, 35],
       sort: "popular",
     });
@@ -16,16 +16,26 @@ describe("homeSearchSchema", () => {
   it.each([["16"], [[1.5]], [[-1]], [Array.from({ length: 31 }, (_, index) => index + 1)]])(
     "falls back to no genres for %j",
     (genres) => {
-      expect(homeSearchSchema.parse({ genres })).toEqual({ genres: [], sort: "popular" });
+      expect(parseHomeSearch({ genres })).toEqual({ genres: [], sort: "popular" });
     },
   );
 
   it.each([["score"], ["newest"]])("keeps the %s sort", (sort) => {
-    expect(homeSearchSchema.parse({ sort })).toEqual({ genres: [], sort });
+    expect(parseHomeSearch({ sort })).toEqual({ genres: [], sort });
   });
 
   it.each([["rating"], [3], [null]])("falls back to popular for the sort %j", (sort) => {
-    expect(homeSearchSchema.parse({ sort })).toEqual({ genres: [], sort: "popular" });
+    expect(parseHomeSearch({ sort })).toEqual({ genres: [], sort: "popular" });
+  });
+});
+
+describe("parseHomeSearch extras", () => {
+  it("drops unknown keys", () => {
+    const search = { genres: [16], sort: "score", page: 2 };
+    expect(parseHomeSearch(search)).toEqual({
+      genres: [16],
+      sort: "score",
+    });
   });
 });
 

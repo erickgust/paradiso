@@ -22,10 +22,11 @@ import { pressable } from "@/components/pressable";
 import { moreLink, ReviewCard } from "@/components/review-card";
 import { ShareButton } from "@/components/share-button";
 import { VideoLink } from "@/components/video-link";
-import { getMovieById, movieIdSchema } from "@/services/movies-services";
+import { getMovieById } from "@/services/movies-services";
 import { cdnCacheHeaders } from "@/utils/cdn-cache";
 import { countLabel } from "@/utils/count-label";
 import { longestWordLength, titleLength } from "@/utils/longest-word";
+import { isMovieId } from "@/utils/movie-id";
 import { filmMeta } from "@/utils/og-card";
 import type { MovieDetails as MovieDetailsData } from "@/utils/movie-details";
 import { siteOrigin } from "@/utils/site-origin";
@@ -43,7 +44,7 @@ function movieQueryOptions(movieId: string) {
 
 export const Route = createFileRoute("/$movieId")({
   loader: ({ context: { queryClient }, params }) => {
-    if (!movieIdSchema.safeParse(params.movieId).success) {
+    if (!isMovieId(params.movieId)) {
       throw notFound();
     }
 

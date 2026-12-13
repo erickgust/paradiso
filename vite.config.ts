@@ -8,6 +8,7 @@ import svgr from "vite-plugin-svgr";
 export default defineConfig({
   resolve: { tsconfigPaths: true },
   assetsInclude: ["**/*.wasm"],
+  build: { rolldownOptions: { treeshake: { manualPureFunctions: ["z"] } } },
   optimizeDeps: { exclude: ["@resvg/resvg-js"] },
   plugins: [
     netlify({ dev: { edgeFunctions: { enabled: false } } }),

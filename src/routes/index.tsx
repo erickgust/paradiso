@@ -22,7 +22,7 @@ import { listFeaturedMovies, listMovies } from "@/services/movies-services";
 import { cdnCacheHeaders } from "@/utils/cdn-cache";
 import { filmCount } from "@/utils/count-label";
 import { genreName } from "@/utils/genre-name";
-import { homeSearchSchema } from "@/utils/genre-search";
+import { parseHomeSearch, validateHomeSearch } from "@/utils/genre-search";
 import type { Sort } from "@/utils/genre-search";
 import { mergePages, nextPage } from "@/utils/paged-movies";
 import { tmdbScore } from "@/utils/tmdb-score";
@@ -66,7 +66,7 @@ function moviesQueryOptions(genres: Array<number>, sort: Sort) {
 }
 
 export const Route = createFileRoute("/")({
-  validateSearch: homeSearchSchema,
+  validateSearch: validateHomeSearch,
   search: { middlewares: [stripSearchParams({ genres: [], sort: "popular" })] },
   loaderDeps: ({ search }) => ({ genres: search.genres, sort: search.sort }),
   loader: ({ context: { queryClient }, deps }) =>
@@ -83,7 +83,7 @@ export const Route = createFileRoute("/")({
 
 function Home() {
   const { genres: selectedGenres, sort: selectedSort } = Route.useSearch();
-  const requested = useLocation({ select: (location) => homeSearchSchema.parse(location.search) });
+  const requested = useLocation({ select: (location) => parseHomeSearch(location.search) });
   const isLoading = useRouterState({ select: (state) => state.isLoading });
   const navigate = Route.useNavigate();
 
@@ -99,7 +99,7 @@ function Home() {
   function handleSelectedGenre(id: number) {
     void navigate({
       search: (previous) => {
-        const search = homeSearchSchema.parse(previous);
+        const search = parseHomeSearch(previous);
         return { ...search, genres: toggleGenre(search.genres, id) };
       },
       replace: true,
@@ -109,7 +109,7 @@ function Home() {
 
   function clearGenres() {
     void navigate({
-      search: (previous) => ({ ...homeSearchSchema.parse(previous), genres: [] }),
+      search: (previous) => ({ ...parseHomeSearch(previous), genres: [] }),
       replace: true,
       resetScroll: false,
     });
@@ -117,7 +117,7 @@ function Home() {
 
   function handleSort(sort: Sort) {
     void navigate({
-      search: (previous) => ({ ...homeSearchSchema.parse(previous), sort }),
+      search: (previous) => ({ ...parseHomeSearch(previous), sort }),
       replace: true,
       resetScroll: false,
     });

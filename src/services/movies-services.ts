@@ -7,6 +7,7 @@ import { fetchFeaturedMovies } from "@/utils/featured-movies";
 import { get } from "@/utils/http";
 import { fetchGenresOrNone } from "@/utils/optional-genres";
 import { toMovieDetails } from "@/utils/movie-details";
+import { movieIdPattern } from "@/utils/movie-id";
 import { fetchReviewsOrNone } from "@/utils/movie-reviews";
 import { toSearchSuggestions } from "@/utils/search-suggestions";
 import { cacheServerFnResponse } from "@/utils/server-fn-cache";
@@ -46,7 +47,7 @@ export const creditsSchema = z.object({
   ),
 });
 
-export const movieIdSchema = z.string().regex(/^\d+$/);
+export const movieIdSchema = z.string().regex(movieIdPattern);
 
 export const movieReqSchema = z.object({
   id: z.number(),
