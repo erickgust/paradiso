@@ -1,7 +1,8 @@
 {
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "sortTailwindcss": {
-    "stylesheet": "./src/index.css"
+    "stylesheet": "./src/index.css",
+    "functions": ["cn"]
   },
   "ignorePatterns": ["src/routeTree.gen.ts"]
 }

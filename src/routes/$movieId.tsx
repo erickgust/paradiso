@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
@@ -70,7 +71,7 @@ function Lines({ widths }: { widths: Array<string> }) {
   return (
     <span className="flex flex-col gap-2.5 pt-1">
       {widths.map((width, index) => (
-        <span key={index} className={`block h-3.5 bg-line ${width}`} />
+        <span key={index} className={cn("block h-3.5 bg-line", width)} />
       ))}
     </span>
   );
@@ -94,7 +95,10 @@ function MovieDetailsPending() {
         <section className="mx-auto grid w-full max-w-360 lg:grid-cols-[minmax(0,28.5rem)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-16 lg:pt-12">
           <div
             data-poster-hero
-            className={`aspect-2/3 md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none ${hatch}`}
+            className={cn(
+              "aspect-2/3 md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none",
+              hatch,
+            )}
           />
 
           <div className="flex min-w-0 flex-col gap-6 px-5 pt-5 md:px-16 lg:gap-10 lg:p-0">
@@ -173,10 +177,10 @@ function MovieDetailsPending() {
           <div className="rail overflow-hidden md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:px-0">
             {["w-3/5", "w-2/5", "w-4/5"].map((width) => (
               <div key={width} className="flex w-75 flex-col gap-2.5 md:w-auto md:gap-3">
-                <div className={`aspect-video ${hatch}`} />
+                <div className={cn("aspect-video", hatch)} />
                 <div className="flex flex-col gap-1.5">
                   <div className="h-2.75 w-16 bg-line" />
-                  <div className={`h-5 bg-line md:h-5.5 ${width}`} />
+                  <div className={cn("h-5 bg-line md:h-5.5", width)} />
                 </div>
               </div>
             ))}
@@ -187,9 +191,9 @@ function MovieDetailsPending() {
           <div className="rail overflow-hidden md:-mx-16 md:gap-4 md:px-16">
             {["w-4/5", "w-11/12", "w-3/4", "w-full", "w-2/3", "w-5/6"].map((width) => (
               <div key={width} className="flex w-32 flex-col gap-2.5 md:w-51 md:gap-3">
-                <div className={`aspect-3/4 ${hatch}`} />
+                <div className={cn("aspect-3/4", hatch)} />
                 <div className="flex flex-col gap-2">
-                  <div className={`h-3.5 bg-line ${width}`} />
+                  <div className={cn("h-3.5 bg-line", width)} />
                   <div className="h-2.75 w-1/2 bg-line" />
                 </div>
               </div>
@@ -252,12 +256,12 @@ type ScoreProps = {
   className?: string;
 };
 
-function Score({ movie, className = "" }: ScoreProps) {
+function Score({ movie, className }: ScoreProps) {
   return (
     <div
       role="img"
       aria-label={`Nota no TMDB: ${movie.userRating}, de ${movie.votes}`}
-      className={`flex flex-col text-score ${className}`}
+      className={cn("flex flex-col text-score", className)}
     >
       <span className="cap" aria-hidden="true">
         TMDB
@@ -346,7 +350,11 @@ function Synopsis({ text }: { text: string }) {
               setExpanded(!expanded);
               setLastWordShown(false);
             }}
-            className={`cursor-pointer cap text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:text-ink ${expanded ? (lastWordShown ? "animate-word-in motion-reduce:animate-fade-in" : "opacity-0") : ""}`}
+            className={cn(
+              "cursor-pointer cap text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:text-ink",
+              expanded &&
+                (lastWordShown ? "animate-word-in motion-reduce:animate-fade-in" : "opacity-0"),
+            )}
           >
             {expanded ? "(ver menos)" : "(ver mais)"}
           </button>
@@ -401,7 +409,11 @@ function MovieDetails() {
       <section className="mx-auto grid w-full max-w-360 lg:grid-cols-[minmax(0,28.5rem)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-16 lg:pt-12">
         <div
           data-poster-hero
-          className={`relative aspect-2/3 overflow-hidden ${movie.posterPath !== null ? "bg-hatch max-md:bg-ink max-md:bg-none" : "bg-ink"} md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none`}
+          className={cn(
+            "relative aspect-2/3 overflow-hidden",
+            movie.posterPath !== null ? "bg-hatch max-md:bg-ink max-md:bg-none" : "bg-ink",
+            "md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none",
+          )}
         >
           {movie.posterPath !== null ? (
             <img
@@ -460,7 +472,7 @@ function MovieDetails() {
               <VideoLink
                 videoKey={movie.trailer.key}
                 title={`Trailer de ${movie.title}`}
-                className={`${primaryButton} flex-1 lg:flex-none`}
+                className={cn(primaryButton, "flex-1 lg:flex-none")}
               >
                 <PlayIcon aria-hidden="true" className="h-2.75 w-2.25" />
                 Assistir ao trailer
@@ -470,7 +482,10 @@ function MovieDetails() {
           </div>
 
           <div
-            className={`border-t border-rule pt-2.5 lg:grid lg:gap-2.5 min-[90rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] min-[90rem]:gap-6 ${movie.overview === "" ? "hidden" : ""}`}
+            className={cn(
+              "border-t border-rule pt-2.5 lg:grid lg:gap-2.5 min-[90rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] min-[90rem]:gap-6",
+              movie.overview === "" && "hidden",
+            )}
           >
             {movie.overview !== "" && (
               <div className="flex flex-col gap-2.5 lg:gap-3 lg:border-b lg:border-rule lg:pb-8 min-[90rem]:border-r min-[90rem]:border-b-0 min-[90rem]:pr-6 min-[90rem]:pb-0">
@@ -508,7 +523,10 @@ function MovieDetails() {
                 key={video.key}
                 videoKey={video.key}
                 title={video.name}
-                className={`flex w-75 flex-col gap-2.5 text-ink no-underline active:opacity-85 md:w-auto md:gap-3 md:active:opacity-100 ${tileFocus}`}
+                className={cn(
+                  "flex w-75 flex-col gap-2.5 text-ink no-underline active:opacity-85 md:w-auto md:gap-3 md:active:opacity-100",
+                  tileFocus,
+                )}
               >
                 <div className="relative aspect-video overflow-hidden bg-hatch">
                   <img

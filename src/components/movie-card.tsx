@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { Link } from "@tanstack/react-router";
 
 import { formatDate } from "@/utils/format-date";
@@ -28,7 +29,12 @@ export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCa
         params={{ movieId: String(id) }}
         tabIndex={-1}
         aria-hidden="true"
-        className={`relative block aspect-2/3 overflow-hidden ${posterPath !== null ? "bg-hatch" : "bg-ink"} active:opacity-85 md:active:opacity-100 ${focusRing}`}
+        className={cn(
+          "relative block aspect-2/3 overflow-hidden",
+          posterPath !== null ? "bg-hatch" : "bg-ink",
+          "active:opacity-85 md:active:opacity-100",
+          focusRing,
+        )}
       >
         {posterPath !== null ? (
           <img
@@ -37,11 +43,11 @@ export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCa
             sizes="(min-width: 1024px) 316px, (min-width: 768px) 33vw, 50vw"
             alt=""
             loading="lazy"
-            className={`absolute inset-0 size-full object-cover ${zoom}`}
+            className={cn("absolute inset-0 size-full object-cover", zoom)}
           />
         ) : (
           <span
-            className={`flex size-full flex-col justify-between p-2.5 text-cream md:p-5 ${zoom}`}
+            className={cn("flex size-full flex-col justify-between p-2.5 text-cream md:p-5", zoom)}
           >
             <span className="cap text-dim md:text-xs">Sem pôster no TMDB</span>
             <span className="text-poster-sm font-medium text-balance uppercase md:text-poster">

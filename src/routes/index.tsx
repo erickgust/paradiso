@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import {
   infiniteQueryOptions,
   queryOptions,
@@ -156,7 +157,7 @@ function Home() {
           <p className="text-value text-muted">Nenhum filme encontrado com esses gêneros</p>
         ) : (
           <div className="flex flex-col items-center gap-3 md:gap-12">
-            <div className={`${movieGrid} w-full`}>
+            <div className={cn(movieGrid, "w-full")}>
               {movies.map((movie) => (
                 <MovieCard
                   key={movie.id}

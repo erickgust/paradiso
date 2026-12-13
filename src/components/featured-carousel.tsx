@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { Link } from "@tanstack/react-router";
 import {
   Carousel,
@@ -69,7 +70,10 @@ function FeaturedSlide({ movie, genres, first, withControls }: FeaturedSlideProp
         className="absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-b from-transparent to-black/50 md:h-3/5"
       />
       <div
-        className={`absolute inset-x-0 ${withControls ? "bottom-20.25 md:bottom-29.25" : "bottom-4 md:bottom-12"}`}
+        className={cn(
+          "absolute inset-x-0",
+          withControls ? "bottom-20.25 md:bottom-29.25" : "bottom-4 md:bottom-12",
+        )}
       >
         <div className="mx-auto max-w-360 px-5 md:px-16">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
@@ -194,7 +198,10 @@ export function FeaturedCarousel({ movies, genres }: FeaturedCarouselProps) {
                     {movies.map((slide, slideIndex) => (
                       <span
                         key={slide.id}
-                        className={`h-0.5 w-5 md:w-6 ${slideIndex === page - 1 ? "bg-cream" : "bg-cream/35"}`}
+                        className={cn(
+                          "h-0.5 w-5 md:w-6",
+                          slideIndex === page - 1 ? "bg-cream" : "bg-cream/35",
+                        )}
                       />
                     ))}
                   </div>

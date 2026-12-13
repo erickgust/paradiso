@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useAsyncOptions } from "@ui-sdk/react/async-options";
@@ -86,7 +87,10 @@ function SearchPanel({ onChoose }: { onChoose: () => void }) {
                 setText("");
                 results.setQuery("");
               }}
-              className={`-mr-3.5 flex size-11 flex-none items-center justify-center text-muted md:hidden ${pressable}`}
+              className={cn(
+                "-mr-3.5 flex size-11 flex-none items-center justify-center text-muted md:hidden",
+                pressable,
+              )}
             >
               <svg
                 viewBox="0 0 10 10"
@@ -102,13 +106,16 @@ function SearchPanel({ onChoose }: { onChoose: () => void }) {
           )}
           <DialogClose
             aria-label="Fechar busca"
-            className={`hidden h-5.5 min-w-5.5 flex-none items-center justify-center border border-line px-1.25 cap text-ink md:inline-flex ${pressable}`}
+            className={cn(
+              "hidden h-5.5 min-w-5.5 flex-none items-center justify-center border border-line px-1.25 cap text-ink md:inline-flex",
+              pressable,
+            )}
           >
             Esc
           </DialogClose>
         </div>
         <DialogClose
-          className={`flex h-11 items-center px-2 text-xs mono text-ink md:hidden ${pressable}`}
+          className={cn("flex h-11 items-center px-2 text-xs mono text-ink md:hidden", pressable)}
         >
           Cancelar
         </DialogClose>
@@ -166,7 +173,10 @@ function SuggestionRow({ movie, query }: { movie: SearchSuggestion; query: strin
       className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3.5 border-b border-rule px-5 py-2.5 text-ink no-underline data-highlighted:bg-cream md:grid-cols-[2rem_minmax(0,1fr)_auto] md:gap-3 md:px-4 md:py-2"
     >
       <span
-        className={`relative aspect-2/3 overflow-hidden ${movie.posterPath !== null ? "bg-hatch" : "bg-ink"}`}
+        className={cn(
+          "relative aspect-2/3 overflow-hidden",
+          movie.posterPath !== null ? "bg-hatch" : "bg-ink",
+        )}
       >
         {movie.posterPath !== null && (
           <img

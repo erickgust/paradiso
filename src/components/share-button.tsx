@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { useEffect, useState } from "react";
 import CheckIcon from "@/assets/icons/check.svg?react";
 import ShareIcon from "@/assets/icons/share.svg?react";
@@ -10,7 +11,7 @@ type ShareButtonProps = {
   className?: string;
 };
 
-export function ShareButton({ title, className = "" }: ShareButtonProps) {
+export function ShareButton({ title, className }: ShareButtonProps) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -39,7 +40,7 @@ export function ShareButton({ title, className = "" }: ShareButtonProps) {
     <button
       type="button"
       onClick={() => void share()}
-      className={`${secondaryButton} w-11 px-0 lg:w-auto lg:px-4.5 ${className}`}
+      className={cn(secondaryButton, "w-11 px-0 lg:w-auto lg:px-4.5", className)}
     >
       {copied ? (
         <CheckIcon aria-hidden="true" className="size-3.5 flex-none animate-word-in lg:size-3" />
