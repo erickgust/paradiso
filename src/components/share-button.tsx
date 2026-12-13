@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import CheckIcon from "@/assets/icons/check.svg?react";
 import ShareIcon from "@/assets/icons/share.svg?react";
 import { secondaryButton } from "@/components/button-styles";
 
@@ -38,10 +39,14 @@ export function ShareButton({ title, className = "" }: ShareButtonProps) {
     <button
       type="button"
       onClick={() => void share()}
-      className={`${secondaryButton} ${copied ? "" : "w-11 px-0"} lg:w-auto lg:px-4.5 ${className}`}
+      className={`${secondaryButton} w-11 px-0 lg:w-auto lg:px-4.5 ${className}`}
     >
-      <ShareIcon aria-hidden="true" className="size-3.5 flex-none lg:size-3" />
-      <span aria-live="polite" className={copied ? "" : "sr-only lg:not-sr-only"}>
+      {copied ? (
+        <CheckIcon aria-hidden="true" className="size-3.5 flex-none animate-word-in lg:size-3" />
+      ) : (
+        <ShareIcon aria-hidden="true" className="size-3.5 flex-none lg:size-3" />
+      )}
+      <span aria-live="polite" className="sr-only lg:not-sr-only">
         {copied ? <span className="animate-word-in">Link copiado</span> : "Compartilhar"}
       </span>
     </button>
