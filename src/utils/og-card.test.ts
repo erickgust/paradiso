@@ -13,6 +13,7 @@ const movie: MovieDetails = {
   votes: "30.000 votos",
   reviews: null,
   reviewCount: 0,
+  complete: true,
   id: 550,
   title: "Clube da Luta",
   overview: "Um homem deprimido conhece um vendedor de sabão.",

@@ -58,7 +58,7 @@ export const Route = createFileRoute("/$movieId")({
         }
       : {},
   headers: ({ loaderData }) =>
-    cdnCacheHeaders(loaderData?.reviews === null ? undefined : loaderData, 60 * 60 * 24),
+    cdnCacheHeaders(loaderData?.complete === true ? loaderData : undefined, 60 * 60 * 24),
   component: MovieDetails,
   pendingComponent: MovieDetailsPending,
   pendingMs: 0,

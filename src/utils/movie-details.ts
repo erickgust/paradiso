@@ -42,11 +42,12 @@ export type MovieDetails = {
   votes: string;
   reviews: Array<Review> | null;
   reviewCount: number;
+  complete: boolean;
 };
 
 export function toMovieDetails(
   movie: MovieReq,
-  genreList: Array<Genre>,
+  genreList: Array<Genre> | null,
   reviews: ReviewsReq | null = null,
 ): MovieDetails {
   const releaseInfo = getReleaseInfo(movie);
@@ -76,7 +77,7 @@ export function toMovieDetails(
         title,
         poster_path,
         release_date,
-        genre: genreName(genre_ids, genreList),
+        genre: genreName(genre_ids, genreList ?? []),
         score: tmdbScore(vote_average, vote_count),
       })),
     trailer: selectTrailer(movie.videos.results),
@@ -90,5 +91,6 @@ export function toMovieDetails(
     userRating: tmdbScore(movie.vote_average, movie.vote_count),
     votes: countLabel(movie.vote_count, "voto", "votos"),
     ...toReviews(reviews),
+    complete: genreList !== null && reviews !== null,
   };
 }

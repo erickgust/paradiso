@@ -164,6 +164,7 @@ describe("toMovieDetails", () => {
       [
         "ageRestriction",
         "cast",
+        "complete",
         "country",
         "origin",
         "crew",
@@ -188,6 +189,23 @@ describe("toMovieDetails", () => {
 
   it("has null reviews when the reviews call failed", () => {
     expect(toMovieDetails(movieReq(), genreList)).toMatchObject({ reviews: null, reviewCount: 0 });
+  });
+
+  it("is complete when the genres and the reviews loaded", () => {
+    const reviews = { total_results: 0, results: [] };
+    expect(toMovieDetails(movieReq(), genreList, reviews).complete).toBe(true);
+  });
+
+  it("is incomplete when the reviews call failed", () => {
+    expect(toMovieDetails(movieReq(), genreList, null).complete).toBe(false);
+  });
+
+  it("is incomplete, with blank recommendation genres, when the genre list failed", () => {
+    const reviews = { total_results: 0, results: [] };
+    const details = toMovieDetails(movieReq(), null, reviews);
+
+    expect(details.complete).toBe(false);
+    expect(details.recommendations.map((item) => item.genre)).toEqual(["", "", "", ""]);
   });
 
   it("passes the reviews through", () => {

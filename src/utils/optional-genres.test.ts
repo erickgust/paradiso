@@ -22,12 +22,12 @@ describe("fetchGenresOrNone", () => {
     await expect(fetchGenresOrNone()).resolves.toEqual({ genres: [{ id: 18, name: "Drama" }] });
   });
 
-  it("returns no genres instead of failing when TMDB fails", async () => {
+  it("returns null instead of failing when TMDB fails", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(() => Promise.resolve(new Response("", { status: 500 }))),
     );
 
-    await expect(fetchGenresOrNone()).resolves.toEqual({ genres: [] });
+    await expect(fetchGenresOrNone()).resolves.toBeNull();
   });
 });

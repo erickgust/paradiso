@@ -142,7 +142,7 @@ export const getMovieById = createServerFn({ method: "GET" })
       include_video_language: "pt,en",
     };
 
-    const [movie, { genres }, reviews] = await Promise.all([
+    const [movie, genres, reviews] = await Promise.all([
       get(movieReqSchema, `movie/${id}`, query),
       fetchGenresOrNone(),
       fetchReviewsOrNone(id),
@@ -152,11 +152,13 @@ export const getMovieById = createServerFn({ method: "GET" })
       throw notFound();
     }
 
-    if (reviews !== null) {
+    const details = toMovieDetails(movie, genres?.genres ?? null, reviews);
+
+    if (details.complete) {
       cacheServerFnResponse(60 * 60 * 24);
     }
 
-    return toMovieDetails(movie, genres, reviews);
+    return details;
   });
 
 export const listFeaturedMovies = createServerFn({ method: "GET" }).handler(async () => {
@@ -198,7 +200,7 @@ export const searchMovies = createServerFn({ method: "GET" })
     const query = text.trim();
     const searching = query.length >= minSearchLength;
 
-    const [{ results }, { genres }] = await Promise.all([
+    const [{ results }, genres] = await Promise.all([
       searching
         ? get(searchSchema, "search/movie", {
             query,
@@ -210,10 +212,16 @@ export const searchMovies = createServerFn({ method: "GET" })
       fetchGenresOrNone(),
     ]);
 
-    cacheServerFnResponse(60 * 60);
+    if (genres !== null) {
+      cacheServerFnResponse(60 * 60);
+    }
 
     return {
       mode: searching ? ("search" as const) : ("popular" as const),
-      suggestions: toSearchSuggestions(results, genres, searching ? searchLimit : popularLimit),
+      suggestions: toSearchSuggestions(
+        results,
+        genres?.genres ?? [],
+        searching ? searchLimit : popularLimit,
+      ),
     };
   });
