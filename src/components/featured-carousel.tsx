@@ -45,16 +45,25 @@ function FeaturedSlide({ movie, genres, first, withControls }: FeaturedSlideProp
 
   return (
     <>
-      <img
-        src={tmdbImageUrl("w1280", movie.backdropPath)}
-        srcSet={`${tmdbImageUrl("w780", movie.backdropPath)} 780w, ${tmdbImageUrl("w1280", movie.backdropPath)} 1280w`}
-        sizes="100vw"
-        alt=""
-        draggable={false}
-        loading={first ? "eager" : "lazy"}
-        fetchPriority={first ? "high" : "auto"}
-        className="absolute inset-0 size-full object-cover"
-      />
+      <picture>
+        {movie.posterPath !== null && (
+          <source
+            media="(width < 32rem)"
+            srcSet={`${tmdbImageUrl("w500", movie.posterPath)} 500w, ${tmdbImageUrl("w780", movie.posterPath)} 780w`}
+            sizes="100vw"
+          />
+        )}
+        <img
+          src={tmdbImageUrl("w1280", movie.backdropPath)}
+          srcSet={`${tmdbImageUrl("w780", movie.backdropPath)} 780w, ${tmdbImageUrl("w1280", movie.backdropPath)} 1280w`}
+          sizes="100vw"
+          alt=""
+          draggable={false}
+          loading={first ? "eager" : "lazy"}
+          fetchPriority={first ? "high" : "auto"}
+          className="absolute inset-0 size-full object-cover"
+        />
+      </picture>
       <div
         aria-hidden="true"
         className="absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-b from-transparent to-black/50 md:h-3/5"

@@ -27,8 +27,11 @@ const nowPlayingMovie = (
   ...overrides,
 });
 
-const extras = (videos: Array<Video> = [], backdrops: Array<TmdbImage> = []) =>
-  Response.json({ videos: { results: videos }, images: { backdrops } });
+const extras = (
+  videos: Array<Video> = [],
+  backdrops: Array<TmdbImage> = [],
+  posters: Array<TmdbImage> = [],
+) => Response.json({ videos: { results: videos }, images: { backdrops, posters } });
 
 function emptyExtrasFor(ids: Array<number>) {
   return Object.fromEntries(ids.map((id) => [`movie/${id}`, () => extras()]));
@@ -81,6 +84,7 @@ describe("fetchFeaturedMovies", () => {
         id: 1,
         title: "Filme 1",
         backdropPath: "/backdrop-1.jpg",
+        posterPath: null,
         releaseDate: "2026-11-14",
         genreIds: [18],
         score: 81,
@@ -105,6 +109,26 @@ describe("fetchFeaturedMovies", () => {
     const featured = await fetchFeaturedMovies();
 
     expect(featured?.[0]?.backdropPath).toBe("/many.jpg");
+  });
+
+  it("uses the most voted textless poster", async () => {
+    stubTmdb({
+      "movie/now_playing": () => Response.json({ results: [nowPlayingMovie(1)] }),
+      "movie/1": () =>
+        extras(
+          [],
+          [],
+          [
+            { file_path: "/pt.jpg", iso_639_1: "pt", vote_average: 9, vote_count: 50 },
+            { file_path: "/few.jpg", iso_639_1: null, vote_average: 5, vote_count: 2 },
+            { file_path: "/many.jpg", iso_639_1: null, vote_average: 5, vote_count: 9 },
+          ],
+        ),
+    });
+
+    const featured = await fetchFeaturedMovies();
+
+    expect(featured?.[0]?.posterPath).toBe("/many.jpg");
   });
 
   it("keeps the film with its default backdrop and no trailer when the extras call fails", async () => {

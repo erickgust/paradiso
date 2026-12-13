@@ -33,7 +33,10 @@ const extrasSchema = z.object({
       }),
     ),
   }),
-  images: z.object({ backdrops: z.array(tmdbImageSchema) }),
+  images: z.object({
+    backdrops: z.array(tmdbImageSchema),
+    posters: z.array(tmdbImageSchema),
+  }),
 });
 
 const featuredCount = 3;
@@ -48,6 +51,7 @@ function fetchExtras(id: number) {
     .then(({ videos, images }) => ({
       trailerKey: selectTrailer(videos.results)?.key ?? null,
       backdropPath: mostVotedImage(images.backdrops),
+      posterPath: mostVotedImage(images.posters.filter((poster) => poster.iso_639_1 === null)),
     }))
     .catch(() => null);
 }
@@ -73,6 +77,7 @@ export async function fetchFeaturedMovies() {
     id: movie.id,
     title: movie.title,
     backdropPath: extras[index]?.backdropPath ?? movie.backdrop_path ?? "",
+    posterPath: extras[index]?.posterPath ?? null,
     releaseDate: movie.release_date,
     genreIds: movie.genre_ids,
     score: tmdbScore(movie.vote_average, movie.vote_count),
