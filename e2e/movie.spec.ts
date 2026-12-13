@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { fixedRevealDelay, openDelay } from "./open-delay";
 
@@ -163,6 +163,18 @@ test("on mobile the header overlays the poster, in ink while it loads and in cre
 const castViewport = (page: Page) =>
   page.locator('[aria-label="Elenco"] [data-slot="carousel-viewport"]');
 
+const settledScrollLeft = (viewport: Locator) =>
+  viewport.evaluate(async (element) => {
+    let last = -1;
+    while (element.scrollLeft !== last) {
+      last = element.scrollLeft;
+      await new Promise((resolve) => {
+        setTimeout(resolve, 200);
+      });
+    }
+    return last;
+  });
+
 test("the cast carousel pages through the actors", async ({ page }) => {
   await page.goto("/550");
 
@@ -196,6 +208,7 @@ test("the cast carousel starts at the first actor after opening another movie", 
   const cast = castViewport(page);
   await page.getByRole("button", { name: "Mais atores" }).click();
   await expect.poll(() => cast.evaluate((viewport) => viewport.scrollLeft)).toBeGreaterThan(0);
+  expect(await settledScrollLeft(cast)).toBeGreaterThan(0);
 
   const recommendation = page
     .locator("section:has(h2:has-text('Descubra mais')) article h3 a")

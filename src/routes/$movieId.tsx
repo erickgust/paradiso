@@ -599,7 +599,10 @@ function MovieDetails() {
                 canPrevious || canNext ? "pointer-fine:cursor-grab" : ""
               }
             >
-              <CarouselViewport className="rail focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink data-dragging:cursor-grabbing data-dragging:select-none md:-mx-16 md:scroll-px-16 md:px-16">
+              <CarouselViewport
+                data-reset-scroll="cast"
+                className="rail focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink data-dragging:cursor-grabbing data-dragging:select-none md:-mx-16 md:scroll-px-16 md:px-16"
+              >
                 <CarouselContent className="gap-3 md:gap-4">
                   {movie.cast.map((actor, index) => (
                     <CarouselItem
