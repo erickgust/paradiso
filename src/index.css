@@ -135,11 +135,34 @@
   }
 }
 
+@property --fade-end-color {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@keyframes fade-end-clear {
+  to {
+    --fade-end-color: #000;
+  }
+}
+
 @utility fade-end {
-  mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+  --fade-end-width: 3rem;
+  mask-image: linear-gradient(
+    to right,
+    #000 calc(100% - var(--fade-end-width)),
+    var(--fade-end-color)
+  );
+
+  @supports (animation-timeline: scroll()) {
+    animation: fade-end-clear linear both;
+    animation-timeline: scroll(self x);
+    animation-range: calc(100% - var(--fade-end-width)) 100%;
+  }
 
   @media (width >= 48rem) {
-    mask-image: linear-gradient(to right, #000 calc(100% - 6rem), transparent);
+    --fade-end-width: 6rem;
   }
 }
 
