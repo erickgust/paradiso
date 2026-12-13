@@ -401,7 +401,9 @@ function MovieDetails() {
   return (
     <main className="flex flex-col gap-14 pb-5 lg:gap-20 lg:pb-20">
       <section className="mx-auto grid w-full max-w-360 lg:grid-cols-[minmax(0,28.5rem)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-16 lg:pt-12">
-        <div className="relative aspect-2/3 overflow-hidden bg-ink md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none">
+        <div
+          className={`relative aspect-2/3 overflow-hidden ${movie.posterPath !== null ? "bg-hatch" : "bg-ink"} md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none`}
+        >
           {movie.posterPath !== null ? (
             <img
               src={tmdbImageUrl("w600_and_h900_bestv2", movie.posterPath)}
@@ -516,7 +518,7 @@ function MovieDetails() {
                 title={video.name}
                 className={`flex w-75 flex-col gap-2.5 text-ink no-underline active:opacity-85 md:w-auto md:gap-3 md:active:opacity-100 ${tileFocus}`}
               >
-                <div className="relative aspect-video overflow-hidden bg-ink">
+                <div className="relative aspect-video overflow-hidden bg-hatch">
                   <img
                     src={youtubeThumbnailUrl(video.key)}
                     ref={(image) => {

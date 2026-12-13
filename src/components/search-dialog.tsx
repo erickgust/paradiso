@@ -165,7 +165,9 @@ function SuggestionRow({ movie, query }: { movie: SearchSuggestion; query: strin
       render={<Link to="/$movieId" params={{ movieId: String(movie.id) }} />}
       className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3.5 border-b border-rule px-5 py-2.5 text-ink no-underline data-highlighted:bg-cream md:grid-cols-[2rem_minmax(0,1fr)_auto] md:gap-3 md:px-4 md:py-2"
     >
-      <span className="relative aspect-2/3 overflow-hidden bg-ink">
+      <span
+        className={`relative aspect-2/3 overflow-hidden ${movie.posterPath !== null ? "bg-hatch" : "bg-ink"}`}
+      >
         {movie.posterPath !== null && (
           <img
             src={tmdbImageUrl("w92", movie.posterPath)}

@@ -28,7 +28,7 @@ export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCa
         params={{ movieId: String(id) }}
         tabIndex={-1}
         aria-hidden="true"
-        className={`relative block aspect-2/3 overflow-hidden bg-ink active:opacity-85 md:active:opacity-100 ${focusRing}`}
+        className={`relative block aspect-2/3 overflow-hidden ${posterPath !== null ? "bg-hatch" : "bg-ink"} active:opacity-85 md:active:opacity-100 ${focusRing}`}
       >
         {posterPath !== null ? (
           <img
