@@ -439,6 +439,7 @@ function MovieDetails() {
                 srcSet={`${tmdbPosterSrcSet(movie.posterPath)}, ${tmdbImageUrl("w880_and_h1320_bestv2", movie.posterPath)} 880w`}
                 sizes="(min-width: 1024px) 456px, (min-width: 768px) 384px, 100vw"
                 alt={`Pôster de ${movie.title}`}
+                fetchPriority="high"
                 className="relative size-full object-cover"
               />
             </>

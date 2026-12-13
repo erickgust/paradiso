@@ -6,6 +6,7 @@ import appCss from "@/index.css?url";
 import { StrictMode } from "react";
 import { siteMeta } from "@/utils/og-card";
 import { siteOrigin } from "@/utils/site-origin";
+import { imageOrigin } from "@/utils/tmdb-image";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -16,6 +17,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       ...siteMeta(siteOrigin()),
     ],
     links: [
+      { rel: "preconnect", href: imageOrigin },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       { rel: "stylesheet", href: appCss },

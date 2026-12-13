@@ -317,6 +317,15 @@ test("/550 lists up to three videos with the trailer first", async ({ page }) =>
   }
 });
 
+test("/550 preconnects to the image host and fetches the poster first", async ({ request }) => {
+  const html = await (await request.get("/550")).text();
+
+  expect(html).toContain('<link rel="preconnect" href="https://image.tmdb.org"');
+  expect(html).toMatch(
+    /<img[^>]*fetchPriority="high"[^>]*alt="Pôster de|<img[^>]*alt="Pôster de[^>]*fetchPriority="high"/,
+  );
+});
+
 test("/550 shows up to three TMDB reviews, rendered on the server", async ({ page, request }) => {
   const html = await (await request.get("/550")).text();
   expect(html).toContain('id="reviews"');

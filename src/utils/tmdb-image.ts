@@ -1,4 +1,5 @@
-const imageBaseUrl = "https://image.tmdb.org/t/p/";
+export const imageOrigin = "https://image.tmdb.org";
+const imageBaseUrl = `${imageOrigin}/t/p/`;
 const posterSizes = [
   ["w220_and_h330_bestv2", 220],
   ["w440_and_h660_bestv2", 440],
