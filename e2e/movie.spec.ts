@@ -113,7 +113,27 @@ test("a movie that failed to load can be retried", async ({ page }) => {
   await page.unrouteAll();
   await retry.click();
 
-  await expect(page.locator("h2", { hasText: "Detalhes" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Detalhes" })).toBeVisible();
+});
+
+test("a movie that is loading shows its skeleton at the top, under the regular header", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+  await page.locator("main article").nth(4).scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+  await page.route(
+    (url) => url.pathname.includes("_serverFn"),
+    () => new Promise(() => {}),
+  );
+  await page.locator("main article h3 a").nth(4).click();
+
+  await expect(page.getByRole("status").filter({ hasText: "Carregando filme" })).toBeAttached();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.locator("h2", { hasText: "Descubra mais" })).toBeVisible();
+  await expect(page.locator("header")).toHaveCSS("position", "static");
 });
 
 const castViewport = (page: Page) =>

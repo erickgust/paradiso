@@ -110,8 +110,8 @@ test("a card opens the details page and the header link returns home", async ({ 
 
   await page.locator("main article a").first().click();
 
-  await expect(page.locator("h2", { hasText: "Detalhes" })).toBeVisible();
-  const heading = page.locator("h1");
+  await expect(page.getByRole("heading", { name: "Detalhes" })).toBeVisible();
+  const heading = page.getByRole("heading", { level: 1 });
   await expect(heading).not.toBeEmpty();
   const title = await heading.innerText();
   await expect(page).toHaveTitle(`${title} - Paradiso`);
@@ -132,7 +132,7 @@ test("the genre filter survives opening a movie and going back", async ({ page }
   await expect(page.getByRole("status")).toHaveCount(0);
 
   await page.locator("main article a").first().click();
-  await expect(page.locator("h2", { hasText: "Detalhes" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Detalhes" })).toBeVisible();
   await page.goBack();
 
   await expect(page).toHaveURL(/genres=/);
@@ -447,7 +447,7 @@ test("the featured details link opens the movie page", async ({ page }) => {
 
   await activeSlide(page).getByRole("link", { name: "Detalhes" }).click();
 
-  await expect(page.locator("h2", { hasText: "Detalhes" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Detalhes" })).toBeVisible();
 });
 
 test("the featured carousel is rendered on the server", async ({ request }) => {
