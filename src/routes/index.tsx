@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { clsx as cn } from "cn/lite";
 import {
   infiniteQueryOptions,
   queryOptions,

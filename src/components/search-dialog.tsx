@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { clsx as cn } from "cn/lite";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useAsyncOptions } from "@ui-sdk/react/async-options";

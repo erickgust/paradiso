@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { clsx as cn } from "cn/lite";
 import { useQueryClient } from "@tanstack/react-query";
 import { startTransition, useEffect, useRef, useState } from "react";
 import { lazyComponent } from "@/components/lazy-component";

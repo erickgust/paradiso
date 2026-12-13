@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { clsx as cn } from "cn/lite";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {

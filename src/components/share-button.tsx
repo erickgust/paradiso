@@ -1,4 +1,4 @@
-import { cn } from "cn";
+import { clsx as cn } from "cn/lite";
 import { useEffect, useState } from "react";
 import CheckIcon from "@/assets/icons/check.svg?react";
 import ShareIcon from "@/assets/icons/share.svg?react";
@@ -40,7 +40,7 @@ export function ShareButton({ title, className }: ShareButtonProps) {
     <button
       type="button"
       onClick={() => void share()}
-      className={cn(secondaryButton, "w-11 px-0 lg:w-auto lg:px-4.5", className)}
+      className={cn(secondaryButton, "w-11 max-lg:px-0 lg:w-auto", className)}
     >
       {copied ? (
         <CheckIcon aria-hidden="true" className="size-3.5 flex-none animate-word-in lg:size-3" />
