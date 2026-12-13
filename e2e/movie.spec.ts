@@ -11,7 +11,9 @@ test.beforeEach(({ page }) => {
 });
 
 test.afterEach(() => {
-  expect(hydrationErrors.filter((message) => /hydrat/i.test(message))).toEqual([]);
+  expect(
+    hydrationErrors.filter((message) => /hydrat|React error #(418|423|425)/i.test(message)),
+  ).toEqual([]);
 });
 
 test("/550 is rendered on the server and shows the movie details", async ({ page, request }) => {
@@ -44,6 +46,34 @@ test("a recommendation link opens that movie", async ({ page }) => {
   const title = await recommendation.innerText();
   await recommendation.click();
 
+  await expect(page.locator("h1")).toHaveText(title);
+});
+
+test("opening another movie swaps the poster at once, over the card's cached image only when opened from a card", async ({
+  page,
+}) => {
+  await page.goto("/550");
+  const placeholder = page.locator("[data-poster-hero] img[alt='']");
+  await expect(page.locator("[data-poster-hero] img[alt^='Pôster de']")).toBeAttached();
+  await expect(placeholder).toHaveCount(0);
+
+  const card = page.locator("section:has(h2:has-text('Descubra mais')) article").first();
+  const cardPoster = card.locator("img");
+  test.skip((await cardPoster.count()) === 0, "the recommendation has no poster on TMDB");
+  const cardSrcSet = await cardPoster.getAttribute("srcset");
+  const cardSizes = await cardPoster.getAttribute("sizes");
+  const oldPoster = await page.locator("[data-poster-hero] img[alt^='Pôster de']").elementHandle();
+
+  const recommendation = card.locator("h3 a");
+  const title = await recommendation.innerText();
+  await recommendation.click();
+  await expect(page.locator("h1")).toHaveText(title);
+
+  expect(await oldPoster?.evaluate((img) => img.isConnected)).toBe(false);
+  await expect(placeholder).toHaveAttribute("srcset", cardSrcSet ?? "");
+  await expect(placeholder).toHaveAttribute("sizes", cardSizes ?? "");
+
+  await page.reload();
   await expect(page.locator("h1")).toHaveText(title);
 });
 

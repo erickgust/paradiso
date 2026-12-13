@@ -1,6 +1,6 @@
 import { clsx as cn } from "cn/lite";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useHydrated, useLocation } from "@tanstack/react-router";
 import {
   Carousel,
   CarouselContent,
@@ -17,7 +17,7 @@ import DefaultImage from "@/assets/icons/default.svg?react";
 import PlayIcon from "@/assets/icons/play.svg?react";
 import { primaryButton } from "@/components/button-styles";
 import { RetryErrorScreen } from "@/components/error-screen";
-import { MovieCard, MovieCardSkeleton } from "@/components/movie-card";
+import { cardPosterSizes, MovieCard, MovieCardSkeleton } from "@/components/movie-card";
 import { pressable } from "@/components/pressable";
 import { moreLink, ReviewCard } from "@/components/review-card";
 import { ShareButton } from "@/components/share-button";
@@ -370,6 +370,8 @@ function Synopsis({ text }: { text: string }) {
 function MovieDetails() {
   const { movieId } = Route.useParams();
   const { data: movie } = useSuspenseQuery(movieQueryOptions(movieId));
+  const openedFromCard = useLocation({ select: (location) => location.state.fromCard === true });
+  const hydrated = useHydrated();
   const [castCarousel] = useState(createCarouselController);
 
   const directors = movie.crew.find((credit) => credit.job === "Direção")?.names ?? [];
@@ -419,13 +421,27 @@ function MovieDetails() {
           )}
         >
           {movie.posterPath !== null ? (
-            <img
-              src={tmdbImageUrl("w600_and_h900_bestv2", movie.posterPath)}
-              srcSet={`${tmdbPosterSrcSet(movie.posterPath)}, ${tmdbImageUrl("w880_and_h1320_bestv2", movie.posterPath)} 880w`}
-              sizes="(min-width: 1024px) 456px, (min-width: 768px) 384px, 100vw"
-              alt={`Pôster de ${movie.title}`}
-              className="size-full object-cover"
-            />
+            <>
+              {openedFromCard && hydrated && (
+                <img
+                  key={`placeholder${movie.posterPath}`}
+                  src={tmdbImageUrl("w440_and_h660_bestv2", movie.posterPath)}
+                  srcSet={tmdbPosterSrcSet(movie.posterPath)}
+                  sizes={cardPosterSizes}
+                  alt=""
+                  fetchPriority="low"
+                  className="absolute inset-0 size-full object-cover"
+                />
+              )}
+              <img
+                key={movie.posterPath}
+                src={tmdbImageUrl("w600_and_h900_bestv2", movie.posterPath)}
+                srcSet={`${tmdbPosterSrcSet(movie.posterPath)}, ${tmdbImageUrl("w880_and_h1320_bestv2", movie.posterPath)} 880w`}
+                sizes="(min-width: 1024px) 456px, (min-width: 768px) 384px, 100vw"
+                alt={`Pôster de ${movie.title}`}
+                className="relative size-full object-cover"
+              />
+            </>
           ) : (
             <div className="flex size-full flex-col justify-between p-5 pt-19 text-cream md:pt-5 lg:p-6">
               <span className="text-xs mono text-dim">Sem pôster no TMDB</span>

@@ -19,6 +19,8 @@ const focusRing =
 const zoom =
   "transition-transform duration-200 ease-out-quint group-hover:scale-103 motion-reduce:transition-none motion-reduce:group-hover:scale-100";
 
+export const cardPosterSizes = "(min-width: 1024px) 316px, (min-width: 768px) 33vw, 50vw";
+
 export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCardProps) {
   const caption = [formatDate(date), genre].filter(Boolean).join(" · ");
 
@@ -27,6 +29,7 @@ export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCa
       <Link
         to="/$movieId"
         params={{ movieId: String(id) }}
+        state={{ fromCard: true }}
         tabIndex={-1}
         aria-hidden="true"
         className={cn(
@@ -40,7 +43,7 @@ export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCa
           <img
             src={tmdbImageUrl("w440_and_h660_bestv2", posterPath)}
             srcSet={tmdbPosterSrcSet(posterPath)}
-            sizes="(min-width: 1024px) 316px, (min-width: 768px) 33vw, 50vw"
+            sizes={cardPosterSizes}
             alt=""
             loading="lazy"
             className={cn("absolute inset-0 size-full object-cover", zoom)}
@@ -67,6 +70,7 @@ export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCa
             <Link
               to="/$movieId"
               params={{ movieId: String(id) }}
+              state={{ fromCard: true }}
               className="text-ink no-underline transition-colors duration-150 ease-out-quint group-hover:text-muted focus-visible:outline-none"
             >
               {title}
