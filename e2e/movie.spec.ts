@@ -136,6 +136,30 @@ test("a movie that is loading shows its skeleton at the top, under the regular h
   await expect(page.locator("header")).toHaveCSS("position", "static");
 });
 
+test("on mobile the header overlays the poster, in ink while it loads and in cream once loaded", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+
+  await page.route(
+    (url) => url.pathname.includes("_serverFn"),
+    () => new Promise(() => {}),
+  );
+  await page.locator("main article h3 a").first().click();
+
+  const header = page.locator("header");
+  await expect(page.getByRole("status").filter({ hasText: "Carregando filme" })).toBeAttached();
+  await expect(header).toHaveCSS("position", "absolute");
+  await expect(header).toHaveCSS("color", "rgb(10, 10, 10)");
+
+  await page.unrouteAll();
+  await page.goto("/550");
+  await expect(header).toHaveCSS("position", "absolute");
+  await expect(header).toHaveCSS("color", "rgb(242, 240, 234)");
+});
+
 const castViewport = (page: Page) =>
   page.locator('[aria-label="Elenco"] [data-slot="carousel-viewport"]');
 

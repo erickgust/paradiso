@@ -93,6 +93,7 @@ function MovieDetailsPending() {
       >
         <section className="mx-auto grid w-full max-w-360 lg:grid-cols-[minmax(0,28.5rem)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-16 lg:pt-12">
           <div
+            data-poster-hero
             className={`aspect-2/3 md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none ${hatch}`}
           />
 
@@ -129,9 +130,6 @@ function MovieDetailsPending() {
                   <div className="h-2.75 w-18 bg-line" />
                 </div>
                 <dl className="flex flex-col gap-4.5">
-                  <Fact label="Elenco">
-                    <Lines widths={["w-4/5", "w-5/6", "w-3/4"]} />
-                  </Fact>
                   <Fact label="Gêneros">
                     <Lines widths={["w-3/4"]} />
                   </Fact>
@@ -402,6 +400,7 @@ function MovieDetails() {
     <main className="flex flex-col gap-14 pb-5 lg:gap-20 lg:pb-20">
       <section className="mx-auto grid w-full max-w-360 lg:grid-cols-[minmax(0,28.5rem)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-16 lg:pt-12">
         <div
+          data-poster-hero
           className={`relative aspect-2/3 overflow-hidden ${movie.posterPath !== null ? "bg-hatch" : "bg-ink"} md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none`}
         >
           {movie.posterPath !== null ? (
@@ -413,13 +412,17 @@ function MovieDetails() {
               className="size-full object-cover"
             />
           ) : (
-            <div className="flex size-full flex-col justify-between p-5 text-cream lg:p-6">
+            <div className="flex size-full flex-col justify-between p-5 pt-19 text-cream md:pt-5 lg:p-6">
               <span className="text-xs mono text-dim">Sem pôster no TMDB</span>
               <span className="text-poster font-medium text-balance uppercase lg:text-poster-lg">
                 {movie.title}
               </span>
             </div>
           )}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/40 to-transparent md:hidden"
+          />
         </div>
 
         <div className="flex min-w-0 flex-col gap-6 px-5 pt-5 md:px-16 lg:gap-10 lg:p-0">
@@ -448,18 +451,7 @@ function MovieDetails() {
             </dl>
             <div className="flex flex-col gap-4.5 border-l border-rule pl-4">
               {movie.userRating !== null && <Score movie={movie} />}
-              <dl className="flex flex-col gap-4.5">
-                {movie.cast.length > 0 && (
-                  <Fact label="Elenco">
-                    {movie.cast.slice(0, 3).map((actor) => (
-                      <span key={actor.id} className="block">
-                        {actor.name}
-                      </span>
-                    ))}
-                  </Fact>
-                )}
-                {genresFact}
-              </dl>
+              <dl className="flex flex-col gap-4.5">{genresFact}</dl>
             </div>
           </div>
 

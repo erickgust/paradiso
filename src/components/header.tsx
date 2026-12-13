@@ -4,7 +4,7 @@ import { MovieSearch } from "@/components/movie-search";
 
 export function Header() {
   return (
-    <header className="text-ink over-hero:pointer-events-none over-hero:absolute over-hero:inset-x-0 over-hero:top-0 over-hero:z-10 over-hero:text-cream">
+    <header className="text-ink over-hero:text-cream hero-header:pointer-events-none hero-header:absolute hero-header:inset-x-0 hero-header:top-0 hero-header:z-10">
       <nav className="mx-auto flex h-14 max-w-360 items-center justify-between pr-2 pl-5 md:grid md:h-18 md:grid-cols-[1fr_auto_1fr] md:px-16">
         <Link
           to="/"

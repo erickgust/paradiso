@@ -1,7 +1,27 @@
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
 
-@custom-variant over-hero (body:has([data-featured]):not(:has([data-pending])) &);
+@custom-variant over-hero {
+  body:has([data-featured]):not(:has([data-pending])) & {
+    @slot;
+  }
+  @media (width < 48rem) {
+    body:has([data-poster-hero]):not(:has([data-pending])) & {
+      @slot;
+    }
+  }
+}
+
+@custom-variant hero-header {
+  body:has([data-featured]):not(:has([data-pending])) & {
+    @slot;
+  }
+  @media (width < 48rem) {
+    body:has([data-poster-hero]) & {
+      @slot;
+    }
+  }
+}
 
 @font-face {
   font-family: "ABC Areal";
