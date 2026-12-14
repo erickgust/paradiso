@@ -42,6 +42,8 @@ export function VideoLink({ videoKey, title, className, children }: VideoLinkPro
       <a
         ref={link}
         href={`https://www.youtube.com/watch?v=${videoKey}`}
+        target="_blank"
+        rel="noreferrer"
         onClick={openPlayer}
         onPointerEnter={prefetch}
         onFocus={prefetch}

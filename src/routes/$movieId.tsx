@@ -679,7 +679,12 @@ function MovieDetails() {
           id="reviews"
           title="Reviews"
           aside={
-            <a href={`https://www.themoviedb.org/movie/${movie.id}/reviews`} className={moreLink}>
+            <a
+              href={`https://www.themoviedb.org/movie/${movie.id}/reviews`}
+              target="_blank"
+              rel="noreferrer"
+              className={moreLink}
+            >
               {movie.reviewCount === 1
                 ? "Ler a review no TMDB"
                 : `Todas as ${countLabel(movie.reviewCount, "review", "reviews")} no TMDB`}
