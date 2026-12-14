@@ -35,6 +35,7 @@ import { tmdbImageUrl, tmdbPosterSrcSet } from "@/utils/tmdb-image";
 import { dropMissingMaxRes, youtubeThumbnailUrl } from "@/utils/youtube-thumbnail";
 
 export const Route = createFileRoute("/$movieId")({
+  remountDeps: ({ params }) => params.movieId,
   loader: ({ context: { queryClient }, params }) => {
     if (!isMovieId(params.movieId)) {
       throw notFound();
@@ -416,7 +417,6 @@ function MovieDetails() {
             <>
               {openedFromCard && hydrated && (
                 <img
-                  key={`placeholder${movie.posterPath}`}
                   src={tmdbImageUrl("w440_and_h660_bestv2", movie.posterPath)}
                   srcSet={tmdbPosterSrcSet(movie.posterPath)}
                   sizes={cardPosterSizes}
@@ -426,7 +426,6 @@ function MovieDetails() {
                 />
               )}
               <img
-                key={movie.posterPath}
                 src={tmdbImageUrl("w600_and_h900_bestv2", movie.posterPath)}
                 srcSet={`${tmdbPosterSrcSet(movie.posterPath)}, ${tmdbImageUrl("w880_and_h1320_bestv2", movie.posterPath)} 880w`}
                 sizes="(min-width: 1024px) 456px, (min-width: 768px) 384px, 100vw"
@@ -502,7 +501,7 @@ function MovieDetails() {
             {movie.overview !== "" && (
               <div className="flex flex-col gap-2.5 lg:gap-3 lg:border-b lg:border-rule lg:pb-8 min-[90rem]:border-r min-[90rem]:border-b-0 min-[90rem]:pr-6 min-[90rem]:pb-0">
                 <span className="cap text-muted">Sinopse</span>
-                <Synopsis key={movie.id} text={movie.overview} />
+                <Synopsis text={movie.overview} />
               </div>
             )}
             <div className="hidden content-start gap-6 lg:grid lg:grid-cols-2">
@@ -526,10 +525,7 @@ function MovieDetails() {
             </span>
           }
         >
-          <div
-            data-reset-scroll="videos"
-            className="rail md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0"
-          >
+          <div className="rail md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0">
             {movie.videos.map((video) => (
               <VideoLink
                 key={video.key}
@@ -600,7 +596,6 @@ function MovieDetails() {
         >
           {movie.cast.length > 0 && (
             <Carousel
-              key={movie.id}
               controller={castCarousel}
               slidesPerPage="auto"
               aria-label="Elenco"
@@ -608,10 +603,7 @@ function MovieDetails() {
                 canPrevious || canNext ? "pointer-fine:cursor-grab" : ""
               }
             >
-              <CarouselViewport
-                data-reset-scroll="cast"
-                className="rail focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink data-dragging:cursor-grabbing data-dragging:select-none md:-mx-16 md:scroll-px-16 md:px-16"
-              >
+              <CarouselViewport className="rail focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink data-dragging:cursor-grabbing data-dragging:select-none md:-mx-16 md:scroll-px-16 md:px-16">
                 <CarouselContent className="gap-3 md:gap-4">
                   {movie.cast.map((actor, index) => (
                     <CarouselItem

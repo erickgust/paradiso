@@ -251,6 +251,27 @@ test("the cast carousel starts at the first actor after opening another movie", 
   await expect.poll(() => cast.evaluate((viewport) => viewport.scrollLeft)).toBe(0);
 });
 
+test("the videos rail starts at the first video after opening another movie", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/550");
+
+  const videos = page.locator("section:has(#videos) .rail");
+  await videos.evaluate((rail) => {
+    rail.scrollLeft = rail.scrollWidth;
+  });
+  expect(await settledScrollLeft(videos)).toBeGreaterThan(0);
+
+  const recommendation = page
+    .locator("section:has(h2:has-text('Descubra mais')) article h3 a")
+    .first();
+  const title = await recommendation.innerText();
+  await recommendation.click();
+  await expect(page.locator("h1")).toHaveText(title);
+
+  test.skip((await videos.count()) === 0, "the recommended movie has no videos on TMDB");
+  await expect.poll(() => videos.evaluate((rail) => rail.scrollLeft)).toBe(0);
+});
+
 test("the synopsis starts collapsed after opening another movie", async ({ page, request }) => {
   await page.goto("/");
   const paths = await page
