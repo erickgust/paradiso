@@ -152,7 +152,7 @@ export function moviesQueryOptions(genres: Array<number>, sort: Sort) {
 }
 
 export const moviePolicy = cachePolicy({
-  hours: 24,
+  hours: 1,
   isCacheable: (movie: MovieDetails) => movie.complete,
 });
 

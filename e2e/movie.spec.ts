@@ -102,7 +102,7 @@ test("successful pages are cacheable on the cdn and failures are not", async ({ 
 
   const movie = await request.get("/550");
   expect(movie.headers()["netlify-cdn-cache-control"]).toBe(
-    "public, durable, max-age=86400, stale-while-revalidate=86400",
+    "public, durable, max-age=3600, stale-while-revalidate=3600",
   );
 
   const home = await request.get("/");

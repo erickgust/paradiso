@@ -288,7 +288,7 @@ test("data the browser fetches later is cacheable on the cdn", async ({ page }) 
   const movie = page.waitForResponse((response) => isServerFn(response.url()));
   await page.locator("main article a").first().hover();
   expect((await movie).headers()["netlify-cdn-cache-control"]).toBe(
-    "public, durable, max-age=86400, stale-while-revalidate=86400",
+    "public, durable, max-age=3600, stale-while-revalidate=3600",
   );
 });
 
