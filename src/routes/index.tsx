@@ -1,10 +1,5 @@
 import { clsx as cn } from "cn/lite";
-import {
-  infiniteQueryOptions,
-  queryOptions,
-  useSuspenseInfiniteQuery,
-  useSuspenseQuery,
-} from "@tanstack/react-query";
+import { useSuspenseInfiniteQuery, useSuspenseQuery } from "@tanstack/react-query";
 import {
   createFileRoute,
   stripSearchParams,
@@ -17,14 +12,19 @@ import { Genres } from "@/components/genres";
 import { MovieCard, MovieCardSkeleton } from "@/components/movie-card";
 import { pressable } from "@/components/pressable";
 import { SortControl } from "@/components/sort-control";
-import { listGenres } from "@/services/genres-services";
-import { listFeaturedMovies, listMovies } from "@/services/movies-services";
-import { cdnCacheHeaders } from "@/utils/cdn-cache";
+import { genresPolicy, genresQueryOptions } from "@/services/genres-services";
+import {
+  featuredPolicy,
+  featuredQueryOptions,
+  moviesPolicy,
+  moviesQueryOptions,
+} from "@/services/movies-services";
+import { pageCacheHeaders } from "@/utils/cache-policy";
 import { filmCount } from "@/utils/count-label";
 import { genreName } from "@/utils/genre-name";
 import { parseHomeSearch, validateHomeSearch } from "@/utils/genre-search";
 import type { Sort } from "@/utils/genre-search";
-import { mergePages, nextPage } from "@/utils/paged-movies";
+import { mergePages } from "@/utils/paged-movies";
 import { tmdbScore } from "@/utils/tmdb-score";
 import { toggleGenre } from "@/utils/toggle-genre";
 
@@ -33,37 +33,11 @@ const movieGrid =
 
 const skeletonKeys = ["a", "b", "c", "d", "e", "f", "g", "h"];
 
-function genresQueryOptions() {
-  return queryOptions({
-    queryKey: ["genres"],
-    queryFn: () => listGenres(),
-    staleTime: 1000 * 60 * 60 * 24 * 7,
-  });
-}
-
-function featuredQueryOptions() {
-  return queryOptions({
-    queryKey: ["featured"],
-    queryFn: () => listFeaturedMovies(),
-    staleTime: 1000 * 60 * 60,
-  });
-}
-
 const headings: Record<Sort, string> = {
   popular: "Populares",
   score: "Mais bem avaliados",
   newest: "Mais recentes",
 };
-
-function moviesQueryOptions(genres: Array<number>, sort: Sort) {
-  return infiniteQueryOptions({
-    queryKey: ["movies", genres, sort],
-    queryFn: ({ pageParam }) => listMovies({ data: { genres, sort, page: pageParam } }),
-    initialPageParam: 1,
-    getNextPageParam: (lastPage) => nextPage(lastPage.page, lastPage.total_pages),
-    staleTime: 1000 * 60 * 60,
-  });
-}
 
 export const Route = createFileRoute("/")({
   validateSearch: validateHomeSearch,
@@ -76,7 +50,13 @@ export const Route = createFileRoute("/")({
       queryClient.ensureInfiniteQueryData(moviesQueryOptions(deps.genres, deps.sort)),
     ]),
   headers: ({ loaderData }) =>
-    cdnCacheHeaders(loaderData?.[1].length === 0 ? undefined : loaderData, 60 * 60),
+    pageCacheHeaders(
+      loaderData && [
+        genresPolicy.entry(loaderData[0]),
+        featuredPolicy.entry(loaderData[1]),
+        moviesPolicy.entry(loaderData[2]),
+      ],
+    ),
   component: Home,
   errorComponent: RetryErrorScreen,
 });

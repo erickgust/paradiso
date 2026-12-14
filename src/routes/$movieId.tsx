@@ -1,5 +1,5 @@
 import { clsx as cn } from "cn/lite";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useHydrated, useLocation } from "@tanstack/react-router";
 import {
   Carousel,
@@ -22,8 +22,8 @@ import { pressable } from "@/components/pressable";
 import { moreLink, ReviewCard } from "@/components/review-card";
 import { ShareButton } from "@/components/share-button";
 import { VideoLink } from "@/components/video-link";
-import { getMovieById } from "@/services/movies-services";
-import { cdnCacheHeaders } from "@/utils/cdn-cache";
+import { movieQueryOptions, moviePolicy } from "@/services/movies-services";
+import { pageCacheHeaders } from "@/utils/cache-policy";
 import { countLabel } from "@/utils/count-label";
 import { longestWordLength, titleLength } from "@/utils/longest-word";
 import { isMovieId } from "@/utils/movie-id";
@@ -33,14 +33,6 @@ import { siteOrigin } from "@/utils/site-origin";
 import { synopsisExcerpt } from "@/utils/synopsis-excerpt";
 import { tmdbImageUrl, tmdbPosterSrcSet } from "@/utils/tmdb-image";
 import { dropMissingMaxRes, youtubeThumbnailUrl } from "@/utils/youtube-thumbnail";
-
-function movieQueryOptions(movieId: string) {
-  return queryOptions({
-    queryKey: ["movie", movieId],
-    queryFn: () => getMovieById({ data: movieId }),
-    staleTime: 1000 * 60 * 60 * 24,
-  });
-}
 
 export const Route = createFileRoute("/$movieId")({
   loader: ({ context: { queryClient }, params }) => {
@@ -59,8 +51,7 @@ export const Route = createFileRoute("/$movieId")({
           ],
         }
       : {},
-  headers: ({ loaderData }) =>
-    cdnCacheHeaders(loaderData?.complete === true ? loaderData : undefined, 60 * 60 * 24),
+  headers: ({ loaderData }) => pageCacheHeaders(loaderData && [moviePolicy.entry(loaderData)]),
   component: MovieDetails,
   pendingComponent: MovieDetailsPending,
   pendingMs: 0,

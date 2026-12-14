@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { movieReqSchema, searchSchema } from "./movies-services";
+import { featuredPolicy, movieReqSchema, searchPolicy, searchSchema } from "./movies-services";
 
 const movie = {
   id: 1,
@@ -39,5 +39,18 @@ describe("searchSchema", () => {
     };
 
     expect(searchSchema.parse({ results: [result] }).results[0]?.poster_path).toBeNull();
+  });
+});
+
+describe("featuredPolicy", () => {
+  it("doesn't cache an empty list, which means the films failed to load", () => {
+    expect(featuredPolicy.entry([]).cacheable).toBe(false);
+  });
+});
+
+describe("searchPolicy", () => {
+  it("doesn't cache suggestions built without the genre list", () => {
+    expect(searchPolicy.entry({ complete: false }).cacheable).toBe(false);
+    expect(searchPolicy.entry({ complete: true }).cacheable).toBe(true);
   });
 });

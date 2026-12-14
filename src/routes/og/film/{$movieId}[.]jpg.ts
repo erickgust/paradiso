@@ -1,5 +1,5 @@
 import { createFileRoute, isNotFound } from "@tanstack/react-router";
-import { getMovieById, movieIdSchema } from "@/services/movies-services";
+import { getMovieById, movieIdSchema, moviePolicy } from "@/services/movies-services";
 import { toOgCard } from "@/utils/og-card";
 
 const notFoundResponse = () => new Response("Not found", { status: 404 });
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/og/film/{$movieId}.jpg")({
 
         const { jpegResponse, renderFilmCard } = await import("@/utils/og-image");
 
-        return jpegResponse(await renderFilmCard(toOgCard(movie)));
+        return jpegResponse(await renderFilmCard(toOgCard(movie)), moviePolicy);
       },
     },
   },

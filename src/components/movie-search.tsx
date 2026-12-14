@@ -4,7 +4,7 @@ import { startTransition, useEffect, useRef, useState } from "react";
 import { lazyComponent } from "@/components/lazy-component";
 import { pressable } from "@/components/pressable";
 import { SearchIcon } from "@/components/search-icon";
-import { searchQueryOptions } from "@/utils/search-query";
+import { searchQueryOptions } from "@/services/movies-services";
 import { isSearchShortcut } from "@/utils/search-shortcut";
 
 const [SearchDialog, prefetchSearchDialog] = lazyComponent(() =>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { searchQueryOptions } from "@/utils/search-query";
+import { searchQueryOptions } from "@/services/movies-services";
 
 const keyOf = (text: string) => searchQueryOptions(text).queryKey;
 
@@ -15,7 +15,6 @@ describe("searchQueryOptions", () => {
   });
 
   it("keeps results for an hour", () => {
-    expect(searchQueryOptions("clube").staleTime).toBe(60 * 60 * 1000);
     expect(searchQueryOptions("clube").gcTime).toBe(60 * 60 * 1000);
   });
 });

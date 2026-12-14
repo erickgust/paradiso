@@ -14,10 +14,10 @@ import { useState } from "react";
 import type { RefObject } from "react";
 import { pressable } from "@/components/pressable";
 import { SearchIcon } from "@/components/search-icon";
+import { searchQueryOptions } from "@/services/movies-services";
 import type { searchMovies } from "@/services/movies-services";
 import { countLabel } from "@/utils/count-label";
 import { matchSegments } from "@/utils/match-segments";
-import { searchQueryOptions } from "@/utils/search-query";
 import type { SearchSuggestion } from "@/utils/search-suggestions";
 import { tmdbImageUrl } from "@/utils/tmdb-image";
 

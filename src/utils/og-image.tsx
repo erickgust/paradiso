@@ -8,7 +8,8 @@ import mono from "@/assets/fonts/og/abc-areal-mono.ttf?inline";
 import regular from "@/assets/fonts/og/abc-areal-regular.ttf?inline";
 import type { ReactNode } from "react";
 import { OgFilmCard, OgHomeCard } from "@/components/og-cards";
-import { cdnCacheControl } from "@/utils/cdn-cache";
+import { cdnCacheControl } from "@/utils/cache-policy";
+import type { CachePolicy } from "@/utils/cache-policy";
 import type { OgCard } from "@/utils/og-card";
 import { ogImageSize } from "@/utils/og-card";
 import { tmdbImageUrl } from "@/utils/tmdb-image";
@@ -85,12 +86,15 @@ export function renderHomeCard() {
   return toJpeg(<OgHomeCard />);
 }
 
-export function jpegResponse(jpeg: Uint8Array<ArrayBuffer>) {
+export function jpegResponse(
+  jpeg: Uint8Array<ArrayBuffer>,
+  { seconds }: Pick<CachePolicy<never>, "seconds">,
+) {
   return new Response(jpeg, {
     headers: {
       "Content-Type": "image/jpeg",
       "Cache-Control": "public, max-age=3600",
-      "Netlify-CDN-Cache-Control": cdnCacheControl(60 * 60 * 24),
+      "Netlify-CDN-Cache-Control": cdnCacheControl(seconds),
     },
   });
 }

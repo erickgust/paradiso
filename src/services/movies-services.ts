@@ -1,16 +1,22 @@
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { cachePolicy } from "@/utils/cache-policy";
 import { discoverQuery } from "@/utils/discover-query";
 import { genreIdsSchema, sortSchema } from "@/utils/genre-search";
+import type { Sort } from "@/utils/genre-search";
 import { fetchFeaturedMovies } from "@/utils/featured-movies";
+import type { FeaturedMovie } from "@/utils/featured-movies";
 import { get } from "@/utils/http";
 import { fetchGenresOrNone } from "@/utils/optional-genres";
 import { toMovieDetails } from "@/utils/movie-details";
+import type { MovieDetails } from "@/utils/movie-details";
 import { movieIdPattern } from "@/utils/movie-id";
 import { fetchReviewsOrNone } from "@/utils/movie-reviews";
+import { nextPage } from "@/utils/paged-movies";
+import { respond } from "@/utils/respond";
 import { toSearchSuggestions } from "@/utils/search-suggestions";
-import { cacheServerFnResponse } from "@/utils/server-fn-cache";
 
 export const discoverScheme = z.object({
   page: z.number(),
@@ -121,6 +127,8 @@ const listMoviesInputSchema = z.object({
   page: z.number().int().min(1).max(500),
 });
 
+export const moviesPolicy = cachePolicy({ hours: 1 });
+
 export const listMovies = createServerFn({ method: "GET" })
   .validator(listMoviesInputSchema)
   .handler(async ({ data: { genres, sort, page } }) => {
@@ -129,10 +137,24 @@ export const listMovies = createServerFn({ method: "GET" })
       "discover/movie",
       discoverQuery(genres, sort, new Date(), page),
     );
-    cacheServerFnResponse(60 * 60);
 
-    return movies;
+    return respond(moviesPolicy, movies);
   });
+
+export function moviesQueryOptions(genres: Array<number>, sort: Sort) {
+  return infiniteQueryOptions({
+    queryKey: ["movies", genres, sort],
+    queryFn: ({ pageParam }) => listMovies({ data: { genres, sort, page: pageParam } }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => nextPage(lastPage.page, lastPage.total_pages),
+    staleTime: moviesPolicy.staleTime,
+  });
+}
+
+export const moviePolicy = cachePolicy({
+  hours: 24,
+  isCacheable: (movie: MovieDetails) => movie.complete,
+});
 
 export const getMovieById = createServerFn({ method: "GET" })
   .validator(movieIdSchema)
@@ -153,26 +175,33 @@ export const getMovieById = createServerFn({ method: "GET" })
       throw notFound();
     }
 
-    const details = toMovieDetails(movie, genres?.genres ?? null, reviews);
-
-    if (details.complete) {
-      cacheServerFnResponse(60 * 60 * 24);
-    }
-
-    return details;
+    return respond(moviePolicy, toMovieDetails(movie, genres?.genres ?? null, reviews));
   });
 
-export const listFeaturedMovies = createServerFn({ method: "GET" }).handler(async () => {
-  const featured = await fetchFeaturedMovies();
+export function movieQueryOptions(movieId: string) {
+  return queryOptions({
+    queryKey: ["movie", movieId],
+    queryFn: () => getMovieById({ data: movieId }),
+    staleTime: moviePolicy.staleTime,
+  });
+}
 
-  if (featured === null) {
-    return [];
-  }
-
-  cacheServerFnResponse(60 * 60);
-
-  return featured;
+export const featuredPolicy = cachePolicy({
+  hours: 1,
+  isCacheable: (featured: Array<FeaturedMovie>) => featured.length > 0,
 });
+
+export const listFeaturedMovies = createServerFn({ method: "GET" }).handler(async () =>
+  respond(featuredPolicy, (await fetchFeaturedMovies()) ?? []),
+);
+
+export function featuredQueryOptions() {
+  return queryOptions({
+    queryKey: ["featured"],
+    queryFn: () => listFeaturedMovies(),
+    staleTime: featuredPolicy.staleTime,
+  });
+}
 
 export const minSearchLength = 2;
 const searchLimit = 6;
@@ -195,6 +224,11 @@ export const searchSchema = z.object({
   ),
 });
 
+export const searchPolicy = cachePolicy({
+  hours: 1,
+  isCacheable: (result: { complete: boolean }) => result.complete,
+});
+
 export const searchMovies = createServerFn({ method: "GET" })
   .validator(searchTextSchema)
   .handler(async ({ data: text }) => {
@@ -213,16 +247,25 @@ export const searchMovies = createServerFn({ method: "GET" })
       fetchGenresOrNone(),
     ]);
 
-    if (genres !== null) {
-      cacheServerFnResponse(60 * 60);
-    }
-
-    return {
+    return respond(searchPolicy, {
       mode: searching ? ("search" as const) : ("popular" as const),
       suggestions: toSearchSuggestions(
         results,
         genres?.genres ?? [],
         searching ? searchLimit : popularLimit,
       ),
-    };
+      complete: genres !== null,
+    });
   });
+
+export function searchQueryOptions(text: string) {
+  const trimmed = text.trim();
+  const query = trimmed.length < minSearchLength ? "" : trimmed;
+
+  return queryOptions({
+    queryKey: ["search", query],
+    queryFn: ({ signal }) => searchMovies({ data: query, signal }),
+    staleTime: searchPolicy.staleTime,
+    gcTime: 60 * 60 * 1000,
+  });
+}
