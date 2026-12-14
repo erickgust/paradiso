@@ -18,6 +18,14 @@ const featuredJobs: Array<[string, string]> = [
   ["Editor", "Montagem"],
 ];
 
+export function selectDirectors(crew: Array<CrewEntry>) {
+  return [
+    ...new Map(
+      crew.flatMap(({ id, name, job }) => (job === "Director" ? [[id, name]] : [])),
+    ).values(),
+  ];
+}
+
 const jobOrder = [...new Set(featuredJobs.map(([, label]) => label))];
 
 export function selectFeaturedCrew(crew: Array<CrewEntry>): Array<CrewCredit> {

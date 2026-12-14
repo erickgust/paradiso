@@ -44,12 +44,8 @@ export function ogTitleSize(title: string) {
   return length <= 24 ? 88 : 64;
 }
 
-function directorsOf(movie: MovieDetails) {
-  return movie.crew.find((credit) => credit.job === "Direção")?.names ?? [];
-}
-
 export function toOgCard(movie: MovieDetails): OgCard {
-  const directors = directorsOf(movie);
+  const { directors } = movie;
   const hidden = directors.length - shownDirectors;
   const facts: Array<OgFact> = [
     {
@@ -71,7 +67,7 @@ export function toOgCard(movie: MovieDetails): OgCard {
 }
 
 function imageAlt(movie: MovieDetails) {
-  const directors = directorsOf(movie);
+  const { directors } = movie;
 
   return [
     [movie.title, movie.year].filter(Boolean).join(", "),

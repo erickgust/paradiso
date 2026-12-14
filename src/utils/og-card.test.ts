@@ -26,6 +26,7 @@ const movie: MovieDetails = {
     { job: "Direção", names: ["David Fincher"] },
     { job: "Roteiro", names: ["Jim Uhls"] },
   ],
+  directors: ["David Fincher"],
   releaseDate: "15 de out. de 1999",
   year: "1999",
   duration: "2h 19m",
@@ -76,14 +77,21 @@ describe("toOgCard", () => {
   it("shows two directors and counts the rest", () => {
     const card = toOgCard({
       ...movie,
-      crew: [{ job: "Direção", names: ["A", "B", "C", "D"] }],
+      directors: ["A", "B", "C", "D"],
     });
 
     expect(card.facts[0]).toEqual({ label: "Direção", lines: ["A", "B", "e mais 2"] });
   });
 
   it("leaves out empty facts", () => {
-    const card = toOgCard({ ...movie, crew: [], duration: "", releaseDate: "", year: "" });
+    const card = toOgCard({
+      ...movie,
+      crew: [],
+      directors: [],
+      duration: "",
+      releaseDate: "",
+      year: "",
+    });
 
     expect(card.facts).toEqual([]);
     expect(card.caption).toBe("Drama · Thriller");

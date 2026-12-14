@@ -17,7 +17,7 @@ import DefaultImage from "@/assets/icons/default.svg?react";
 import PlayIcon from "@/assets/icons/play.svg?react";
 import { primaryButton } from "@/components/button-styles";
 import { RetryErrorScreen } from "@/components/error-screen";
-import { cardPosterSizes, MovieCard } from "@/components/movie-card";
+import { MovieCard } from "@/components/movie-card";
 import { MovieDetailsSkeleton } from "@/components/movie-details-skeleton";
 import { Fact, GenreLinks, Rating, Score } from "@/components/movie-facts";
 import { Section } from "@/components/movie-section";
@@ -33,7 +33,7 @@ import { longestWordLength, titleLength } from "@/utils/longest-word";
 import { isMovieId } from "@/utils/movie-id";
 import { filmMeta } from "@/utils/og-card";
 import { siteOrigin } from "@/utils/site-origin";
-import { tmdbImageUrl, tmdbPosterSrcSet } from "@/utils/tmdb-image";
+import { posterImage, tmdbImageUrl } from "@/utils/tmdb-image";
 import { dropMissingMaxRes, youtubeThumbnailUrl } from "@/utils/youtube-thumbnail";
 
 export const Route = createFileRoute("/$movieId")({
@@ -79,7 +79,7 @@ function MovieDetails() {
   const hydrated = useHydrated();
   const [castCarousel] = useState(createCarouselController);
 
-  const directors = movie.crew.find((credit) => credit.job === "Direção")?.names ?? [];
+  const { directors } = movie;
   const caption = [movie.genres[0]?.name, movie.year].filter(Boolean).join(" · ");
 
   const directorFact = directors.length > 0 && (
@@ -129,18 +129,14 @@ function MovieDetails() {
             <>
               {openedFromCard && hydrated && (
                 <img
-                  src={tmdbImageUrl("w440_and_h660_bestv2", movie.posterPath)}
-                  srcSet={tmdbPosterSrcSet(movie.posterPath)}
-                  sizes={cardPosterSizes}
+                  {...posterImage(movie.posterPath, "card")}
                   alt=""
                   fetchPriority="low"
                   className="absolute inset-0 size-full object-cover"
                 />
               )}
               <img
-                src={tmdbImageUrl("w600_and_h900_bestv2", movie.posterPath)}
-                srcSet={`${tmdbPosterSrcSet(movie.posterPath)}, ${tmdbImageUrl("w880_and_h1320_bestv2", movie.posterPath)} 880w`}
-                sizes="(min-width: 1024px) 456px, (min-width: 768px) 384px, 100vw"
+                {...posterImage(movie.posterPath, "hero")}
                 alt={`Pôster de ${movie.title}`}
                 fetchPriority="high"
                 className="relative size-full object-cover"

@@ -1,5 +1,5 @@
 import type { CrewCredit } from "./featured-crew";
-import { selectFeaturedCrew } from "./featured-crew";
+import { selectDirectors, selectFeaturedCrew } from "./featured-crew";
 import { countLabel } from "./count-label";
 import { movieOrigin } from "./movie-origin";
 import type { Review, ReviewsReq } from "./movie-reviews";
@@ -22,6 +22,7 @@ export type MovieDetails = {
   genres: Array<Genre>;
   cast: Array<{ id: number; name: string; character: string; profile_path: string | null }>;
   crew: Array<CrewCredit>;
+  directors: Array<string>;
   recommendations: Array<{
     id: number;
     title: string;
@@ -69,6 +70,7 @@ export function toMovieDetails(
     posterPath: movie.poster_path,
     cast: movie.credits.cast.slice(0, 16),
     crew: selectFeaturedCrew(movie.credits.crew),
+    directors: selectDirectors(movie.credits.crew),
     recommendations: movie.recommendations.results
       .filter((recommendation) => recommendation.adult !== true)
       .slice(0, 4)

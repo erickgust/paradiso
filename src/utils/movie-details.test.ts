@@ -112,6 +112,16 @@ describe("toMovieDetails", () => {
     ]);
   });
 
+  it("names the directors from TMDB's Director job, once each", () => {
+    const movie = movieReq();
+    movie.credits.crew.push(
+      { id: 4, name: "David Fincher", job: "Director" },
+      { id: 7, name: "Co Diretor", job: "Director" },
+    );
+
+    expect(toMovieDetails(movie, genreList).directors).toEqual(["David Fincher", "Co Diretor"]);
+  });
+
   it("has no release date when TMDB has none", () => {
     const movie = movieReq({ release_date: "", release_dates: { results: [] } });
 
@@ -168,6 +178,7 @@ describe("toMovieDetails", () => {
         "country",
         "origin",
         "crew",
+        "directors",
         "duration",
         "genres",
         "id",

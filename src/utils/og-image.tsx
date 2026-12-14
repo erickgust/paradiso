@@ -12,7 +12,7 @@ import { cdnCacheControl } from "@/utils/cache-policy";
 import type { CachePolicy } from "@/utils/cache-policy";
 import type { OgCard } from "@/utils/og-card";
 import { ogImageSize } from "@/utils/og-card";
-import { tmdbImageUrl } from "@/utils/tmdb-image";
+import { posterImage } from "@/utils/tmdb-image";
 
 const posterTimeoutMs = 5000;
 
@@ -49,7 +49,7 @@ async function posterDataUrl(posterPath: string | null) {
   const failure = (reason: string, cause?: unknown) =>
     new Error(`TMDB request failed: ${reason} for poster ${posterPath}`, { cause });
 
-  const response = await fetch(tmdbImageUrl("w440_and_h660_bestv2", posterPath), {
+  const response = await fetch(posterImage(posterPath, "card").src, {
     signal: AbortSignal.timeout(posterTimeoutMs),
   }).catch((error: unknown) => {
     throw failure(String(error), error);
