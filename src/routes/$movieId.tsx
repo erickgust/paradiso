@@ -1,6 +1,6 @@
 import { clsx as cn } from "cn/lite";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, notFound, useHydrated, useLocation } from "@tanstack/react-router";
+import { createFileRoute, notFound, useHydrated, useLocation } from "@tanstack/react-router";
 import {
   Carousel,
   CarouselContent,
@@ -10,14 +10,18 @@ import {
   CarouselViewport,
   createCarouselController,
 } from "@ui-sdk/react/carousel";
-import { Fragment, useId, useLayoutEffect, useState } from "react";
+import { useState } from "react";
 import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import ArrowRight from "@/assets/icons/arrow-right.svg?react";
 import DefaultImage from "@/assets/icons/default.svg?react";
 import PlayIcon from "@/assets/icons/play.svg?react";
 import { primaryButton } from "@/components/button-styles";
 import { RetryErrorScreen } from "@/components/error-screen";
-import { cardPosterSizes, MovieCard, MovieCardSkeleton } from "@/components/movie-card";
+import { cardPosterSizes, MovieCard } from "@/components/movie-card";
+import { MovieDetailsSkeleton } from "@/components/movie-details-skeleton";
+import { Fact, GenreLinks, Rating, Score } from "@/components/movie-facts";
+import { Section } from "@/components/movie-section";
+import { Synopsis } from "@/components/movie-synopsis";
 import { pressable } from "@/components/pressable";
 import { moreLink, ReviewCard } from "@/components/review-card";
 import { ShareButton } from "@/components/share-button";
@@ -28,9 +32,7 @@ import { countLabel } from "@/utils/count-label";
 import { longestWordLength, titleLength } from "@/utils/longest-word";
 import { isMovieId } from "@/utils/movie-id";
 import { filmMeta } from "@/utils/og-card";
-import type { MovieDetails as MovieDetailsData } from "@/utils/movie-details";
 import { siteOrigin } from "@/utils/site-origin";
-import { synopsisExcerpt } from "@/utils/synopsis-excerpt";
 import { tmdbImageUrl, tmdbPosterSrcSet } from "@/utils/tmdb-image";
 import { dropMissingMaxRes, youtubeThumbnailUrl } from "@/utils/youtube-thumbnail";
 
@@ -54,249 +56,10 @@ export const Route = createFileRoute("/$movieId")({
       : {},
   headers: ({ loaderData }) => pageCacheHeaders(loaderData && [moviePolicy.entry(loaderData)]),
   component: MovieDetails,
-  pendingComponent: MovieDetailsPending,
+  pendingComponent: MovieDetailsSkeleton,
   pendingMs: 0,
   errorComponent: RetryErrorScreen,
 });
-
-const hatch = "bg-hatch outline-1 -outline-offset-1 outline-line";
-
-function Lines({ widths }: { widths: Array<string> }) {
-  return (
-    <span className="flex flex-col gap-2.5 pt-1">
-      {widths.map((width, index) => (
-        <span key={index} className={cn("block h-3.5 bg-line", width)} />
-      ))}
-    </span>
-  );
-}
-
-function MovieDetailsPending() {
-  useLayoutEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, []);
-
-  return (
-    <>
-      <span role="status" className="sr-only">
-        Carregando filme
-      </span>
-      <main
-        data-pending
-        aria-hidden="true"
-        className="flex flex-col gap-14 pb-5 lg:gap-20 lg:pb-20"
-      >
-        <section className="mx-auto grid w-full max-w-360 lg:grid-cols-[minmax(0,28.5rem)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-16 lg:pt-12">
-          <div
-            data-poster-hero
-            className={cn(
-              "aspect-2/3 md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none",
-              hatch,
-            )}
-          />
-
-          <div className="flex min-w-0 flex-col gap-6 px-5 pt-5 md:px-16 lg:gap-10 lg:p-0">
-            <div className="flex items-start justify-between gap-8">
-              <div className="flex flex-1 flex-col gap-2.5">
-                <div className="h-2.75 w-24 bg-line" />
-                <div className="h-19 w-5/6 bg-line lg:h-27 lg:w-2/3" />
-                <div className="h-19 w-1/2 bg-line lg:hidden" />
-              </div>
-              <div className="hidden flex-none flex-col items-end gap-1.5 lg:flex">
-                <div className="h-2.75 w-8.5 bg-line" />
-                <div className="h-15 w-18 bg-line" />
-                <div className="h-2.75 w-18 bg-line" />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 lg:hidden">
-              <dl className="flex flex-col gap-4.5 pr-4">
-                <Fact label="Direção">
-                  <Lines widths={["w-5/6", "w-3/4"]} />
-                </Fact>
-                <Fact label="Lançamento">
-                  <Lines widths={["w-2/3"]} />
-                </Fact>
-                <Fact label="Duração">
-                  <Lines widths={["w-2/5"]} />
-                </Fact>
-              </dl>
-              <div className="flex flex-col gap-4.5 border-l border-rule pl-4">
-                <div className="flex flex-col gap-1.5">
-                  <div className="h-2.75 w-8.5 bg-line" />
-                  <div className="h-10 w-12 bg-line" />
-                  <div className="h-2.75 w-18 bg-line" />
-                </div>
-                <dl className="flex flex-col gap-4.5">
-                  <Fact label="Gêneros">
-                    <Lines widths={["w-3/4"]} />
-                  </Fact>
-                </dl>
-              </div>
-            </div>
-
-            <div className="flex gap-2">
-              <div className="h-11 flex-1 bg-line lg:w-42 lg:flex-none" />
-              <div className="h-11 w-11 border border-line lg:w-25" />
-            </div>
-
-            <div className="border-t border-rule pt-2.5 lg:grid lg:gap-2.5 min-[90rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] min-[90rem]:gap-6">
-              <div className="flex flex-col gap-2.5 lg:gap-3 lg:border-b lg:border-rule lg:pb-8 min-[90rem]:border-r min-[90rem]:border-b-0 min-[90rem]:pr-6 min-[90rem]:pb-0">
-                <span className="cap text-muted">Sinopse</span>
-                <Lines widths={["w-full", "w-11/12", "w-full", "w-11/12", "w-3/5"]} />
-              </div>
-              <div className="hidden content-start gap-6 lg:grid lg:grid-cols-2">
-                <dl className="flex flex-col gap-6">
-                  <Fact label="Direção">
-                    <Lines widths={["w-2/3"]} />
-                  </Fact>
-                  <Fact label="Gêneros">
-                    <Lines widths={["w-2/5"]} />
-                  </Fact>
-                </dl>
-                <dl className="flex flex-col gap-6">
-                  <Fact label="Lançamento">
-                    <Lines widths={["w-1/2"]} />
-                  </Fact>
-                  <Fact label="Duração">
-                    <Lines widths={["w-1/3"]} />
-                  </Fact>
-                </dl>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <Section id="videos" title="Vídeos" aside={<div className="h-2.75 w-16 bg-line" />}>
-          <div className="rail overflow-hidden md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:px-0">
-            {["w-3/5", "w-2/5", "w-4/5"].map((width) => (
-              <div key={width} className="flex w-75 flex-col gap-2.5 md:w-auto md:gap-3">
-                <div className={cn("aspect-video", hatch)} />
-                <div className="flex flex-col gap-1.5">
-                  <div className="h-2.75 w-16 bg-line" />
-                  <div className={cn("h-5 bg-line md:h-5.5", width)} />
-                </div>
-              </div>
-            ))}
-          </div>
-        </Section>
-
-        <Section id="detalhes" title="Detalhes">
-          <div className="rail overflow-hidden md:-mx-16 md:gap-4 md:px-16">
-            {["w-4/5", "w-11/12", "w-3/4", "w-full", "w-2/3", "w-5/6"].map((width) => (
-              <div key={width} className="flex w-32 flex-col gap-2.5 md:w-51 md:gap-3">
-                <div className={cn("aspect-3/4", hatch)} />
-                <div className="flex flex-col gap-2">
-                  <div className={cn("h-3.5 bg-line", width)} />
-                  <div className="h-2.75 w-1/2 bg-line" />
-                </div>
-              </div>
-            ))}
-          </div>
-        </Section>
-
-        <Section id="descubra-mais" title="Descubra mais">
-          <div className="grid grid-cols-2 gap-x-3 gap-y-7 md:grid-cols-3 md:gap-x-4 md:gap-y-10 lg:grid-cols-4">
-            {["a", "b", "c", "d"].map((key) => (
-              <MovieCardSkeleton key={key} />
-            ))}
-          </div>
-        </Section>
-      </main>
-    </>
-  );
-}
-
-type FactProps = {
-  label: string;
-  children: React.ReactNode;
-};
-
-function Fact({ label, children }: FactProps) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <dt className="cap text-muted">{label}</dt>
-      <dd className="text-value">{children}</dd>
-    </div>
-  );
-}
-
-type SectionProps = {
-  id: string;
-  title: string;
-  aside?: React.ReactNode;
-  children: React.ReactNode;
-};
-
-function Section({ id, title, aside, children }: SectionProps) {
-  return (
-    <section
-      aria-labelledby={id}
-      className="mx-auto flex w-full max-w-360 flex-col gap-5 px-5 md:gap-6 md:px-16"
-    >
-      <div className="flex items-baseline justify-between border-t border-rule pt-2.5">
-        <h2 id={id} className="cap font-normal text-faint">
-          {title}
-        </h2>
-        {aside}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-type ScoreProps = {
-  movie: MovieDetailsData;
-  className?: string;
-};
-
-function Score({ movie, className }: ScoreProps) {
-  return (
-    <div
-      role="img"
-      aria-label={`Nota no TMDB: ${movie.userRating}, de ${movie.votes}`}
-      className={cn("flex-col text-score", className)}
-    >
-      <span className="cap" aria-hidden="true">
-        TMDB
-      </span>
-      <span className="text-score-lg" aria-hidden="true">
-        {movie.userRating}
-      </span>
-      <span className="cap" aria-hidden="true">
-        {movie.votes}
-      </span>
-    </div>
-  );
-}
-
-function Rating({ movie }: { movie: MovieDetailsData }) {
-  return (
-    <span className="flex items-center gap-2">
-      <span
-        aria-label={`Classificação ${movie.ageRestriction}`}
-        className="inline-flex h-5.5 min-w-5.5 items-center justify-center border border-ink px-1 text-xs mono tracking-normal"
-      >
-        {movie.ageRestriction}
-      </span>
-      <span className="cap text-muted">{movie.country}</span>
-    </span>
-  );
-}
-
-function GenreLinks({ movie }: { movie: MovieDetailsData }) {
-  return movie.genres.map((genre) => (
-    <span key={genre.id} className="block">
-      <Link
-        to="/"
-        search={{ genres: [genre.id] }}
-        className="text-ink no-underline hover:underline"
-      >
-        {genre.name}
-      </Link>
-    </span>
-  ));
-}
 
 const tileFocus =
   "group focus-visible:outline-none [&:focus-visible>div:first-child]:outline-2 [&:focus-visible>div:first-child]:outline-offset-4 [&:focus-visible>div:first-child]:outline-ink";
@@ -308,57 +71,6 @@ const pageButton = cn(
 
 const zoom =
   "absolute inset-0 size-full object-cover transition-transform duration-200 ease-out-quint group-hover:scale-103 motion-reduce:transition-none motion-reduce:group-hover:scale-100";
-
-function Synopsis({ text }: { text: string }) {
-  const [expanded, setExpanded] = useState(false);
-  const [lastWordShown, setLastWordShown] = useState(false);
-  const id = useId();
-  const excerpt = synopsisExcerpt(text);
-  const revealed =
-    expanded && excerpt !== null ? text.slice(excerpt.length).trim().split(/\s+/) : [];
-  const step = Math.min(12, 400 / revealed.length);
-
-  return (
-    <p id={id} className="text-lg leading-snug">
-      {excerpt ?? text}
-      {revealed.map((word, index) => (
-        <Fragment key={index}>
-          {" "}
-          <span
-            className="animate-word-in motion-reduce:animate-fade-in"
-            style={{ animationDelay: `${index * step}ms` }}
-            onAnimationStart={
-              index === revealed.length - 1 ? () => setLastWordShown(true) : undefined
-            }
-          >
-            {word}
-          </span>
-        </Fragment>
-      ))}
-      {excerpt !== null && (
-        <>
-          {" "}
-          <button
-            type="button"
-            aria-expanded={expanded}
-            aria-controls={id}
-            onClick={() => {
-              setExpanded(!expanded);
-              setLastWordShown(false);
-            }}
-            className={cn(
-              "cursor-pointer cap text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:text-ink",
-              expanded &&
-                (lastWordShown ? "animate-word-in motion-reduce:animate-fade-in" : "opacity-0"),
-            )}
-          >
-            {expanded ? "(ver menos)" : "(ver mais)"}
-          </button>
-        </>
-      )}
-    </p>
-  );
-}
 
 function MovieDetails() {
   const { movieId } = Route.useParams();
