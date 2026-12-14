@@ -5,7 +5,6 @@ import { movieOrigin } from "./movie-origin";
 import type { Review, ReviewsReq } from "./movie-reviews";
 import { toReviews } from "./movie-reviews";
 import { formatDate } from "./format-date";
-import { genreName } from "./genre-name";
 import type { MovieReq } from "./release-info";
 import { getReleaseInfo } from "./release-info";
 import { tmdbScore } from "./tmdb-score";
@@ -28,7 +27,7 @@ export type MovieDetails = {
     title: string;
     poster_path: string | null;
     release_date: string;
-    genre: string;
+    genreIds: Array<number>;
     score: number | null;
   }>;
   trailer: Trailer | null;
@@ -46,11 +45,7 @@ export type MovieDetails = {
   complete: boolean;
 };
 
-export function toMovieDetails(
-  movie: MovieReq,
-  genreList: Array<Genre> | null,
-  reviews: ReviewsReq | null = null,
-): MovieDetails {
+export function toMovieDetails(movie: MovieReq, reviews: ReviewsReq | null = null): MovieDetails {
   const releaseInfo = getReleaseInfo(movie);
   const releaseDate = formatDate(releaseInfo.release_date);
 
@@ -79,7 +74,7 @@ export function toMovieDetails(
         title,
         poster_path,
         release_date,
-        genre: genreName(genre_ids, genreList ?? []),
+        genreIds: genre_ids,
         score: tmdbScore(vote_average, vote_count),
       })),
     trailer: selectTrailer(movie.videos.results),
@@ -93,6 +88,6 @@ export function toMovieDetails(
     userRating: tmdbScore(movie.vote_average, movie.vote_count),
     votes: countLabel(movie.vote_count, "voto", "votos"),
     ...toReviews(reviews),
-    complete: genreList !== null && reviews !== null,
+    complete: reviews !== null,
   };
 }

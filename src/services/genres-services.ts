@@ -1,6 +1,8 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { cachePolicy } from "@/utils/cache-policy";
+import { genreName } from "@/utils/genre-name";
 import { get } from "@/utils/http";
 import { respond } from "@/utils/respond";
 import { z } from "zod";
@@ -32,4 +34,18 @@ export function genresQueryOptions() {
     queryFn: () => listGenres(),
     staleTime: genresPolicy.staleTime,
   });
+}
+
+export function loadGenreCatalog(queryClient: QueryClient) {
+  return queryClient.ensureQueryData(genresQueryOptions()).catch(() => undefined);
+}
+
+export function useGenreCatalog() {
+  const { data } = useQuery(genresQueryOptions());
+  const genres = data?.genres ?? [];
+
+  return {
+    genres,
+    cardGenre: (genreIds: Array<number>) => genreName(genreIds, genres),
+  };
 }

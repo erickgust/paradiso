@@ -9,7 +9,6 @@ import type { Sort } from "@/utils/genre-search";
 import { fetchFeaturedMovies } from "@/utils/featured-movies";
 import type { FeaturedMovie } from "@/utils/featured-movies";
 import { get } from "@/utils/http";
-import { fetchGenresOrNone } from "@/utils/optional-genres";
 import { toMovieDetails } from "@/utils/movie-details";
 import type { MovieDetails } from "@/utils/movie-details";
 import { movieIdPattern } from "@/utils/movie-id";
@@ -165,9 +164,8 @@ export const getMovieById = createServerFn({ method: "GET" })
       include_video_language: "pt,en",
     };
 
-    const [movie, genres, reviews] = await Promise.all([
+    const [movie, reviews] = await Promise.all([
       get(movieReqSchema, `movie/${id}`, query),
-      fetchGenresOrNone(),
       fetchReviewsOrNone(id),
     ]);
 
@@ -175,7 +173,7 @@ export const getMovieById = createServerFn({ method: "GET" })
       throw notFound();
     }
 
-    return respond(moviePolicy, toMovieDetails(movie, genres?.genres ?? null, reviews));
+    return respond(moviePolicy, toMovieDetails(movie, reviews));
   });
 
 export function movieQueryOptions(movieId: string) {
@@ -224,10 +222,7 @@ export const searchSchema = z.object({
   ),
 });
 
-export const searchPolicy = cachePolicy({
-  hours: 1,
-  isCacheable: (result: { complete: boolean }) => result.complete,
-});
+export const searchPolicy = cachePolicy({ hours: 1 });
 
 export const searchMovies = createServerFn({ method: "GET" })
   .validator(searchTextSchema)
@@ -235,26 +230,18 @@ export const searchMovies = createServerFn({ method: "GET" })
     const query = text.trim();
     const searching = query.length >= minSearchLength;
 
-    const [{ results }, genres] = await Promise.all([
-      searching
-        ? get(searchSchema, "search/movie", {
-            query,
-            language: "pt-BR",
-            include_adult: "false",
-            page: "1",
-          })
-        : get(discoverScheme, "discover/movie", discoverQuery([], "popular", new Date(), 1)),
-      fetchGenresOrNone(),
-    ]);
+    const { results } = searching
+      ? await get(searchSchema, "search/movie", {
+          query,
+          language: "pt-BR",
+          include_adult: "false",
+          page: "1",
+        })
+      : await get(discoverScheme, "discover/movie", discoverQuery([], "popular", new Date(), 1));
 
     return respond(searchPolicy, {
       mode: searching ? ("search" as const) : ("popular" as const),
-      suggestions: toSearchSuggestions(
-        results,
-        genres?.genres ?? [],
-        searching ? searchLimit : popularLimit,
-      ),
-      complete: genres !== null,
+      suggestions: toSearchSuggestions(results, searching ? searchLimit : popularLimit),
     });
   });
 

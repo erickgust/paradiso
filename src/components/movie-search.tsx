@@ -4,6 +4,7 @@ import { startTransition, useEffect, useRef, useState } from "react";
 import { lazyComponent } from "@/components/lazy-component";
 import { pressable } from "@/components/pressable";
 import { SearchIcon } from "@/components/search-icon";
+import { genresQueryOptions } from "@/services/genres-services";
 import { searchQueryOptions } from "@/services/movies-services";
 import { isSearchShortcut } from "@/utils/search-shortcut";
 
@@ -24,6 +25,7 @@ export function MovieSearch() {
       }
     });
     void queryClient.prefetchQuery(searchQueryOptions(""));
+    void queryClient.prefetchQuery(genresQueryOptions());
   }
 
   function openSearch() {

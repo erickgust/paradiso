@@ -3,7 +3,7 @@ import { useRef } from "react";
 import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import ArrowRight from "@/assets/icons/arrow-right.svg?react";
 import { pressable } from "@/components/pressable";
-import type { GenreList } from "@/services/genres-services";
+import { useGenreCatalog } from "@/services/genres-services";
 import { scrollByPage } from "@/utils/scroll-by-page";
 import { GenreItem } from "./genre-item";
 
@@ -13,14 +13,18 @@ const pageButton = cn(
 );
 
 type GenresProps = {
-  genres: GenreList;
   selectedGenres: Array<number>;
   onSelectedGenre: (id: number) => void;
   onClearGenres: () => void;
 };
 
-export function Genres({ genres, selectedGenres, onSelectedGenre, onClearGenres }: GenresProps) {
+export function Genres({ selectedGenres, onSelectedGenre, onClearGenres }: GenresProps) {
+  const { genres } = useGenreCatalog();
   const scroller = useRef<HTMLDivElement>(null);
+
+  if (genres.length === 0) {
+    return null;
+  }
 
   return (
     <div role="group" aria-label="Filtrar por gênero" className="flex flex-col gap-1.5">

@@ -26,6 +26,7 @@ import { pressable } from "@/components/pressable";
 import { moreLink, ReviewCard } from "@/components/review-card";
 import { ShareButton } from "@/components/share-button";
 import { VideoLink } from "@/components/video-link";
+import { genresPolicy, loadGenreCatalog, useGenreCatalog } from "@/services/genres-services";
 import { movieQueryOptions, moviePolicy } from "@/services/movies-services";
 import { pageCacheHeaders } from "@/utils/cache-policy";
 import { countLabel } from "@/utils/count-label";
@@ -38,23 +39,31 @@ import { dropMissingMaxRes, youtubeThumbnailUrl } from "@/utils/youtube-thumbnai
 
 export const Route = createFileRoute("/$movieId")({
   remountDeps: ({ params }) => params.movieId,
-  loader: ({ context: { queryClient }, params }) => {
+  loader: async ({ context: { queryClient }, params }) => {
     if (!isMovieId(params.movieId)) {
       throw notFound();
     }
 
-    return queryClient.ensureQueryData(movieQueryOptions(params.movieId));
+    const [movie, genres] = await Promise.all([
+      queryClient.ensureQueryData(movieQueryOptions(params.movieId)),
+      loadGenreCatalog(queryClient),
+    ]);
+
+    return { movie, genres };
   },
   head: ({ loaderData }) =>
     loaderData
       ? {
           meta: [
-            { title: `${loaderData.title} - Paradiso` },
-            ...filmMeta(loaderData, siteOrigin()),
+            { title: `${loaderData.movie.title} - Paradiso` },
+            ...filmMeta(loaderData.movie, siteOrigin()),
           ],
         }
       : {},
-  headers: ({ loaderData }) => pageCacheHeaders(loaderData && [moviePolicy.entry(loaderData)]),
+  headers: ({ loaderData }) =>
+    pageCacheHeaders(
+      loaderData && [moviePolicy.entry(loaderData.movie), genresPolicy.entry(loaderData.genres)],
+    ),
   component: MovieDetails,
   pendingComponent: MovieDetailsSkeleton,
   pendingMs: 0,
@@ -77,6 +86,7 @@ function MovieDetails() {
   const { data: movie } = useSuspenseQuery(movieQueryOptions(movieId));
   const openedFromCard = useLocation({ select: (location) => location.state.fromCard === true });
   const hydrated = useHydrated();
+  const { cardGenre } = useGenreCatalog();
   const [castCarousel] = useState(createCarouselController);
 
   const { directors } = movie;
@@ -400,7 +410,7 @@ function MovieDetails() {
                 id={recommendation.id}
                 title={recommendation.title}
                 date={recommendation.release_date}
-                genre={recommendation.genre}
+                genre={cardGenre(recommendation.genreIds)}
                 score={recommendation.score}
                 posterPath={recommendation.poster_path}
               />

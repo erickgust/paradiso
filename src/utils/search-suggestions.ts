@@ -1,7 +1,4 @@
-import { genreName } from "@/utils/genre-name";
 import { tmdbScore } from "@/utils/tmdb-score";
-
-type Genre = { id: number; name: string };
 
 type MovieResult = {
   id: number;
@@ -18,14 +15,13 @@ export type SearchSuggestion = {
   id: number;
   title: string;
   year: string;
-  genre: string;
+  genreIds: Array<number>;
   score: number | null;
   posterPath: string | null;
 };
 
 export function toSearchSuggestions(
   results: Array<MovieResult>,
-  genres: Array<Genre>,
   limit: number,
 ): Array<SearchSuggestion> {
   return results
@@ -35,7 +31,7 @@ export function toSearchSuggestions(
       id: movie.id,
       title: movie.title,
       year: /^\d{4}/.test(movie.release_date) ? movie.release_date.slice(0, 4) : "",
-      genre: genreName(movie.genre_ids, genres),
+      genreIds: movie.genre_ids,
       score: tmdbScore(movie.vote_average, movie.vote_count),
       posterPath: movie.poster_path,
     }));

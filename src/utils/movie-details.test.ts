@@ -73,14 +73,9 @@ function movieReq(overrides: Partial<MovieReq> = {}): MovieReq {
   };
 }
 
-const genreList = [
-  { id: 18, name: "Drama" },
-  { id: 53, name: "Thriller" },
-];
-
 describe("toMovieDetails", () => {
   it("builds the header fields", () => {
-    expect(toMovieDetails(movieReq(), genreList)).toMatchObject({
+    expect(toMovieDetails(movieReq())).toMatchObject({
       id: 550,
       title: "Clube da Luta",
       overview: "Sinopse",
@@ -98,7 +93,7 @@ describe("toMovieDetails", () => {
   });
 
   it("limits cast to 16 and recommendations to 4", () => {
-    const details = toMovieDetails(movieReq(), genreList);
+    const details = toMovieDetails(movieReq());
 
     expect(details.cast.map((member) => member.id)).toEqual(
       Array.from({ length: 16 }, (_, index) => index),
@@ -107,9 +102,7 @@ describe("toMovieDetails", () => {
   });
 
   it("keeps only the featured crew", () => {
-    expect(toMovieDetails(movieReq(), genreList).crew).toEqual([
-      { job: "Direção", names: ["David Fincher"] },
-    ]);
+    expect(toMovieDetails(movieReq()).crew).toEqual([{ job: "Direção", names: ["David Fincher"] }]);
   });
 
   it("names the directors from TMDB's Director job, once each", () => {
@@ -119,13 +112,13 @@ describe("toMovieDetails", () => {
       { id: 7, name: "Co Diretor", job: "Director" },
     );
 
-    expect(toMovieDetails(movie, genreList).directors).toEqual(["David Fincher", "Co Diretor"]);
+    expect(toMovieDetails(movie).directors).toEqual(["David Fincher", "Co Diretor"]);
   });
 
   it("has no release date when TMDB has none", () => {
     const movie = movieReq({ release_date: "", release_dates: { results: [] } });
 
-    expect(toMovieDetails(movie, genreList)).toMatchObject({ releaseDate: "", year: "" });
+    expect(toMovieDetails(movie)).toMatchObject({ releaseDate: "", year: "" });
   });
 
   it("names the country of origin, not the first production country", () => {
@@ -134,43 +127,41 @@ describe("toMovieDetails", () => {
       origin_country: ["US"],
     });
 
-    expect(toMovieDetails(movie, genreList).origin).toBe("Estados Unidos · Inglês");
+    expect(toMovieDetails(movie).origin).toBe("Estados Unidos · Inglês");
   });
 
   it("has no origin when TMDB has no country and an unknown language", () => {
-    expect(
-      toMovieDetails(movieReq({ origin_country: [], original_language: "xx" }), genreList).origin,
-    ).toBe("");
+    expect(toMovieDetails(movieReq({ origin_country: [], original_language: "xx" })).origin).toBe(
+      "",
+    );
   });
 
   it("has no duration when TMDB has no runtime", () => {
-    expect(toMovieDetails(movieReq({ runtime: 0 }), genreList).duration).toBe("");
+    expect(toMovieDetails(movieReq({ runtime: 0 })).duration).toBe("");
   });
 
   it("shows only minutes under an hour", () => {
-    expect(toMovieDetails(movieReq({ runtime: 45 }), genreList).duration).toBe("45m");
+    expect(toMovieDetails(movieReq({ runtime: 45 })).duration).toBe("45m");
   });
 
   it("has no user rating when nobody has voted", () => {
-    expect(
-      toMovieDetails(movieReq({ vote_average: 0, vote_count: 0 }), genreList).userRating,
-    ).toBeNull();
+    expect(toMovieDetails(movieReq({ vote_average: 0, vote_count: 0 })).userRating).toBeNull();
   });
 
   it("picks the trailer or null", () => {
-    expect(toMovieDetails(movieReq(), genreList).trailer).toEqual({
+    expect(toMovieDetails(movieReq()).trailer).toEqual({
       key: "abc",
       name: "Trailer oficial",
     });
-    expect(toMovieDetails(movieReq({ videos: { results: [] } }), genreList).trailer).toBeNull();
+    expect(toMovieDetails(movieReq({ videos: { results: [] } })).trailer).toBeNull();
   });
 
   it("counts a single vote in the singular", () => {
-    expect(toMovieDetails(movieReq({ vote_count: 1 }), genreList).votes).toBe("1 voto");
+    expect(toMovieDetails(movieReq({ vote_count: 1 })).votes).toBe("1 voto");
   });
 
   it("exposes no raw TMDB data", () => {
-    expect(Object.keys(toMovieDetails(movieReq(), genreList)).sort()).toEqual(
+    expect(Object.keys(toMovieDetails(movieReq())).sort()).toEqual(
       [
         "ageRestriction",
         "cast",
@@ -199,24 +190,16 @@ describe("toMovieDetails", () => {
   });
 
   it("has null reviews when the reviews call failed", () => {
-    expect(toMovieDetails(movieReq(), genreList)).toMatchObject({ reviews: null, reviewCount: 0 });
+    expect(toMovieDetails(movieReq())).toMatchObject({ reviews: null, reviewCount: 0 });
   });
 
-  it("is complete when the genres and the reviews loaded", () => {
+  it("is complete when the reviews loaded", () => {
     const reviews = { total_results: 0, results: [] };
-    expect(toMovieDetails(movieReq(), genreList, reviews).complete).toBe(true);
+    expect(toMovieDetails(movieReq(), reviews).complete).toBe(true);
   });
 
   it("is incomplete when the reviews call failed", () => {
-    expect(toMovieDetails(movieReq(), genreList, null).complete).toBe(false);
-  });
-
-  it("is incomplete, with blank recommendation genres, when the genre list failed", () => {
-    const reviews = { total_results: 0, results: [] };
-    const details = toMovieDetails(movieReq(), null, reviews);
-
-    expect(details.complete).toBe(false);
-    expect(details.recommendations.map((item) => item.genre)).toEqual(["", "", "", ""]);
+    expect(toMovieDetails(movieReq(), null).complete).toBe(false);
   });
 
   it("passes the reviews through", () => {
@@ -234,14 +217,14 @@ describe("toMovieDetails", () => {
       total_results: 1,
     };
 
-    const details = toMovieDetails(movieReq(), genreList, reviews);
+    const details = toMovieDetails(movieReq(), reviews);
 
     expect(details.reviewCount).toBe(1);
     expect(details.reviews?.map((review) => review.name)).toEqual(["Ana"]);
   });
 
   it("lists the videos, trailer first", () => {
-    expect(toMovieDetails(movieReq(), genreList).videos).toEqual([
+    expect(toMovieDetails(movieReq()).videos).toEqual([
       { key: "abc", name: "Trailer oficial", label: "Trailer" },
       { key: "teaser", name: "Teaser", label: "Teaser" },
     ]);
@@ -259,7 +242,7 @@ describe("toMovieDetails", () => {
       adult: index < 2,
     }));
 
-    const details = toMovieDetails(movieReq({ recommendations: { results } }), genreList);
+    const details = toMovieDetails(movieReq({ recommendations: { results } }));
 
     expect(details.recommendations.map((item) => item.id)).toEqual([2, 3, 4, 5]);
     expect(details.recommendations[0]).toEqual({
@@ -267,7 +250,7 @@ describe("toMovieDetails", () => {
       title: "Filme 2",
       poster_path: null,
       release_date: "2000-01-01",
-      genre: "Thriller",
+      genreIds: [53],
       score: 70,
     });
   });

@@ -14,6 +14,7 @@ import { useState } from "react";
 import type { RefObject } from "react";
 import { pressable } from "@/components/pressable";
 import { SearchIcon } from "@/components/search-icon";
+import { loadGenreCatalog, useGenreCatalog } from "@/services/genres-services";
 import { searchQueryOptions } from "@/services/movies-services";
 import type { searchMovies } from "@/services/movies-services";
 import { countLabel } from "@/utils/count-label";
@@ -49,7 +50,11 @@ function SearchPanel({ onChoose }: { onChoose: () => void }) {
   const [text, setText] = useState("");
   const queryClient = useQueryClient();
   const results = useAsyncOptions<SearchResult>(
-    (query) => queryClient.fetchQuery(searchQueryOptions(query)).then((result) => [result]),
+    (query) =>
+      Promise.all([
+        queryClient.fetchQuery(searchQueryOptions(query)),
+        loadGenreCatalog(queryClient),
+      ]).then(([result]) => [result]),
     { debounce: 250, immediate: true },
   );
   const loaded = results.items[0];
@@ -162,8 +167,10 @@ function SearchPanel({ onChoose }: { onChoose: () => void }) {
 }
 
 function SuggestionRow({ movie, query }: { movie: SearchSuggestion; query: string }) {
-  const desktopCaption = [movie.year, movie.genre].filter(Boolean).join(" · ");
-  const phoneCaption = [movie.genre, movie.year].filter(Boolean).join(" · ");
+  const { cardGenre } = useGenreCatalog();
+  const genre = cardGenre(movie.genreIds);
+  const desktopCaption = [movie.year, genre].filter(Boolean).join(" · ");
+  const phoneCaption = [genre, movie.year].filter(Boolean).join(" · ");
 
   return (
     <CommandItem

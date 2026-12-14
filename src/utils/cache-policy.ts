@@ -10,7 +10,7 @@ export type CacheEntry = {
 
 export type CachePolicy<T> = {
   seconds: number;
-  entry: (data: T) => CacheEntry;
+  entry: (data: T | undefined) => CacheEntry;
   staleTime: (query: { state: { data: T | undefined } }) => number;
 };
 
@@ -22,7 +22,7 @@ export function cachePolicy<T = unknown>({
 
   return {
     seconds,
-    entry: (data) => ({ seconds, cacheable: isCacheable(data) }),
+    entry: (data) => ({ seconds, cacheable: data !== undefined && isCacheable(data) }),
     staleTime: ({ state: { data } }) =>
       data !== undefined && !isCacheable(data) ? 0 : seconds * 1000,
   };

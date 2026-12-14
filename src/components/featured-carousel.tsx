@@ -13,22 +13,19 @@ import ArrowLeft from "@/assets/icons/arrow-left.svg?react";
 import ArrowRight from "@/assets/icons/arrow-right.svg?react";
 import Play from "@/assets/icons/play.svg?react";
 import { VideoLink } from "@/components/video-link";
-import type { GenreList } from "@/services/genres-services";
+import { useGenreCatalog } from "@/services/genres-services";
 import type { FeaturedMovie } from "@/utils/featured-movies";
 import { formatDate } from "@/utils/format-date";
-import { genreName } from "@/utils/genre-name";
 import { heroTitleSize } from "@/utils/hero-title-size";
 import { longestWordLength } from "@/utils/longest-word";
 import { tmdbImageUrl } from "@/utils/tmdb-image";
 
 type FeaturedCarouselProps = {
   movies: Array<FeaturedMovie>;
-  genres: GenreList;
 };
 
 type FeaturedSlideProps = {
   movie: FeaturedMovie;
-  genres: GenreList;
   first: boolean;
   withControls: boolean;
 };
@@ -48,10 +45,11 @@ const arrowButton = cn(
   focusRing,
 );
 
-function FeaturedSlide({ movie, genres, first, withControls }: FeaturedSlideProps) {
+function FeaturedSlide({ movie, first, withControls }: FeaturedSlideProps) {
   const size = heroTitleSize(movie.title);
   const date = formatDate(movie.releaseDate);
-  const genre = genreName(movie.genreIds, genres);
+  const { cardGenre } = useGenreCatalog();
+  const genre = cardGenre(movie.genreIds);
 
   return (
     <>
@@ -159,7 +157,7 @@ function FeaturedSlide({ movie, genres, first, withControls }: FeaturedSlideProp
   );
 }
 
-export function FeaturedCarousel({ movies, genres }: FeaturedCarouselProps) {
+export function FeaturedCarousel({ movies }: FeaturedCarouselProps) {
   if (movies.length === 0) {
     return null;
   }
@@ -184,12 +182,7 @@ export function FeaturedCarousel({ movies, genres }: FeaturedCarouselProps) {
                   aria-label={`${index + 1} de ${movies.length}`}
                   className="relative h-full basis-full"
                 >
-                  <FeaturedSlide
-                    movie={movie}
-                    genres={genres}
-                    first={index === 0}
-                    withControls={withControls}
-                  />
+                  <FeaturedSlide movie={movie} first={index === 0} withControls={withControls} />
                 </CarouselItem>
               ))}
             </CarouselContent>

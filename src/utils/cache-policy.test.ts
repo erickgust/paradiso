@@ -30,6 +30,10 @@ describe("cachePolicy", () => {
   it("caches everything when no rule is given", () => {
     expect(anHour.entry(null)).toEqual({ seconds: 3600, cacheable: true });
   });
+
+  it("never caches data that failed to load", () => {
+    expect(anHour.entry(undefined).cacheable).toBe(false);
+  });
 });
 
 describe("cdnCacheControl", () => {

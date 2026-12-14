@@ -12,7 +12,7 @@ import { Genres } from "@/components/genres";
 import { MovieCard, MovieCardSkeleton } from "@/components/movie-card";
 import { pressable } from "@/components/pressable";
 import { SortControl } from "@/components/sort-control";
-import { genresPolicy, genresQueryOptions } from "@/services/genres-services";
+import { genresPolicy, loadGenreCatalog, useGenreCatalog } from "@/services/genres-services";
 import {
   featuredPolicy,
   featuredQueryOptions,
@@ -21,7 +21,6 @@ import {
 } from "@/services/movies-services";
 import { pageCacheHeaders } from "@/utils/cache-policy";
 import { filmCount } from "@/utils/count-label";
-import { genreName } from "@/utils/genre-name";
 import { parseHomeSearch, validateHomeSearch } from "@/utils/genre-search";
 import type { Sort } from "@/utils/genre-search";
 import { mergePages } from "@/utils/paged-movies";
@@ -45,7 +44,7 @@ export const Route = createFileRoute("/")({
   loaderDeps: ({ search }) => ({ genres: search.genres, sort: search.sort }),
   loader: ({ context: { queryClient }, deps }) =>
     Promise.all([
-      queryClient.ensureQueryData(genresQueryOptions()),
+      loadGenreCatalog(queryClient),
       queryClient.ensureQueryData(featuredQueryOptions()),
       queryClient.ensureInfiniteQueryData(moviesQueryOptions(deps.genres, deps.sort)),
     ]),
@@ -69,10 +68,9 @@ function Home() {
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isFetchNextPageError } =
     useSuspenseInfiniteQuery(moviesQueryOptions(selectedGenres, selectedSort));
-  const { data: genresData } = useSuspenseQuery(genresQueryOptions());
+  const { cardGenre } = useGenreCatalog();
   const { data: featured } = useSuspenseQuery(featuredQueryOptions());
 
-  const genres = genresData.genres;
   const movies = mergePages(data.pages);
   const totalResults = data.pages[0]?.total_results ?? 0;
 
@@ -105,7 +103,7 @@ function Home() {
 
   return (
     <main>
-      <FeaturedCarousel movies={featured} genres={genres} />
+      <FeaturedCarousel movies={featured} />
       <section className="border-b border-rule bg-white md:sticky md:top-0 md:z-10">
         <div className="mx-auto flex max-w-360 flex-col gap-4 px-5 pt-6 pb-4 md:px-16 md:pt-8 md:pb-5">
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6">
@@ -119,7 +117,6 @@ function Home() {
           </div>
 
           <Genres
-            genres={genres}
             selectedGenres={requested.genres}
             onSelectedGenre={handleSelectedGenre}
             onClearGenres={clearGenres}
@@ -145,7 +142,7 @@ function Home() {
                   id={movie.id}
                   title={movie.title}
                   date={movie.release_date}
-                  genre={genreName(movie.genre_ids, genres)}
+                  genre={cardGenre(movie.genre_ids)}
                   score={tmdbScore(movie.vote_average, movie.vote_count)}
                   posterPath={movie.poster_path}
                 />
