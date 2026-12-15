@@ -6,7 +6,7 @@
     @slot;
   }
   @media (width < 48rem) {
-    body:has([data-poster-hero]):not(:has([data-pending])) & {
+    body:has([data-poster-hero]):not(:has([data-pending]:not([data-pending="preview"]))) & {
       @slot;
     }
   }

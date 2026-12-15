@@ -85,7 +85,7 @@ export function MovieDetailsSkeleton() {
         Carregando filme
       </span>
       <main
-        data-pending={preview === undefined ? "" : undefined}
+        data-pending={preview === undefined ? true : "preview"}
         aria-hidden="true"
         className="flex flex-col gap-14 pb-5 lg:gap-20 lg:pb-20"
       >

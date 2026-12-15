@@ -184,7 +184,7 @@ test("a movie opened from a card shows its poster and title while it loads", asy
   await card.locator("h3 a").click();
   await expect(page.getByRole("status").filter({ hasText: "Carregando filme" })).toBeAttached();
   await expect(page.locator("[data-poster-hero] img")).toHaveAttribute("src", posterSrc ?? "");
-  await expect(page.locator("main").getByText(title, { exact: true })).toBeVisible();
+  await expect(page.locator("main[data-pending]").getByText(title, { exact: true })).toBeVisible();
 });
 
 test("on mobile a loading movie without a preview keeps the header in ink", async ({ page }) => {
