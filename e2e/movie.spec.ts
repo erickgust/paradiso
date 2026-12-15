@@ -166,7 +166,45 @@ test("a movie that is loading shows its skeleton at the top, under the regular h
   await expect(page.locator("header")).toHaveCSS("position", "static");
 });
 
-test("on mobile the header overlays the poster, in ink while it loads and in cream once loaded", async ({
+const carousel = (page: Page) => page.locator('[aria-roledescription="carousel"]');
+
+const activeSlide = (page: Page) =>
+  carousel(page).locator('[aria-roledescription="slide"][data-active]');
+
+test("a movie opened from a card shows its poster and title while it loads", async ({ page }) => {
+  await page.goto("/");
+  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+  const card = page.locator("main article:has(img)").first();
+  const title = (await card.locator("h3").textContent()) ?? "";
+  const posterSrc = await card.locator("img").getAttribute("src");
+  await page.route(
+    (url) => url.pathname.includes("_serverFn"),
+    () => new Promise(() => {}),
+  );
+  await card.locator("h3 a").click();
+  await expect(page.getByRole("status").filter({ hasText: "Carregando filme" })).toBeAttached();
+  await expect(page.locator("[data-poster-hero] img")).toHaveAttribute("src", posterSrc ?? "");
+  await expect(page.locator("main").getByText(title, { exact: true })).toBeVisible();
+});
+
+test("on mobile a loading movie without a preview keeps the header in ink", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(carousel(page)).toBeVisible();
+
+  await page.route(
+    (url) => url.pathname.includes("_serverFn"),
+    () => new Promise(() => {}),
+  );
+  await activeSlide(page).getByRole("link", { name: "Detalhes" }).click();
+
+  const header = page.locator("header");
+  await expect(page.getByRole("status").filter({ hasText: "Carregando filme" })).toBeAttached();
+  await expect(header).toHaveCSS("position", "absolute");
+  await expect(header).toHaveCSS("color", "rgb(10, 10, 10)");
+});
+
+test("on mobile a loading movie opened from a card puts a cream header over its poster", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -182,7 +220,7 @@ test("on mobile the header overlays the poster, in ink while it loads and in cre
   const header = page.locator("header");
   await expect(page.getByRole("status").filter({ hasText: "Carregando filme" })).toBeAttached();
   await expect(header).toHaveCSS("position", "absolute");
-  await expect(header).toHaveCSS("color", "rgb(10, 10, 10)");
+  await expect(header).toHaveCSS("color", "rgb(242, 240, 234)");
 
   await page.unrouteAll();
   await page.goto("/550");

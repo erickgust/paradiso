@@ -1,8 +1,11 @@
 import { clsx as cn } from "cn/lite";
+import { useLocation } from "@tanstack/react-router";
 import { useLayoutEffect } from "react";
 import { MovieCardSkeleton } from "@/components/movie-card";
 import { Fact } from "@/components/movie-facts";
 import { Section } from "@/components/movie-section";
+import { longestWordLength, titleLength } from "@/utils/longest-word";
+import { posterImage } from "@/utils/tmdb-image";
 
 const hatch = "bg-hatch outline-1 -outline-offset-1 outline-line";
 
@@ -16,7 +19,62 @@ function Lines({ widths }: { widths: Array<string> }) {
   );
 }
 
+type Preview = { title: string; posterPath: string | null };
+
+const posterSizing = "md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none";
+
+function PreviewPoster({ preview }: { preview: Preview }) {
+  return (
+    <div
+      data-poster-hero
+      className={cn(
+        "relative aspect-2/3 overflow-hidden",
+        preview.posterPath !== null ? "bg-hatch max-md:bg-ink max-md:bg-none" : "bg-ink",
+        posterSizing,
+      )}
+    >
+      {preview.posterPath !== null ? (
+        <img
+          {...posterImage(preview.posterPath, "card")}
+          alt=""
+          className="absolute inset-0 size-full object-cover"
+        />
+      ) : (
+        <div className="flex size-full flex-col justify-between p-5 pt-19 text-cream md:pt-5 lg:p-6">
+          <span className="text-xs mono text-dim">Sem pôster no TMDB</span>
+          <span className="text-poster font-medium text-balance uppercase lg:text-poster-lg">
+            {preview.title}
+          </span>
+        </div>
+      )}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/40 to-transparent md:hidden"
+      />
+    </div>
+  );
+}
+
+function PreviewTitle({ title }: { title: string }) {
+  return (
+    <div className="@container flex min-w-0 flex-1 flex-col gap-1 lg:gap-0">
+      <div className="h-2.75 w-24 bg-line" />
+      <div
+        className="display-title font-normal"
+        style={{
+          "--longest-word": longestWordLength(title),
+          "--title-length": titleLength(title),
+        }}
+      >
+        {title}
+      </div>
+    </div>
+  );
+}
+
 export function MovieDetailsSkeleton() {
+  const preview = useLocation({ select: (location) => location.state.moviePreview });
+
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
@@ -27,26 +85,28 @@ export function MovieDetailsSkeleton() {
         Carregando filme
       </span>
       <main
-        data-pending
+        data-pending={preview === undefined ? "" : undefined}
         aria-hidden="true"
         className="flex flex-col gap-14 pb-5 lg:gap-20 lg:pb-20"
       >
         <section className="mx-auto grid w-full max-w-360 lg:grid-cols-[minmax(0,28.5rem)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-16 lg:pt-12">
-          <div
-            data-poster-hero
-            className={cn(
-              "aspect-2/3 md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none",
-              hatch,
-            )}
-          />
+          {preview === undefined ? (
+            <div data-poster-hero className={cn("aspect-2/3", posterSizing, hatch)} />
+          ) : (
+            <PreviewPoster preview={preview} />
+          )}
 
           <div className="flex min-w-0 flex-col gap-6 px-5 pt-5 md:px-16 lg:gap-10 lg:p-0">
             <div className="flex items-start justify-between gap-8">
-              <div className="flex flex-1 flex-col gap-2.5">
-                <div className="h-2.75 w-24 bg-line" />
-                <div className="h-19 w-5/6 bg-line lg:h-27 lg:w-2/3" />
-                <div className="h-19 w-1/2 bg-line lg:hidden" />
-              </div>
+              {preview === undefined ? (
+                <div className="flex flex-1 flex-col gap-2.5">
+                  <div className="h-2.75 w-24 bg-line" />
+                  <div className="h-19 w-5/6 bg-line lg:h-27 lg:w-2/3" />
+                  <div className="h-19 w-1/2 bg-line lg:hidden" />
+                </div>
+              ) : (
+                <PreviewTitle title={preview.title} />
+              )}
               <div className="hidden flex-none flex-col items-end gap-1.5 lg:flex">
                 <div className="h-2.75 w-8.5 bg-line" />
                 <div className="h-15 w-18 bg-line" />

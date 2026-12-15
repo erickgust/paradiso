@@ -27,7 +27,7 @@ export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCa
       <Link
         to="/$movieId"
         params={{ movieId: String(id) }}
-        state={{ fromCard: true }}
+        state={{ moviePreview: { title, posterPath } }}
         tabIndex={-1}
         aria-hidden="true"
         className={cn(
@@ -66,7 +66,7 @@ export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCa
             <Link
               to="/$movieId"
               params={{ movieId: String(id) }}
-              state={{ fromCard: true }}
+              state={{ moviePreview: { title, posterPath } }}
               className="text-ink no-underline transition-colors duration-150 ease-out-quint group-hover:text-muted focus-visible:outline-none"
             >
               {title}

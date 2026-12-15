@@ -84,7 +84,9 @@ const zoom =
 function MovieDetails() {
   const { movieId } = Route.useParams();
   const { data: movie } = useSuspenseQuery(movieQueryOptions(movieId));
-  const openedFromCard = useLocation({ select: (location) => location.state.fromCard === true });
+  const previewPoster = useLocation({
+    select: (location) => location.state.moviePreview?.posterPath,
+  });
   const hydrated = useHydrated();
   const { cardGenre } = useGenreCatalog();
   const [castCarousel] = useState(createCarouselController);
@@ -137,7 +139,7 @@ function MovieDetails() {
         >
           {movie.posterPath !== null ? (
             <>
-              {openedFromCard && hydrated && (
+              {previewPoster === movie.posterPath && hydrated && (
                 <img
                   {...posterImage(movie.posterPath, "card")}
                   alt=""
