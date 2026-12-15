@@ -15,6 +15,7 @@ import { movieIdPattern } from "@/utils/movie-id";
 import { fetchReviewsOrNone } from "@/utils/movie-reviews";
 import { nextPage } from "@/utils/paged-movies";
 import { respond } from "@/utils/respond";
+import { createServerCache } from "@/utils/server-cache";
 import { toSearchSuggestions } from "@/utils/search-suggestions";
 
 export const discoverScheme = z.object({
@@ -128,13 +129,14 @@ const listMoviesInputSchema = z.object({
 
 export const moviesPolicy = cachePolicy({ hours: 1 });
 
+const moviesCache = createServerCache<z.infer<typeof discoverScheme>>(moviesPolicy, 200);
+
 export const listMovies = createServerFn({ method: "GET" })
   .validator(listMoviesInputSchema)
   .handler(async ({ data: { genres, sort, page } }) => {
-    const movies = await get(
-      discoverScheme,
-      "discover/movie",
-      discoverQuery(genres, sort, new Date(), page),
+    const query = discoverQuery(genres, sort, new Date(), page);
+    const movies = await moviesCache(JSON.stringify(query), () =>
+      get(discoverScheme, "discover/movie", query),
     );
 
     return respond(moviesPolicy, movies);
@@ -155,26 +157,30 @@ export const moviePolicy = cachePolicy({
   isCacheable: (movie: MovieDetails) => movie.complete,
 });
 
+const movieCache = createServerCache(moviePolicy, 200);
+
+async function loadMovie(id: string): Promise<MovieDetails> {
+  const query = {
+    append_to_response: "recommendations,release_dates,credits,videos",
+    language: "pt-BR",
+    include_video_language: "pt,en",
+  };
+
+  const [movie, reviews] = await Promise.all([
+    get(movieReqSchema, `movie/${id}`, query),
+    fetchReviewsOrNone(id),
+  ]);
+
+  if (movie.adult === true) {
+    throw notFound();
+  }
+
+  return toMovieDetails(movie, reviews);
+}
+
 export const getMovieById = createServerFn({ method: "GET" })
   .validator(movieIdSchema)
-  .handler(async ({ data: id }) => {
-    const query = {
-      append_to_response: "recommendations,release_dates,credits,videos",
-      language: "pt-BR",
-      include_video_language: "pt,en",
-    };
-
-    const [movie, reviews] = await Promise.all([
-      get(movieReqSchema, `movie/${id}`, query),
-      fetchReviewsOrNone(id),
-    ]);
-
-    if (movie.adult === true) {
-      throw notFound();
-    }
-
-    return respond(moviePolicy, toMovieDetails(movie, reviews));
-  });
+  .handler(async ({ data: id }) => respond(moviePolicy, await movieCache(id, () => loadMovie(id))));
 
 export function movieQueryOptions(movieId: string) {
   return queryOptions({
@@ -189,8 +195,13 @@ export const featuredPolicy = cachePolicy({
   isCacheable: (featured: Array<FeaturedMovie>) => featured.length > 0,
 });
 
+const featuredCache = createServerCache(featuredPolicy, 1);
+
 export const listFeaturedMovies = createServerFn({ method: "GET" }).handler(async () =>
-  respond(featuredPolicy, (await fetchFeaturedMovies()) ?? []),
+  respond(
+    featuredPolicy,
+    await featuredCache("BR", async () => (await fetchFeaturedMovies()) ?? []),
+  ),
 );
 
 export function featuredQueryOptions() {

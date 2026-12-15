@@ -5,6 +5,7 @@ import { cachePolicy } from "@/utils/cache-policy";
 import { genreName } from "@/utils/genre-name";
 import { get } from "@/utils/http";
 import { respond } from "@/utils/respond";
+import { createServerCache } from "@/utils/server-cache";
 import { z } from "zod";
 
 export const genresSchema = z.object({
@@ -20,13 +21,14 @@ export type GenreList = z.infer<typeof genresSchema>["genres"];
 
 export const genresPolicy = cachePolicy({ hours: 24 * 7 });
 
-export const listGenres = createServerFn({ method: "GET" }).handler(async () => {
-  const query = {
-    language: "pt-BR",
-  };
+const genresCache = createServerCache<z.infer<typeof genresSchema>>(genresPolicy, 1);
 
-  return respond(genresPolicy, await get(genresSchema, "genre/movie/list", query));
-});
+export const listGenres = createServerFn({ method: "GET" }).handler(async () =>
+  respond(
+    genresPolicy,
+    await genresCache("pt-BR", () => get(genresSchema, "genre/movie/list", { language: "pt-BR" })),
+  ),
+);
 
 export function genresQueryOptions() {
   return queryOptions({
