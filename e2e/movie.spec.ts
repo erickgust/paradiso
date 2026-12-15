@@ -177,6 +177,9 @@ test("a movie opened from a card shows its poster and title while it loads", asy
   const card = page.locator("main article:has(img)").first();
   const title = (await card.locator("h3").textContent()) ?? "";
   const posterSrc = await card.locator("img").getAttribute("src");
+  const genre = (await card.locator("span.cap span").first().textContent()) ?? "";
+  const dated = (await card.locator("span.cap span").nth(1).textContent()) ?? "";
+  const caption = [genre, /\d{4}/.exec(dated)?.[0]].filter(Boolean).join(" · ");
   await page.route(
     (url) => url.pathname.includes("_serverFn"),
     () => new Promise(() => {}),
@@ -185,6 +188,9 @@ test("a movie opened from a card shows its poster and title while it loads", asy
   await expect(page.getByRole("status").filter({ hasText: "Carregando filme" })).toBeAttached();
   await expect(page.locator("[data-poster-hero] img")).toHaveAttribute("src", posterSrc ?? "");
   await expect(page.locator("main[data-pending]").getByText(title, { exact: true })).toBeVisible();
+  await expect(
+    page.locator("main[data-pending]").getByText(caption, { exact: true }),
+  ).toBeVisible();
 });
 
 test("on mobile a loading movie without a preview keeps the header in ink", async ({ page }) => {

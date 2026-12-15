@@ -180,7 +180,14 @@ function SuggestionRow({ movie, query }: { movie: SearchSuggestion; query: strin
         <Link
           to="/$movieId"
           params={{ movieId: String(movie.id) }}
-          state={{ moviePreview: { title: movie.title, posterPath: movie.posterPath } }}
+          state={{
+            moviePreview: {
+              title: movie.title,
+              posterPath: movie.posterPath,
+              genre,
+              year: movie.year,
+            },
+          }}
         />
       }
       className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3.5 border-b border-rule px-5 py-2.5 text-ink no-underline data-highlighted:bg-cream md:grid-cols-[2rem_minmax(0,1fr)_auto] md:gap-3 md:px-4 md:py-2"

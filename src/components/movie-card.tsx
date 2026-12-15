@@ -21,13 +21,14 @@ const zoom =
 
 export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCardProps) {
   const caption = [formatDate(date), genre].filter(Boolean).join(" · ");
+  const moviePreview = { title, posterPath, genre, year: date.slice(0, 4) };
 
   return (
     <article className="group flex flex-col gap-3">
       <Link
         to="/$movieId"
         params={{ movieId: String(id) }}
-        state={{ moviePreview: { title, posterPath } }}
+        state={{ moviePreview }}
         tabIndex={-1}
         aria-hidden="true"
         className={cn(
@@ -66,7 +67,7 @@ export function MovieCard({ id, title, date, genre, score, posterPath }: MovieCa
             <Link
               to="/$movieId"
               params={{ movieId: String(id) }}
-              state={{ moviePreview: { title, posterPath } }}
+              state={{ moviePreview }}
               className="text-ink no-underline transition-colors duration-150 ease-out-quint group-hover:text-muted focus-visible:outline-none"
             >
               {title}

@@ -23,6 +23,6 @@ declare module "@tanstack/react-router" {
     router: ReturnType<typeof getRouter>;
   }
   interface HistoryState {
-    moviePreview?: { title: string; posterPath: string | null };
+    moviePreview?: { title: string; posterPath: string | null; genre: string; year: string };
   }
 }

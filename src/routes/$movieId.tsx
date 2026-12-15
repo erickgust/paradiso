@@ -20,6 +20,7 @@ import { RetryErrorScreen } from "@/components/error-screen";
 import { MovieCard } from "@/components/movie-card";
 import { MovieDetailsSkeleton } from "@/components/movie-details-skeleton";
 import { Fact, GenreLinks, Rating, Score } from "@/components/movie-facts";
+import { MovieHeading, PosterFrame } from "@/components/movie-hero";
 import { Section } from "@/components/movie-section";
 import { Synopsis } from "@/components/movie-synopsis";
 import { pressable } from "@/components/pressable";
@@ -30,7 +31,6 @@ import { genresPolicy, loadGenreCatalog, useGenreCatalog } from "@/services/genr
 import { movieQueryOptions, moviePolicy } from "@/services/movies-services";
 import { pageCacheHeaders } from "@/utils/cache-policy";
 import { countLabel } from "@/utils/count-label";
-import { longestWordLength, titleLength } from "@/utils/longest-word";
 import { isMovieId } from "@/utils/movie-id";
 import { filmMeta } from "@/utils/og-card";
 import { siteOrigin } from "@/utils/site-origin";
@@ -92,7 +92,6 @@ function MovieDetails() {
   const [castCarousel] = useState(createCarouselController);
 
   const { directors } = movie;
-  const caption = [movie.genres[0]?.name, movie.year].filter(Boolean).join(" · ");
 
   const directorFact = directors.length > 0 && (
     <Fact label="Direção">
@@ -129,15 +128,8 @@ function MovieDetails() {
   return (
     <main className="flex flex-col gap-14 pb-5 lg:gap-20 lg:pb-20">
       <section className="mx-auto grid w-full max-w-360 lg:grid-cols-[minmax(0,28.5rem)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-16 lg:pt-12">
-        <div
-          data-poster-hero
-          className={cn(
-            "relative aspect-2/3 overflow-hidden",
-            movie.posterPath !== null ? "bg-hatch max-md:bg-ink max-md:bg-none" : "bg-ink",
-            "md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none",
-          )}
-        >
-          {movie.posterPath !== null ? (
+        <PosterFrame posterPath={movie.posterPath} title={movie.title}>
+          {movie.posterPath !== null && (
             <>
               {previewPoster === movie.posterPath && hydrated && (
                 <img
@@ -154,34 +146,16 @@ function MovieDetails() {
                 className="relative size-full object-cover"
               />
             </>
-          ) : (
-            <div className="flex size-full flex-col justify-between p-5 pt-19 text-cream md:pt-5 lg:p-6">
-              <span className="text-xs mono text-dim">Sem pôster no TMDB</span>
-              <span className="text-poster font-medium text-balance uppercase lg:text-poster-lg">
-                {movie.title}
-              </span>
-            </div>
           )}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/40 to-transparent md:hidden"
-          />
-        </div>
+        </PosterFrame>
 
         <div className="flex min-w-0 flex-col gap-6 px-5 pt-5 md:px-16 lg:gap-10 lg:p-0">
           <div className="flex items-start justify-between gap-8">
-            <div className="@container flex min-w-0 flex-1 flex-col gap-1 lg:gap-0">
-              {caption !== "" && <span className="cap text-muted">{caption}</span>}
-              <h1
-                className="display-title font-normal"
-                style={{
-                  "--longest-word": longestWordLength(movie.title),
-                  "--title-length": titleLength(movie.title),
-                }}
-              >
-                {movie.title}
-              </h1>
-            </div>
+            <MovieHeading
+              title={movie.title}
+              genre={movie.genres[0]?.name ?? ""}
+              year={movie.year}
+            />
             {movie.userRating !== null && (
               <Score movie={movie} className="hidden flex-none items-end lg:flex" />
             )}
