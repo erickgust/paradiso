@@ -66,13 +66,14 @@ src/
   services/             Zod schemas + TMDB calls as server functions (createServerFn)
   utils/http.ts         get(schema, path, query): server-only fetch + Bearer auth + zod parse
   utils/movie-details.ts toMovieDetails(): the movie page's data, built on the server
+  testing/              unit test helpers only (stubTmdb, movieReq fixture)
   utils/*.ts            pure helpers, each with a *.test.ts beside it (site-origin.ts, a request/window wrapper, has none)
   assets/icons/         SVGs
 .github/workflows/ci.yml  GitHub Actions: checks, unit tests, build, end-to-end tests (see CI)
 netlify.toml            Netlify build and runtime settings (see Deploy)
 oxlint.config.ts        lint config extending @cloudflare/oxlint-config
 vitest.config.ts        unit test config (standalone, node environment, TZ pinned to America/Sao_Paulo)
-e2e/                    playwright end-to-end tests (real TMDB, structural checks)
+e2e/                    playwright end-to-end tests (real TMDB, structural checks); fixtures.ts is their shared test and helpers
 playwright.config.ts    playwright config (chromium; builds and previews locally unless BASE_URL is set)
 ```
 
@@ -91,10 +92,12 @@ playwright.config.ts    playwright config (chromium; builds and previews locally
 
 - **Unit tests** use Vitest (`bun run test`; never `bun test`, which is Bun's own runner). They run in a Node environment from the standalone `vitest.config.ts`, with no DOM and no component tests. Logic worth testing lives in `src/utils/` (see "How to add things").
 - Server modules import fine under plain Vitest: `@tanstack/react-start/server-only` is an empty module and `createServerFn` runs without the Start compiler, so no Start plugin is needed in the Vitest config.
-- Never reach the network from a unit test: stub `fetch` with `vi.stubGlobal` and the token with `vi.stubEnv`, and undo them in `afterEach` (see `src/utils/http.test.ts`).
+- Never reach the network from a unit test. For code that calls TMDB through `get`, use `stubTmdb(routes)` from `src/testing/stub-tmdb.ts` (token, quiet console, `fetch` answered by path; a path with no route fails the test); `src/utils/http.test.ts` stubs `fetch` itself. `vitest.config.ts` undoes every `vi.stubEnv`, `vi.stubGlobal` and `vi.spyOn` after each test, so tests need no `afterEach` for them.
+- Build a TMDB movie with `movieReq(overrides)` from `src/testing/movie-req.ts`, the one fixture for `movieReqSchema`; update it when the schema changes. `src/testing/` holds only test helpers.
+- Test a rule beside the module that owns it; a test of a function that composes others (like `toMovieDetails`) checks its own rules and one wiring case, not the rules of what it calls.
 - `TZ` is pinned to `America/Sao_Paulo` in tests, so a date formatted without `timeZone: "UTC"` fails instead of passing on a UTC machine.
 - The lint preset (`@nkzw/no-instanceof`) rejects checks like `error instanceof z.ZodError`; assert error types with `await expect(promise).rejects.toBeInstanceOf(z.ZodError)`.
-- **End-to-end tests** (`e2e/*.spec.ts`, Playwright, Chromium) hit the real TMDB API, so assert structure (counts, presence, whether the whole grid changed), never which movie appears. The only fixed content is `/550`: title "Clube da Luta" (1999), director "David Fincher", country and language "Estados Unidos · Inglês", a YouTube trailer, and that searching "clube da luta" finds it. Each spec fails on hydration errors in the console.
+- **End-to-end tests** (`e2e/*.spec.ts`, Playwright, Chromium) hit the real TMDB API, so assert structure (counts, presence, whether the whole grid changed), never which movie appears. The only fixed content is `/550`: title "Clube da Luta" (1999), director "David Fincher", country and language "Estados Unidos · Inglês", a YouTube trailer, and that searching "clube da luta" finds it. Import `test` and `expect` from `e2e/fixtures.ts`, not `@playwright/test`: its auto fixture fails any test with a hydration error in the console. It also holds the shared helpers (`isServerFn`, `holdServerFns`, `failServerFns`, `recordRequests`, `movieCards`, `waitForMovieGrid`, the carousel locators, `openDelay`).
 - Locally, `bun run test:e2e` builds and previews the app and needs the token in `.env.local`; in CI the build step runs first and Playwright only previews.
 - Fix bugs test-first: write a test that fails for the bug, then the fix.
 

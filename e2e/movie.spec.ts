@@ -1,20 +1,23 @@
 import type { Locator, Page } from "@playwright/test";
-import { expect, test } from "@playwright/test";
-import { fixedRevealDelay, openDelay } from "./open-delay";
+import {
+  activeSlide,
+  carousel,
+  cdnCacheControl,
+  expect,
+  failServerFns,
+  fixedRevealDelay,
+  holdServerFns,
+  movieCards,
+  openDelay,
+  test,
+  waitForMovieGrid,
+} from "./fixtures";
 
-const hydrationErrors: Array<string> = [];
+const recommendationLink = (page: Page) =>
+  page.locator("section:has(h2:has-text('Descubra mais')) article h3 a").first();
 
-test.beforeEach(({ page }) => {
-  hydrationErrors.length = 0;
-  page.on("console", (message) => hydrationErrors.push(message.text()));
-  page.on("pageerror", (error) => hydrationErrors.push(error.message));
-});
-
-test.afterEach(() => {
-  expect(
-    hydrationErrors.filter((message) => /hydrat|React error #(418|423|425)/i.test(message)),
-  ).toEqual([]);
-});
+const loadingMovie = (page: Page) =>
+  page.getByRole("status").filter({ hasText: "Carregando filme" });
 
 test("/550 is rendered on the server and shows the movie details", async ({ page, request }) => {
   const html = await (await request.get("/550")).text();
@@ -40,9 +43,7 @@ test("/550 is rendered on the server and shows the movie details", async ({ page
 test("a recommendation link opens that movie", async ({ page }) => {
   await page.goto("/550");
 
-  const recommendation = page
-    .locator("section:has(h2:has-text('Descubra mais')) article h3 a")
-    .first();
+  const recommendation = recommendationLink(page);
   const title = await recommendation.innerText();
   await recommendation.click();
 
@@ -101,14 +102,10 @@ test("successful pages are cacheable on the cdn and failures are not", async ({ 
   );
 
   const movie = await request.get("/550");
-  expect(movie.headers()["netlify-cdn-cache-control"]).toBe(
-    "public, durable, max-age=3600, stale-while-revalidate=3600",
-  );
+  expect(movie.headers()["netlify-cdn-cache-control"]).toBe(cdnCacheControl(3600));
 
   const home = await request.get("/");
-  expect(home.headers()["netlify-cdn-cache-control"]).toBe(
-    "public, durable, max-age=3600, stale-while-revalidate=3600",
-  );
+  expect(home.headers()["netlify-cdn-cache-control"]).toBe(cdnCacheControl(3600));
 
   const missing = await request.get("/abc");
   expect(missing.status()).toBe(404);
@@ -129,13 +126,10 @@ test("/550 defers the trailer thumbnail and recommendation posters", async ({ pa
 
 test("a movie that failed to load can be retried", async ({ page }) => {
   await page.goto("/");
-  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+  await waitForMovieGrid(page);
 
-  await page.route(
-    (url) => url.pathname.includes("_serverFn"),
-    (route) => route.fulfill({ status: 500, body: "" }),
-  );
-  await page.locator("main article a").first().click();
+  await failServerFns(page);
+  await movieCards(page).locator("a").first().click();
 
   const retry = page.getByRole("button", { name: "Tentar novamente" });
   await expect(retry).toBeVisible();
@@ -150,42 +144,33 @@ test("a movie that is loading shows its skeleton at the top, under the regular h
   page,
 }) => {
   await page.goto("/");
-  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
-  await page.locator("main article").nth(4).scrollIntoViewIfNeeded();
+  await waitForMovieGrid(page);
+  await movieCards(page).nth(4).scrollIntoViewIfNeeded();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 
-  await page.route(
-    (url) => url.pathname.includes("_serverFn"),
-    () => new Promise(() => {}),
-  );
-  await page.locator("main article h3 a").nth(4).click();
+  await holdServerFns(page);
+  await movieCards(page).locator("h3 a").nth(4).click();
 
-  await expect(page.getByRole("status").filter({ hasText: "Carregando filme" })).toBeAttached();
+  await expect(loadingMovie(page)).toBeAttached();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   await expect(page.locator("h2", { hasText: "Descubra mais" })).toBeVisible();
   await expect(page.locator("header")).toHaveCSS("position", "static");
 });
 
-const carousel = (page: Page) => page.locator('[aria-roledescription="carousel"]');
-
-const activeSlide = (page: Page) =>
-  carousel(page).locator('[aria-roledescription="slide"][data-active]');
-
 test("a movie opened from a card shows its poster and title while it loads", async ({ page }) => {
   await page.goto("/");
-  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
-  const card = page.locator("main article:has(img)").first();
+  await waitForMovieGrid(page);
+  const card = movieCards(page)
+    .filter({ has: page.locator("img") })
+    .first();
   const title = (await card.locator("h3").textContent()) ?? "";
   const posterSrc = await card.locator("img").getAttribute("src");
   const genre = (await card.locator("span.cap span").first().textContent()) ?? "";
   const dated = (await card.locator("span.cap span").nth(1).textContent()) ?? "";
   const caption = [genre, /\d{4}/.exec(dated)?.[0]].filter(Boolean).join(" · ");
-  await page.route(
-    (url) => url.pathname.includes("_serverFn"),
-    () => new Promise(() => {}),
-  );
+  await holdServerFns(page);
   await card.locator("h3 a").click();
-  await expect(page.getByRole("status").filter({ hasText: "Carregando filme" })).toBeAttached();
+  await expect(loadingMovie(page)).toBeAttached();
   await expect(page.locator("[data-poster-hero] img")).toHaveAttribute("src", posterSrc ?? "");
   await expect(page.locator("main[data-pending]").getByText(title, { exact: true })).toBeVisible();
   await expect(
@@ -198,14 +183,11 @@ test("on mobile a loading movie without a preview keeps the header in ink", asyn
   await page.goto("/");
   await expect(carousel(page)).toBeVisible();
 
-  await page.route(
-    (url) => url.pathname.includes("_serverFn"),
-    () => new Promise(() => {}),
-  );
+  await holdServerFns(page);
   await activeSlide(page).getByRole("link", { name: "Detalhes" }).click();
 
   const header = page.locator("header");
-  await expect(page.getByRole("status").filter({ hasText: "Carregando filme" })).toBeAttached();
+  await expect(loadingMovie(page)).toBeAttached();
   await expect(header).toHaveCSS("position", "absolute");
   await expect(header).toHaveCSS("color", "rgb(10, 10, 10)");
 });
@@ -215,16 +197,13 @@ test("on mobile a loading movie opened from a card puts a cream header over its 
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+  await waitForMovieGrid(page);
 
-  await page.route(
-    (url) => url.pathname.includes("_serverFn"),
-    () => new Promise(() => {}),
-  );
-  await page.locator("main article h3 a").first().click();
+  await holdServerFns(page);
+  await movieCards(page).locator("h3 a").first().click();
 
   const header = page.locator("header");
-  await expect(page.getByRole("status").filter({ hasText: "Carregando filme" })).toBeAttached();
+  await expect(loadingMovie(page)).toBeAttached();
   await expect(header).toHaveCSS("position", "absolute");
   await expect(header).toHaveCSS("color", "rgb(242, 240, 234)");
 
@@ -284,9 +263,7 @@ test("the cast carousel starts at the first actor after opening another movie", 
   await expect.poll(() => cast.evaluate((viewport) => viewport.scrollLeft)).toBeGreaterThan(0);
   expect(await settledScrollLeft(cast)).toBeGreaterThan(0);
 
-  const recommendation = page
-    .locator("section:has(h2:has-text('Descubra mais')) article h3 a")
-    .first();
+  const recommendation = recommendationLink(page);
   const title = await recommendation.innerText();
   await recommendation.click();
   await expect(page.locator("h1")).toHaveText(title);
@@ -305,9 +282,7 @@ test("the videos rail starts at the first video after opening another movie", as
   });
   expect(await settledScrollLeft(videos)).toBeGreaterThan(0);
 
-  const recommendation = page
-    .locator("section:has(h2:has-text('Descubra mais')) article h3 a")
-    .first();
+  const recommendation = recommendationLink(page);
   const title = await recommendation.innerText();
   await recommendation.click();
   await expect(page.locator("h1")).toHaveText(title);
@@ -318,8 +293,8 @@ test("the videos rail starts at the first video after opening another movie", as
 
 test("the synopsis starts collapsed after opening another movie", async ({ page, request }) => {
   await page.goto("/");
-  const paths = await page
-    .locator("main article h3 a")
+  const paths = await movieCards(page)
+    .locator("h3 a")
     .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
   let path = "";
   for (const candidate of paths) {
@@ -335,9 +310,7 @@ test("the synopsis starts collapsed after opening another movie", async ({ page,
   await page.getByRole("button", { name: "(ver mais)" }).click();
   await expect(page.getByRole("button", { name: "(ver menos)" })).toBeVisible();
 
-  const recommendation = page
-    .locator("section:has(h2:has-text('Descubra mais')) article h3 a")
-    .first();
+  const recommendation = recommendationLink(page);
   test.skip((await recommendation.count()) === 0, "the movie has no recommendations");
   const next = await recommendation.innerText();
   await recommendation.click();

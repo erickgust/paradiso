@@ -1,20 +1,13 @@
-import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { fixedRevealDelay, openDelay } from "./open-delay";
-
-const hydrationErrors: Array<string> = [];
-
-test.beforeEach(({ page }) => {
-  hydrationErrors.length = 0;
-  page.on("console", (message) => hydrationErrors.push(message.text()));
-  page.on("pageerror", (error) => hydrationErrors.push(error.message));
-});
-
-test.afterEach(() => {
-  expect(
-    hydrationErrors.filter((message) => /hydrat|React error #(418|423|425)/i.test(message)),
-  ).toEqual([]);
-});
+import {
+  expect,
+  fixedRevealDelay,
+  isChunk,
+  isServerFn,
+  openDelay,
+  recordRequests,
+  test,
+} from "./fixtures";
 
 const searchBox = (page: Page) => page.getByRole("combobox", { name: "Buscar filmes" });
 const trigger = (page: Page) => page.getByRole("button", { name: "Buscar filmes" });
@@ -126,7 +119,7 @@ test.describe("on a phone", () => {
   });
 });
 
-const isSearchChunk = (url: string) => url.includes("search-dialog");
+const isSearchChunk = isChunk("search-dialog");
 
 test("the search code loads only when search is about to open", async ({ page }) => {
   const requested: Array<string> = [];
@@ -189,13 +182,8 @@ test("hovering search while its code fails to load doesn't reload the page", asy
 });
 
 function countServerFnRequests(page: Page) {
-  const urls: Array<string> = [];
-  page.on("request", (request) => {
-    if (request.url().includes("_serverFn")) {
-      urls.push(request.url());
-    }
-  });
-  return () => urls.length;
+  const requests = recordRequests(page);
+  return () => requests.filter(isServerFn).length;
 }
 
 test("hovering the search button starts loading the popular films", async ({ page }) => {

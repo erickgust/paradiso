@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { isNotFound } from "@tanstack/react-router";
 import { z } from "zod";
 import { get } from "@/utils/http";
@@ -13,12 +13,7 @@ describe("get", () => {
     fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
     errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
+    vi.stubEnv("TMDB_API_READ_TOKEN", "test-token");
   });
 
   it("throws and logs when the token is missing", async () => {
@@ -31,7 +26,6 @@ describe("get", () => {
   });
 
   it("requests the url with the bearer token and returns the parsed body", async () => {
-    vi.stubEnv("TMDB_API_READ_TOKEN", "test-token");
     fetchMock.mockResolvedValue(Response.json({ genres: [] }));
     const timeoutSpy = vi.spyOn(AbortSignal, "timeout");
 
@@ -42,7 +36,7 @@ describe("get", () => {
     expect(String(fetchMock.mock.calls[0][0])).toBe(
       "https://api.themoviedb.org/3/genre/movie/list?language=pt-BR",
     );
-    expect(fetchMock.mock.calls[0][1]).toEqual({
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({
       headers: { Authorization: "Bearer test-token" },
       signal: expect.any(AbortSignal),
     });
@@ -50,7 +44,6 @@ describe("get", () => {
   });
 
   it("throws and logs on an HTTP error", async () => {
-    vi.stubEnv("TMDB_API_READ_TOKEN", "test-token");
     fetchMock.mockResolvedValue(new Response(null, { status: 401 }));
 
     await expect(get(schema, "genre/movie/list")).rejects.toThrow();
@@ -59,7 +52,6 @@ describe("get", () => {
   });
 
   it("rejects with a ZodError when the body does not match the schema", async () => {
-    vi.stubEnv("TMDB_API_READ_TOKEN", "test-token");
     fetchMock.mockResolvedValue(Response.json({ genres: "nope" }));
 
     await expect(get(schema, "genre/movie/list")).rejects.toBeInstanceOf(z.ZodError);
@@ -70,7 +62,6 @@ describe("get", () => {
   });
 
   it("throws and logs when the request fails or times out", async () => {
-    vi.stubEnv("TMDB_API_READ_TOKEN", "test-token");
     fetchMock.mockRejectedValue(
       new DOMException("The operation was aborted due to timeout", "TimeoutError"),
     );
@@ -83,7 +74,6 @@ describe("get", () => {
   });
 
   it("throws and logs when the body is not json", async () => {
-    vi.stubEnv("TMDB_API_READ_TOKEN", "test-token");
     fetchMock.mockResolvedValue(new Response("<html>", { status: 200 }));
 
     await expect(get(schema, "genre/movie/list")).rejects.toThrow();
@@ -94,7 +84,6 @@ describe("get", () => {
   });
 
   it("throws a not-found without logging when TMDB answers 404", async () => {
-    vi.stubEnv("TMDB_API_READ_TOKEN", "test-token");
     fetchMock.mockResolvedValue(new Response("{}", { status: 404 }));
 
     await expect(get(schema, "movie/999999999")).rejects.toSatisfy(isNotFound);

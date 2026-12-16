@@ -52,9 +52,7 @@ describe("pageCacheHeaders", () => {
         anHour.entry([]),
         aDay.entry({ complete: true }),
       ]),
-    ).toEqual({
-      "Netlify-CDN-Cache-Control": "public, durable, max-age=3600, stale-while-revalidate=3600",
-    });
+    ).toEqual({ "Netlify-CDN-Cache-Control": cdnCacheControl(anHour.seconds) });
   });
 
   it("leaves a page uncached when any of its data can't be cached", () => {

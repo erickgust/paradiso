@@ -1,28 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { MovieReq } from "./release-info";
+import { movieReq } from "@/testing/movie-req";
 import { getReleaseInfo } from "./release-info";
-
-function movieReq(overrides: Partial<MovieReq> = {}): MovieReq {
-  return {
-    id: 1,
-    runtime: 120,
-    genres: [],
-    title: "Filme",
-    overview: "",
-    poster_path: "/poster.jpg",
-    vote_average: 7,
-    vote_count: 1000,
-    recommendations: { results: [] },
-    release_dates: { results: [] },
-    release_date: "1999-10-15",
-    original_language: "en",
-    origin_country: ["US"],
-    production_countries: [{ iso_3166_1: "US" }],
-    credits: { cast: [], crew: [] },
-    videos: { results: [] },
-    ...overrides,
-  };
-}
 
 const brRelease = {
   iso_3166_1: "BR",
@@ -49,7 +27,7 @@ describe("getReleaseInfo", () => {
     });
   });
 
-  it("falls back to the origin country release when there is no BR release", () => {
+  it("falls back to the first production country's release when there is no BR release", () => {
     const movie = movieReq({ release_dates: { results: [usRelease] } });
 
     expect(getReleaseInfo(movie)).toEqual({

@@ -1,7 +1,9 @@
 import type { SearchSchemaInput } from "@tanstack/react-router";
 import { z } from "zod";
 
-export const genreIdsSchema = z.array(z.number().int().positive()).max(30);
+const maxGenres = 30;
+
+export const genreIdsSchema = z.array(z.number().int().positive()).max(maxGenres);
 
 export const sortOptions = ["popular", "score", "newest"] as const;
 
@@ -16,7 +18,7 @@ function isGenreId(id: unknown): id is number {
 }
 
 function parseGenreIds(genres: unknown): Array<number> {
-  if (!Array.isArray(genres) || genres.length > 30) {
+  if (!Array.isArray(genres) || genres.length > maxGenres) {
     return [];
   }
   const ids = genres.filter(isGenreId);

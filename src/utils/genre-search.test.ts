@@ -27,11 +27,10 @@ describe("parseHomeSearch", () => {
   it.each([["rating"], [3], [null]])("falls back to popular for the sort %j", (sort) => {
     expect(parseHomeSearch({ sort })).toEqual({ genres: [], sort: "popular" });
   });
-});
 
-describe("parseHomeSearch extras", () => {
   it("drops unknown keys", () => {
     const search = { genres: [16], sort: "score", page: 2 };
+
     expect(parseHomeSearch(search)).toEqual({
       genres: [16],
       sort: "score",
@@ -40,10 +39,18 @@ describe("parseHomeSearch extras", () => {
 });
 
 describe("genreIdsSchema", () => {
-  it("rejects what the url fallback hides", () => {
-    expect(genreIdsSchema.safeParse([1.5]).success).toBe(false);
-    expect(
-      genreIdsSchema.safeParse(Array.from({ length: 31 }, (_, index) => index + 1)).success,
-    ).toBe(false);
+  it.each([
+    [[16, 35]],
+    [Array.from({ length: 30 }, (_, index) => index + 1)],
+    [Array.from({ length: 31 }, (_, index) => index + 1)],
+    [[1.5]],
+    [[16, 1.5]],
+    [[0]],
+    [[-1]],
+    [["16"]],
+  ])("agrees with the url parser on %j", (genres) => {
+    const keptByUrl = parseHomeSearch({ genres }).genres.length > 0;
+
+    expect(genreIdsSchema.safeParse(genres).success).toBe(keptByUrl);
   });
 });

@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { stubTmdb } from "@/testing/stub-tmdb";
 import type { ReviewsReq } from "./movie-reviews";
 import { fetchReviewsOrNone, reviewInitials, reviewText, toReviews } from "./movie-reviews";
 
@@ -26,37 +27,20 @@ function details(overrides: Partial<ReviewReq["author_details"]>) {
 }
 
 describe("fetchReviewsOrNone", () => {
-  beforeEach(() => {
-    vi.stubEnv("TMDB_API_READ_TOKEN", "token");
-    vi.spyOn(console, "error").mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-  });
-
   it("asks TMDB for the movie's English reviews", async () => {
-    const fetchMock = vi.fn((_url: URL) =>
-      Promise.resolve(Response.json({ results: [review()], total_results: 1 })),
-    );
-    vi.stubGlobal("fetch", fetchMock);
+    const fetch = stubTmdb({
+      "movie/550/reviews": () => Response.json({ results: [review()], total_results: 1 }),
+    });
 
     await expect(fetchReviewsOrNone("550")).resolves.toEqual({
       results: [review()],
       total_results: 1,
     });
-    const url = fetchMock.mock.calls[0]?.[0];
-    expect(url?.pathname).toBe("/3/movie/550/reviews");
-    expect(url?.searchParams.get("language")).toBe("en-US");
+    expect(fetch.mock.calls[0]?.[0].searchParams.get("language")).toBe("en-US");
   });
 
   it("returns null instead of failing when TMDB fails", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() => Promise.resolve(new Response("", { status: 500 }))),
-    );
+    stubTmdb({ "movie/550/reviews": () => new Response("", { status: 500 }) });
 
     await expect(fetchReviewsOrNone("550")).resolves.toBeNull();
   });

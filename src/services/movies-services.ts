@@ -121,6 +121,8 @@ export const movieReqSchema = z.object({
   }),
 });
 
+export type MovieReq = z.infer<typeof movieReqSchema>;
+
 const listMoviesInputSchema = z.object({
   genres: genreIdsSchema,
   sort: sortSchema,

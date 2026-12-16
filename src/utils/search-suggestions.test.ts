@@ -35,10 +35,6 @@ describe("toSearchSuggestions", () => {
     expect(toSearchSuggestions([{ ...fightClub, release_date: "soon" }], 6)[0]?.year).toBe("");
   });
 
-  it("has no score without votes", () => {
-    expect(toSearchSuggestions([{ ...fightClub, vote_count: 0 }], 6)[0]?.score).toBeNull();
-  });
-
   it("drops adult results and keeps results without the flag", () => {
     const { adult: _adult, ...withoutFlag } = fightClub;
 

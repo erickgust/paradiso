@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { selectFeaturedCrew } from "./featured-crew";
+import { selectDirectors, selectFeaturedCrew } from "./featured-crew";
 
 describe("selectFeaturedCrew", () => {
   it("lists the featured jobs in order with their people", () => {
@@ -45,5 +45,19 @@ describe("selectFeaturedCrew", () => {
   it("returns nothing when no featured job exists", () => {
     expect(selectFeaturedCrew([{ id: 1, name: "X", job: "Producer" }])).toEqual([]);
     expect(selectFeaturedCrew([])).toEqual([]);
+  });
+});
+
+describe("selectDirectors", () => {
+  it("names TMDB's directors once each, in order", () => {
+    const crew = [
+      { id: 100, name: "Produtor", job: "Producer" },
+      { id: 4, name: "David Fincher", job: "Director" },
+      { id: 5, name: "Jim Uhls", job: "Screenplay" },
+      { id: 4, name: "David Fincher", job: "Director" },
+      { id: 7, name: "Co Diretor", job: "Director" },
+    ];
+
+    expect(selectDirectors(crew)).toEqual(["David Fincher", "Co Diretor"]);
   });
 });

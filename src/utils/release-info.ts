@@ -1,7 +1,4 @@
-import type { z } from "zod";
-import type { movieReqSchema } from "@/services/movies-services";
-
-export type MovieReq = z.infer<typeof movieReqSchema>;
+import type { MovieReq } from "@/services/movies-services";
 
 type Release = MovieReq["release_dates"]["results"][number]["release_dates"][number];
 

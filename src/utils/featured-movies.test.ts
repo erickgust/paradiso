@@ -1,17 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
+import { stubTmdb } from "@/testing/stub-tmdb";
 import { fetchFeaturedMovies } from "./featured-movies";
 import type { TmdbImage } from "./most-voted-image";
 import type { Video } from "./trailer";
-
-function stubTmdb(routes: Record<string, () => Response>) {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn((url: URL) => {
-      const route = Object.keys(routes).find((path) => url.pathname.endsWith(path));
-      return Promise.resolve(route ? routes[route]() : new Response("", { status: 500 }));
-    }),
-  );
-}
 
 const nowPlayingMovie = (
   id: number,
@@ -38,17 +29,6 @@ function emptyExtrasFor(ids: Array<number>) {
 }
 
 describe("fetchFeaturedMovies", () => {
-  beforeEach(() => {
-    vi.stubEnv("TMDB_API_READ_TOKEN", "token");
-    vi.spyOn(console, "error").mockImplementation(() => {});
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-  });
-
   it("keeps the first three usable films, in order", async () => {
     stubTmdb({
       "movie/now_playing": () =>

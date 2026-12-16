@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-
 import { dropMissingMaxRes, youtubeThumbnailUrl } from "./youtube-thumbnail";
 
-const maxRes = "https://i.ytimg.com/vi/abc/maxresdefault.jpg";
+const maxRes = youtubeThumbnailUrl("abc");
 const hq = "https://i.ytimg.com/vi/abc/hqdefault.jpg";
 
 function image(currentSrc: string, naturalWidth: number, complete = true) {
@@ -11,7 +10,7 @@ function image(currentSrc: string, naturalWidth: number, complete = true) {
 
 describe("youtubeThumbnailUrl", () => {
   it("points at the max-res thumbnail", () => {
-    expect(youtubeThumbnailUrl("abc")).toBe(maxRes);
+    expect(maxRes).toBe("https://i.ytimg.com/vi/abc/maxresdefault.jpg");
   });
 });
 

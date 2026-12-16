@@ -7,5 +7,9 @@ export default defineConfig({
     environment: "node",
     include: ["src/**/*.test.ts"],
     env: { TZ: "America/Sao_Paulo" },
+    unstubEnvs: true,
+    unstubGlobals: true,
+    restoreMocks: true,
+    clearMocks: true,
   },
 });

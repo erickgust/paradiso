@@ -1,24 +1,22 @@
-import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-
-const hydrationErrors: Array<string> = [];
-
-test.beforeEach(({ page }) => {
-  hydrationErrors.length = 0;
-  page.on("console", (message) => hydrationErrors.push(message.text()));
-  page.on("pageerror", (error) => hydrationErrors.push(error.message));
-});
+import {
+  activeSlide,
+  carousel,
+  cdnCacheControl,
+  expect,
+  failServerFns,
+  holdServerFns,
+  isServerFn,
+  movieCards,
+  recordRequests,
+  test,
+  waitForMovieGrid,
+} from "./fixtures";
 
 const genreButtons = (page: Page) =>
   page.locator('[aria-label="Filtrar por gênero"] button[aria-pressed]');
 
 const genre = (page: Page, name: string) => genreButtons(page).getByText(name, { exact: true });
-
-test.afterEach(() => {
-  expect(
-    hydrationErrors.filter((message) => /hydrat|React error #(418|423|425)/i.test(message)),
-  ).toEqual([]);
-});
 
 test("home renders genres and movies", async ({ page }) => {
   await page.goto("/");
@@ -26,25 +24,19 @@ test("home renders genres and movies", async ({ page }) => {
   await expect(page).toHaveTitle("Início - Paradiso");
   await expect.poll(() => genreButtons(page).count()).toBeGreaterThan(5);
   await expect(genre(page, "Todos")).toHaveAttribute("aria-pressed", "true");
-  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+  await waitForMovieGrid(page);
   await expect(page.getByText(/^(Mais de )?[\d.]+ filmes?$/)).toBeVisible();
-  await expect(page.locator("main article").first().getByRole("img")).toHaveAccessibleName(
+  await expect(movieCards(page).first().getByRole("img")).toHaveAccessibleName(
     /^(Nota no TMDB: \d+|Sem nota no TMDB)$/,
   );
 });
 
 test("genre filter requests movies through server functions only", async ({ page }) => {
-  const requestUrls: Array<string> = [];
-  page.on("request", (request) => {
-    const url = request.url();
-    if (url.includes("_serverFn") || url.includes("api.themoviedb.org")) {
-      requestUrls.push(url);
-    }
-  });
+  const requests = recordRequests(page);
 
   await page.goto("/");
 
-  const titles = page.locator("main article h3");
+  const titles = movieCards(page).locator("h3");
   await expect.poll(() => titles.count()).toBeGreaterThan(5);
   const initialTitles = await titles.allTextContents();
 
@@ -52,11 +44,9 @@ test("genre filter requests movies through server functions only", async ({ page
   await genre(page, "Comédia").click();
 
   await expect.poll(() => titles.allTextContents()).not.toEqual(initialTitles);
-  expect(requestUrls.length).toBeGreaterThan(0);
-  for (const url of requestUrls) {
-    expect(url).toContain("_serverFn");
-  }
-  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(0);
+  expect(requests.some(isServerFn)).toBe(true);
+  expect(requests.filter((url) => url.includes("api.themoviedb.org"))).toEqual([]);
+  await expect.poll(() => movieCards(page).count()).toBeGreaterThan(0);
 
   await genre(page, "Animação").click();
   await genre(page, "Comédia").click();
@@ -67,8 +57,8 @@ test("genre filter requests movies through server functions only", async ({ page
 test("selecting every genre narrows the grid to movies in all of them", async ({ page }) => {
   await page.goto("/");
 
-  const cards = page.locator("main article");
-  await expect.poll(() => cards.count()).toBeGreaterThan(5);
+  const cards = movieCards(page);
+  await waitForMovieGrid(page);
   const fullPage = await cards.count();
 
   for (const button of await genreButtons(page)
@@ -110,7 +100,7 @@ test("todos clears the genre filter", async ({ page }) => {
 test("a card opens the details page and the header link returns home", async ({ page }) => {
   await page.goto("/");
 
-  await page.locator("main article a").first().click();
+  await movieCards(page).locator("a").first().click();
 
   await expect(page.getByRole("heading", { name: "Detalhes" })).toBeVisible();
   const heading = page.getByRole("heading", { level: 1 });
@@ -133,7 +123,7 @@ test("the genre filter survives opening a movie and going back", async ({ page }
   await expect(page).toHaveURL(/genres=/);
   await expect(page.getByRole("status")).toHaveCount(0);
 
-  await page.locator("main article a").first().click();
+  await movieCards(page).locator("a").first().click();
   await expect(page.getByRole("heading", { name: "Detalhes" })).toBeVisible();
   await page.goBack();
 
@@ -141,13 +131,20 @@ test("the genre filter survives opening a movie and going back", async ({ page }
   await expect(checkedGenres(page)).toHaveCount(1);
 });
 
-test("a filtered url is rendered with its filter on the server", async ({ page, request }) => {
+test("a filtered url is rendered with its filter on the server", async ({ page, browser }) => {
   await page.goto("/");
   await genre(page, "Animação").click();
   await expect(page).toHaveURL(/genres=/);
 
-  const html = await (await request.get(page.url())).text();
-  expect(html.match(/aria-pressed="true"/g)).toHaveLength(2);
+  const serverOnly = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const rendered = await serverOnly.newPage();
+    await rendered.goto(page.url());
+    await expect(checkedGenres(rendered)).toHaveCount(1);
+    await expect(genre(rendered, "Animação")).toHaveAttribute("aria-pressed", "true");
+  } finally {
+    await serverOnly.close();
+  }
 });
 
 const sortButton = (page: Page, name: string) =>
@@ -155,7 +152,7 @@ const sortButton = (page: Page, name: string) =>
 
 test("sorting by score reorders the grid and keeps the genre filter", async ({ page }) => {
   await page.goto("/");
-  const titles = page.locator("main article h3");
+  const titles = movieCards(page).locator("h3");
   await expect.poll(() => titles.count()).toBeGreaterThan(5);
   const popularTitles = await titles.allTextContents();
 
@@ -170,8 +167,7 @@ test("sorting by score reorders the grid and keeps the genre filter", async ({ p
   await expect(page.getByRole("status")).toHaveCount(0);
   await expect.poll(() => titles.allTextContents()).not.toEqual(popularTitles);
 
-  const labels = await page
-    .locator("main article")
+  const labels = await movieCards(page)
     .getByRole("img", { name: /TMDB/ })
     .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("aria-label") ?? ""));
   const scores = labels.map((label) => Number(/(\d+)$/.exec(label)?.[1]));
@@ -181,7 +177,7 @@ test("sorting by score reorders the grid and keeps the genre filter", async ({ p
 
 test("sorting by newest shows no movie from a future year", async ({ page }) => {
   await page.goto("/?sort=newest");
-  const captions = page.locator("main article .cap").filter({ hasText: " · " });
+  const captions = movieCards(page).locator(".cap").filter({ hasText: " · " });
   await expect.poll(() => captions.count()).toBeGreaterThan(5);
 
   const years = (await captions.allTextContents()).map((text) => Number(/(\d{4})/.exec(text)?.[1]));
@@ -203,23 +199,16 @@ test("a sorted url is rendered sorted on the server", async ({ request }) => {
 
 test("quick clicks keep every genre while movies load", async ({ page }) => {
   await page.goto("/");
-  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+  await waitForMovieGrid(page);
 
-  await page.route(
-    (url) => url.pathname.includes("_serverFn"),
-    async (route) => {
-      await new Promise<void>((resolve) => {
-        setTimeout(resolve, 1500);
-      });
-      await route.continue();
-    },
-  );
+  const release = await holdServerFns(page);
 
   await genre(page, "Animação").click();
   await genre(page, "Comédia").click();
 
-  await expect(checkedGenres(page)).toHaveCount(2, { timeout: 1000 });
+  await expect(checkedGenres(page)).toHaveCount(2);
   await expect(page.getByRole("status")).toBeVisible();
+  await release();
   await expect(page.getByRole("status")).toHaveCount(0, { timeout: 15_000 });
 
   const genres: unknown = JSON.parse(new URL(page.url()).searchParams.get("genres") ?? "[]");
@@ -228,12 +217,9 @@ test("quick clicks keep every genre while movies load", async ({ page }) => {
 
 test("movies that failed to load show the error screen and can be retried", async ({ page }) => {
   await page.goto("/");
-  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+  await waitForMovieGrid(page);
 
-  await page.route(
-    (url) => url.pathname.includes("_serverFn"),
-    (route) => route.fulfill({ status: 500, body: "" }),
-  );
+  await failServerFns(page);
   await genre(page, "Animação").click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Sessão interrompida" })).toBeVisible();
@@ -242,23 +228,23 @@ test("movies that failed to load show the error screen and can be retried", asyn
   await page.unrouteAll();
   await page.getByRole("button", { name: "Tentar novamente" }).click();
 
-  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+  await waitForMovieGrid(page);
 });
 
 test("hovering a movie card does not hide the grid", async ({ page }) => {
   await page.goto("/");
-  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+  await waitForMovieGrid(page);
 
-  await page.locator("main article a").first().hover();
+  await movieCards(page).locator("a").first().hover();
 
   await expect(page.getByRole("status")).toHaveCount(0);
-  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+  await waitForMovieGrid(page);
 });
 
 test("cards load posters sized for the card, lazily", async ({ page }) => {
   await page.goto("/");
 
-  const posters = page.locator("main article img");
+  const posters = movieCards(page).locator("img");
   await expect.poll(() => posters.count()).toBeGreaterThan(5);
 
   for (const poster of await posters.all()) {
@@ -267,8 +253,6 @@ test("cards load posters sized for the card, lazily", async ({ page }) => {
   }
 });
 
-const isServerFn = (url: string) => url.includes("/_serverFn/");
-
 test("data the browser fetches later is cacheable on the cdn", async ({ page }) => {
   test.skip(
     !!process.env.BASE_URL,
@@ -276,20 +260,16 @@ test("data the browser fetches later is cacheable on the cdn", async ({ page }) 
   );
 
   await page.goto("/");
-  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+  await waitForMovieGrid(page);
 
   const movies = page.waitForResponse((response) => isServerFn(response.url()));
   await genre(page, "Animação").click();
-  expect((await movies).headers()["netlify-cdn-cache-control"]).toBe(
-    "public, durable, max-age=3600, stale-while-revalidate=3600",
-  );
+  expect((await movies).headers()["netlify-cdn-cache-control"]).toBe(cdnCacheControl(3600));
   await expect(page.getByRole("status")).toHaveCount(0);
 
   const movie = page.waitForResponse((response) => isServerFn(response.url()));
-  await page.locator("main article a").first().hover();
-  expect((await movie).headers()["netlify-cdn-cache-control"]).toBe(
-    "public, durable, max-age=3600, stale-while-revalidate=3600",
-  );
+  await movieCards(page).locator("a").first().hover();
+  expect((await movie).headers()["netlify-cdn-cache-control"]).toBe(cdnCacheControl(3600));
 });
 
 test("abc areal is served by the site, not google fonts", async ({ page }) => {
@@ -302,7 +282,7 @@ test("abc areal is served by the site, not google fonts", async ({ page }) => {
   });
 
   await page.goto("/");
-  await expect.poll(() => page.locator("main article").count()).toBeGreaterThan(5);
+  await waitForMovieGrid(page);
 
   const loaded = await page.evaluate(async () => {
     await document.fonts.ready;
@@ -316,17 +296,11 @@ test("abc areal is served by the site, not google fonts", async ({ page }) => {
 });
 
 test("show more appends the next page of films", async ({ page }) => {
-  const requestUrls: Array<string> = [];
-  page.on("request", (request) => {
-    const url = request.url();
-    if (url.includes("_serverFn") || url.includes("api.themoviedb.org")) {
-      requestUrls.push(url);
-    }
-  });
+  const requests = recordRequests(page);
 
   await page.goto("/");
-  const cards = page.locator("main article");
-  await expect.poll(() => cards.count()).toBeGreaterThan(5);
+  const cards = movieCards(page);
+  await waitForMovieGrid(page);
   const firstPage = await cards.count();
   const firstTitle = await cards.first().locator("h3").innerText();
 
@@ -334,16 +308,14 @@ test("show more appends the next page of films", async ({ page }) => {
 
   await expect.poll(() => cards.count()).toBeGreaterThan(firstPage);
   await expect(cards.first().locator("h3")).toHaveText(firstTitle);
-  expect(requestUrls.length).toBeGreaterThan(0);
-  for (const url of requestUrls) {
-    expect(url).toContain("_serverFn");
-  }
+  expect(requests.some(isServerFn)).toBe(true);
+  expect(requests.filter((url) => url.includes("api.themoviedb.org"))).toEqual([]);
 });
 
 test("changing the filter starts again from the first page", async ({ page }) => {
   await page.goto("/");
-  const cards = page.locator("main article");
-  await expect.poll(() => cards.count()).toBeGreaterThan(5);
+  const cards = movieCards(page);
+  await waitForMovieGrid(page);
   const firstPage = await cards.count();
 
   await page.getByRole("button", { name: "Mostrar mais filmes" }).click();
@@ -356,8 +328,8 @@ test("changing the filter starts again from the first page", async ({ page }) =>
 
 test("show more keeps keyboard focus while the next page loads", async ({ page }) => {
   await page.goto("/");
-  const cards = page.locator("main article");
-  await expect.poll(() => cards.count()).toBeGreaterThan(5);
+  const cards = movieCards(page);
+  await waitForMovieGrid(page);
   const firstPage = await cards.count();
 
   const showMore = page.getByRole("button", { name: /^(Mostrar mais filmes|Carregando…)$/ });
@@ -367,11 +339,6 @@ test("show more keeps keyboard focus while the next page loads", async ({ page }
   await expect.poll(() => cards.count()).toBeGreaterThan(firstPage);
   await expect(showMore).toBeFocused();
 });
-
-const carousel = (page: Page) => page.locator('[aria-roledescription="carousel"]');
-
-const activeSlide = (page: Page) =>
-  carousel(page).locator('[aria-roledescription="slide"][data-active]');
 
 const nextFeatured = (page: Page) =>
   carousel(page).getByRole("button", { name: "Próximo filme em destaque" });

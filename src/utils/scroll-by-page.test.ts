@@ -1,13 +1,9 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scrollByPage } from "./scroll-by-page";
 
 function stubReducedMotion(matches: boolean) {
   vi.stubGlobal("window", { matchMedia: () => ({ matches }) });
 }
-
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
 
 describe("scrollByPage", () => {
   it("scrolls most of the visible width, smoothly, in the given direction", () => {

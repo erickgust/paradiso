@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderFilmCard, renderHomeCard } from "./og-image";
+import { posterImage } from "./tmdb-image";
 
 const card = {
   title: "Everything the River Remembers, Part Two",
@@ -20,10 +21,6 @@ function jpegSize(jpeg: Uint8Array) {
   return { width: view.getUint16(offset + 7), height: view.getUint16(offset + 5) };
 }
 
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
 describe("renderFilmCard", () => {
   it("draws the drape panel without fetching when the film has no poster", async () => {
     const fetch = vi.fn();
@@ -43,10 +40,7 @@ describe("renderFilmCard", () => {
     await expect(renderFilmCard(card)).rejects.toThrow(
       "TMDB request failed: Error: offline for poster /poster.jpg",
     );
-    expect(fetch).toHaveBeenCalledWith(
-      "https://image.tmdb.org/t/p/w440_and_h660_bestv2/poster.jpg",
-      expect.anything(),
-    );
+    expect(fetch).toHaveBeenCalledWith(posterImage("/poster.jpg", "card").src, expect.anything());
   });
 
   it("fails when the poster answers with an error", async () => {

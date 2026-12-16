@@ -1,3 +1,4 @@
+import type { MovieReq } from "@/services/movies-services";
 import type { CrewCredit } from "./featured-crew";
 import { selectDirectors, selectFeaturedCrew } from "./featured-crew";
 import { countLabel } from "./count-label";
@@ -5,7 +6,6 @@ import { movieOrigin } from "./movie-origin";
 import type { Review, ReviewsReq } from "./movie-reviews";
 import { toReviews } from "./movie-reviews";
 import { formatDate } from "./format-date";
-import type { MovieReq } from "./release-info";
 import { getReleaseInfo } from "./release-info";
 import { tmdbScore } from "./tmdb-score";
 import type { Trailer, VideoTile } from "./trailer";

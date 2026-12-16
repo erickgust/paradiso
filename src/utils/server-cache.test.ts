@@ -76,7 +76,6 @@ describe("createServerCache", () => {
       .mockResolvedValueOnce("movie");
 
     await expect(cache("a", load)).rejects.toThrow("boom");
-    await Promise.resolve();
 
     expect(await cache("a", load)).toBe("movie");
     expect(load).toHaveBeenCalledTimes(2);
@@ -91,7 +90,6 @@ describe("createServerCache", () => {
     const load = vi.fn(() => Promise.resolve({ complete: false }));
 
     await cache("a", load);
-    await Promise.resolve();
     await cache("a", load);
 
     expect(load).toHaveBeenCalledTimes(2);
