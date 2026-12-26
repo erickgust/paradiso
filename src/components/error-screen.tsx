@@ -1,6 +1,8 @@
 import { Link, useRouter } from "@tanstack/react-router";
 
 import { primaryButton, secondaryButton } from "@/components/button-styles";
+import { PageTitle } from "@/components/page-title";
+import { contentId } from "@/components/skip-link";
 import { longestWordLength, titleLength } from "@/utils/longest-word";
 
 type ErrorScreenProps = {
@@ -31,7 +33,11 @@ export function ErrorScreen({ onRetry }: ErrorScreenProps) {
   const { label, code, title, text } = onRetry ? failure : notFound;
 
   return (
-    <main className="mx-auto grid w-full max-w-360 gap-12 px-5 pt-8 pb-20 md:px-16 md:pt-16 lg:grid-cols-[minmax(0,28.5rem)_minmax(0,1fr)] lg:items-start lg:pt-12">
+    <main
+      id={contentId}
+      tabIndex={-1}
+      className="mx-auto grid w-full max-w-360 gap-12 px-5 pt-8 pb-20 outline-none md:px-16 md:pt-16 lg:grid-cols-[minmax(0,28.5rem)_minmax(0,1fr)] lg:items-start lg:pt-12"
+    >
       <div
         aria-hidden="true"
         className="hidden aspect-2/3 flex-col justify-between bg-ink p-6 text-cream lg:flex"
@@ -43,7 +49,7 @@ export function ErrorScreen({ onRetry }: ErrorScreenProps) {
       <div className="flex min-w-0 flex-col gap-6 lg:gap-10">
         <div className="@container flex flex-col gap-1 lg:gap-0">
           <span className="cap text-muted">{label}</span>
-          <h1
+          <PageTitle
             className="display-title font-normal"
             style={{
               "--longest-word": longestWordLength(title),
@@ -51,7 +57,7 @@ export function ErrorScreen({ onRetry }: ErrorScreenProps) {
             }}
           >
             {title}
-          </h1>
+          </PageTitle>
         </div>
 
         <p className="max-w-xl border-t border-rule pt-2.5 text-value">{text}</p>

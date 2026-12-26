@@ -26,6 +26,7 @@ import { Synopsis } from "@/components/movie-synopsis";
 import { pressable } from "@/components/pressable";
 import { moreLink, ReviewCard } from "@/components/review-card";
 import { ShareButton } from "@/components/share-button";
+import { contentId } from "@/components/skip-link";
 import { VideoLink } from "@/components/video-link";
 import { genresPolicy, loadGenreCatalog, useGenreCatalog } from "@/services/genres-services";
 import { movieQueryOptions, moviePolicy } from "@/services/movies-services";
@@ -126,7 +127,11 @@ function MovieDetails() {
   ];
 
   return (
-    <main className="flex flex-col gap-14 pb-5 lg:gap-20 lg:pb-20">
+    <main
+      id={contentId}
+      tabIndex={-1}
+      className="flex flex-col gap-14 pb-5 outline-none lg:gap-20 lg:pb-20"
+    >
       <section className="mx-auto grid w-full max-w-360 lg:grid-cols-[minmax(0,28.5rem)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-16 lg:pt-12">
         <PosterFrame posterPath={movie.posterPath} title={movie.title}>
           {movie.posterPath !== null && (
@@ -172,7 +177,7 @@ function MovieDetails() {
             </div>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {movie.trailer && (
               <VideoLink
                 videoKey={movie.trailer.key}
@@ -253,7 +258,10 @@ function MovieDetails() {
                 </div>
                 <span className="flex flex-col gap-0.5 md:gap-0">
                   <span className="cap text-muted">{video.label}</span>
-                  <span className="text-card-sm text-pretty transition-colors duration-150 ease-out-quint group-hover:text-muted md:text-tile">
+                  <span
+                    lang={video.lang}
+                    className="text-card-sm text-pretty transition-colors duration-150 ease-out-quint group-hover:text-muted md:text-tile"
+                  >
                     {video.name}
                   </span>
                 </span>
@@ -293,6 +301,7 @@ function MovieDetails() {
               controller={castCarousel}
               slidesPerPage="auto"
               aria-label="Elenco"
+              aria-roledescription="carrossel"
               className={({ canPrevious, canNext }) =>
                 canPrevious || canNext ? "pointer-fine:cursor-grab" : ""
               }

@@ -9,7 +9,7 @@ export type Video = {
 
 export type Trailer = Pick<Video, "key" | "name">;
 
-export type VideoTile = Pick<Video, "key" | "name"> & { label: string };
+export type VideoTile = Pick<Video, "key" | "name"> & { label: string; lang: string };
 
 const languageRank = ["pt", "en"];
 
@@ -47,7 +47,11 @@ export function selectVideos(videos: Array<Video>): Array<VideoTile> {
   return videoTypes
     .flatMap(([type, label]) => {
       const best = bestOfType(videos, type);
-      return best ? [{ key: best.key, name: best.name, label }] : [];
+      if (!best) {
+        return [];
+      }
+      const lang = best.iso_639_1 === "pt" ? "pt-BR" : best.iso_639_1;
+      return [{ key: best.key, name: best.name, label, lang }];
     })
     .slice(0, maxVideos);
 }

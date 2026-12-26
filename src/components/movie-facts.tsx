@@ -44,10 +44,7 @@ export function Score({ movie, className }: ScoreProps) {
 export function Rating({ movie }: { movie: MovieDetails }) {
   return (
     <span className="flex items-center gap-2">
-      <span
-        aria-label={`Classificação ${movie.ageRestriction}`}
-        className="inline-flex h-5.5 min-w-5.5 items-center justify-center border border-ink px-1 text-xs mono tracking-normal"
-      >
+      <span className="inline-flex h-5.5 min-w-5.5 items-center justify-center border border-ink px-1 text-xs mono tracking-normal">
         {movie.ageRestriction}
       </span>
       <span className="cap text-muted">{movie.country}</span>
@@ -61,7 +58,7 @@ export function GenreLinks({ movie }: { movie: MovieDetails }) {
       <Link
         to="/"
         search={{ genres: [genre.id] }}
-        className="text-ink no-underline hover:underline"
+        className="inline-flex min-h-6 items-center text-ink no-underline hover:underline"
       >
         {genre.name}
       </Link>

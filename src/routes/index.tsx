@@ -10,7 +10,9 @@ import { RetryErrorScreen } from "@/components/error-screen";
 import { FeaturedCarousel } from "@/components/featured-carousel";
 import { Genres } from "@/components/genres";
 import { MovieCard, MovieCardSkeleton } from "@/components/movie-card";
+import { PageTitle } from "@/components/page-title";
 import { pressable } from "@/components/pressable";
+import { contentId } from "@/components/skip-link";
 import { SortControl } from "@/components/sort-control";
 import { genresPolicy, loadGenreCatalog, useGenreCatalog } from "@/services/genres-services";
 import {
@@ -23,6 +25,7 @@ import { pageCacheHeaders } from "@/utils/cache-policy";
 import { filmCount } from "@/utils/count-label";
 import { parseHomeSearch, validateHomeSearch } from "@/utils/genre-search";
 import type { Sort } from "@/utils/genre-search";
+import { gridStatus, noFilmsFound } from "@/utils/grid-status";
 import { mergePages } from "@/utils/paged-movies";
 import { tmdbScore } from "@/utils/tmdb-score";
 import { toggleGenre } from "@/utils/toggle-genre";
@@ -103,15 +106,19 @@ function Home() {
 
   return (
     <main>
+      <PageTitle className="sr-only">Filmes em cartaz e populares</PageTitle>
+      <p role="status" className="sr-only">
+        {gridStatus({ isLoading, total: totalResults, shown: movies.length })}
+      </p>
       <FeaturedCarousel movies={featured} />
       <section className="border-b border-rule bg-white md:sticky md:top-0 md:z-10">
         <div className="mx-auto flex max-w-360 flex-col gap-4 px-5 pt-6 pb-4 md:px-16 md:pt-8 md:pb-5">
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between md:gap-6">
             <div className="flex flex-col">
               <span className="cap text-muted">{filmCount(totalResults)}</span>
-              <h1 className="text-heading-sm font-normal md:text-heading">
+              <h2 className="text-heading-sm font-normal md:text-heading">
                 {headings[selectedSort]}
-              </h1>
+              </h2>
             </div>
             <SortControl sort={requested.sort} onSort={handleSort} />
           </div>
@@ -124,15 +131,19 @@ function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-360 px-5 pt-6 pb-12 md:px-16 md:pt-8 md:pb-16">
+      <section
+        id={contentId}
+        tabIndex={-1}
+        className="mx-auto max-w-360 px-5 pt-6 pb-12 outline-none md:scroll-mt-44 md:px-16 md:pt-8 md:pb-16"
+      >
         {isLoading ? (
-          <div role="status" aria-label="Carregando filmes" aria-busy="true" className={movieGrid}>
+          <div aria-hidden="true" className={movieGrid}>
             {skeletonKeys.map((key) => (
               <MovieCardSkeleton key={key} />
             ))}
           </div>
         ) : movies.length === 0 ? (
-          <p className="text-value text-muted">Nenhum filme encontrado com esses gêneros</p>
+          <p className="text-value text-muted">{noFilmsFound}</p>
         ) : (
           <div className="flex flex-col items-center gap-3 md:gap-12">
             <div className={cn(movieGrid, "w-full")}>

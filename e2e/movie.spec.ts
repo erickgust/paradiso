@@ -17,7 +17,7 @@ const recommendationLink = (page: Page) =>
   page.locator("section:has(h2:has-text('Descubra mais')) article h3 a").first();
 
 const loadingMovie = (page: Page) =>
-  page.getByRole("status").filter({ hasText: "Carregando filme" });
+  page.getByRole("status").filter({ hasText: /^Carregando filme$/ });
 
 test("/550 is rendered on the server and shows the movie details", async ({ page, request }) => {
   const html = await (await request.get("/550")).text();
@@ -78,6 +78,23 @@ test("opening another movie swaps the poster at once, over the card's cached ima
   await expect(page.locator("h1")).toHaveText(title);
 });
 
+test("opening a film and going back focus each page's heading", async ({ page }) => {
+  await page.goto("/");
+  await waitForMovieGrid(page);
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).not.toBeFocused();
+  const card = movieCards(page).first().locator("h3 a");
+  const title = await card.innerText();
+
+  await card.click();
+  await expect(heading).toHaveText(title);
+  await expect(heading).toBeFocused();
+
+  await page.goBack();
+  await waitForMovieGrid(page);
+  await expect(heading).toBeFocused();
+});
+
 for (const path of ["/abc", "/999999999"]) {
   test(`${path} answers 404 with the error screen`, async ({ page }) => {
     const response = await page.goto(path);
@@ -85,7 +102,7 @@ for (const path of ["/abc", "/999999999"]) {
     expect(response?.status()).toBe(404);
     await expect(page.getByRole("heading", { level: 1, name: "Saiu de cartaz" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Tentar novamente" })).toHaveCount(0);
-    await expect(page).toHaveTitle("Início - Paradiso");
+    await expect(page).toHaveTitle("Página não encontrada - Paradiso");
   });
 }
 
@@ -93,6 +110,7 @@ test("an unknown nested route shows the error screen", async ({ page }) => {
   await page.goto("/foo/bar");
 
   await expect(page.getByRole("heading", { level: 1, name: "Saiu de cartaz" })).toBeVisible();
+  await expect(page).toHaveTitle("Página não encontrada - Paradiso");
 });
 
 test("successful pages are cacheable on the cdn and failures are not", async ({ request }) => {
@@ -133,11 +151,16 @@ test("a movie that failed to load can be retried", async ({ page }) => {
 
   const retry = page.getByRole("button", { name: "Tentar novamente" });
   await expect(retry).toBeVisible();
+  await expect(page).toHaveTitle("Erro ao carregar - Paradiso");
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText("Sessão interrompida");
+  await expect(heading).toBeFocused();
 
   await page.unrouteAll();
   await retry.click();
 
   await expect(page.getByRole("heading", { name: "Detalhes" })).toBeVisible();
+  await expect(heading).toBeFocused();
 });
 
 test("a movie that is loading shows its skeleton at the top, under the regular header", async ({
@@ -348,6 +371,7 @@ test("/550 lists up to three videos with the trailer first", async ({ page }) =>
     count === 1 ? "1 vídeo" : `${count} vídeos`,
   );
   await expect(tiles.first().locator(".cap")).toHaveText("Trailer");
+  await expect(tiles.first().locator("[lang]")).toHaveAttribute("lang", /^(pt-BR|en)$/);
 
   const hrefs = await tiles.evaluateAll((links) => links.map((link) => link.getAttribute("href")));
   for (const href of hrefs) {
@@ -382,12 +406,13 @@ test("/550 shows up to three TMDB reviews, rendered on the server", async ({ pag
   ).toHaveAttribute("href", "https://www.themoviedb.org/movie/550/reviews");
 
   const hrefs = await cards
-    .getByRole("link", { name: /^Ler a review de .+ no TMDB$/ })
+    .getByRole("link", { name: /^Ler no TMDB: review de .+$/ })
     .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
   expect(hrefs.length).toBe(await cards.count());
   for (const href of hrefs) {
     expect(href).toMatch(/^https:\/\/www\.themoviedb\.org\/review\//);
   }
+  await expect(cards.first().locator("p")).toHaveAttribute("lang", "en");
 });
 
 for (const width of [375, 1440]) {
@@ -495,6 +520,46 @@ test("share copies the page link where the share sheet is missing", async ({ pag
   await expect(page.getByRole("button", { name: "Link copiado" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(page.url());
   await expect(page.getByRole("button", { name: "Compartilhar" })).toBeVisible();
+});
+
+test("share says so when the link can't be copied", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: undefined });
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: () => Promise.reject(new Error("denied")) },
+    });
+  });
+  await page.goto("/550");
+
+  await page.getByRole("button", { name: "Compartilhar" }).click();
+
+  await expect(page.getByRole("alert")).toHaveText("Não foi possível copiar o link.");
+});
+
+test("the copied label only fades with reduced motion", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "share", { value: undefined });
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/550");
+
+  await page.getByRole("button", { name: "Compartilhar" }).click();
+
+  const copied = page.getByRole("button", { name: "Link copiado" });
+  await expect(copied.locator("svg")).toHaveCSS("animation-name", "fade-in");
+  await expect(copied.getByText("Link copiado").last()).toHaveCSS("animation-name", "fade-in");
+});
+
+test("/550 genre links are at least 24px tall", async ({ page }) => {
+  await page.goto("/550");
+
+  const genres = page.locator("dd a[href*='genres=']").filter({ visible: true });
+  await expect(genres.first()).toBeVisible();
+  const heights = await genres.evaluateAll((links) =>
+    links.map((link) => link.getBoundingClientRect().height),
+  );
+  expect(Math.min(...heights)).toBeGreaterThanOrEqual(24);
 });
 
 test("share opens the share sheet with the page link", async ({ page }) => {

@@ -1,5 +1,6 @@
 import { clsx as cn } from "cn/lite";
 import type { ReactNode } from "react";
+import { PageTitle } from "@/components/page-title";
 import { longestWordLength, titleLength } from "@/utils/longest-word";
 
 export const posterSizing = "md:mx-auto md:mt-8 md:w-full md:max-w-sm lg:m-0 lg:max-w-none";
@@ -32,7 +33,7 @@ export function PosterFrame({ posterPath, title, children }: PosterFrameProps) {
       )}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/40 to-transparent md:hidden"
+        className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/60 via-black/60 via-40% to-transparent md:hidden"
       />
     </div>
   );
@@ -42,10 +43,10 @@ type MovieHeadingProps = {
   title: string;
   genre: string;
   year: string;
-  as?: "h1" | "div";
+  as?: "div" | typeof PageTitle;
 };
 
-export function MovieHeading({ title, genre, year, as: Tag = "h1" }: MovieHeadingProps) {
+export function MovieHeading({ title, genre, year, as: Tag = PageTitle }: MovieHeadingProps) {
   const caption = [genre, year].filter(Boolean).join(" · ");
 
   return (

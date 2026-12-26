@@ -59,7 +59,7 @@ export async function waitForMovieGrid(page: Page) {
   await expect.poll(() => movieCards(page).count()).toBeGreaterThan(5);
 }
 
-export const carousel = (page: Page) => page.locator('[aria-roledescription="carousel"]');
+export const carousel = (page: Page) => page.locator('[aria-roledescription="carrossel"]');
 
 export const activeSlide = (page: Page) =>
   carousel(page).locator('[aria-roledescription="slide"][data-active]');

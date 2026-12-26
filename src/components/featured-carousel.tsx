@@ -73,20 +73,16 @@ function FeaturedSlide({ movie, first, withControls }: FeaturedSlideProps) {
         />
       </picture>
       <div
-        aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 h-[62%] bg-linear-to-b from-transparent to-black/50 md:h-3/5"
-      />
-      <div
         className={cn(
-          "absolute inset-x-0",
-          withControls ? "bottom-20.25 md:bottom-29.25" : "bottom-4 md:bottom-12",
+          "absolute inset-x-0 bottom-0 bg-linear-to-b from-transparent via-black/65 via-[6rem] to-black/65 pt-24",
+          withControls ? "pb-20.25 md:pb-29.25" : "pb-4 md:pb-12",
         )}
       >
         <div className="mx-auto max-w-360 px-5 md:px-16">
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
             <div className="@container flex min-w-0 flex-col gap-3 md:flex-1 md:gap-4">
               <div className="flex flex-col gap-1">
-                <span className="cap font-semibold text-cream/70">Em destaque</span>
+                <span className="cap font-semibold text-cream">Em destaque</span>
                 <h2
                   className="hero-title font-normal"
                   style={{
@@ -101,13 +97,13 @@ function FeaturedSlide({ movie, first, withControls }: FeaturedSlideProps) {
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-2xs mono leading-[1.3]">
                 {date !== "" && (
                   <>
-                    <dt className="text-cream/70">Nos cinemas</dt>
+                    <dt className="text-cream/85">Nos cinemas</dt>
                     <dd className="text-cream">{date}</dd>
                   </>
                 )}
                 {genre !== "" && (
                   <>
-                    <dt className="text-cream/70">Gênero</dt>
+                    <dt className="text-cream/85">Gênero</dt>
                     <dd className="text-cream">{genre}</dd>
                   </>
                 )}
@@ -170,6 +166,7 @@ export function FeaturedCarousel({ movies }: FeaturedCarouselProps) {
       loop
       data-featured
       aria-label="Filmes em destaque"
+      aria-roledescription="carrossel"
       className="relative h-161 overflow-hidden bg-ink text-cream md:h-182"
     >
       {({ page }) => (
@@ -189,7 +186,7 @@ export function FeaturedCarousel({ movies }: FeaturedCarouselProps) {
           </CarouselViewport>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/40 to-transparent md:h-40"
+            className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-linear-to-b from-black/60 via-black/60 via-40% to-transparent md:h-40"
           />
 
           {withControls && (

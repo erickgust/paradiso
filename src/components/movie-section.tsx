@@ -12,7 +12,7 @@ export function Section({ id, title, aside, children }: SectionProps) {
       className="mx-auto flex w-full max-w-360 flex-col gap-5 px-5 md:gap-6 md:px-16"
     >
       <div className="flex items-baseline justify-between border-t border-rule pt-2.5">
-        <h2 id={id} className="cap font-normal text-faint">
+        <h2 id={id} className="cap font-normal text-muted">
           {title}
         </h2>
         {aside}

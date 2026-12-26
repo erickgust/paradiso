@@ -2,18 +2,20 @@ import type { QueryClient } from "@tanstack/react-query";
 import { HeadContent, Scripts, createRootRouteWithContext } from "@tanstack/react-router";
 import { ErrorScreen } from "@/components/error-screen";
 import { Header } from "@/components/header";
+import { SkipLink } from "@/components/skip-link";
 import appCss from "@/index.css?url";
 import { StrictMode } from "react";
+import { defaultTitle } from "@/utils/default-title";
 import { siteMeta } from "@/utils/og-card";
 import { siteOrigin } from "@/utils/site-origin";
 import { imageOrigin } from "@/utils/tmdb-image";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
-      { title: "Início - Paradiso" },
+      { title: defaultTitle(matches) },
       ...siteMeta(siteOrigin()),
     ],
     links: [
@@ -35,6 +37,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       </head>
       <body>
         <StrictMode>
+          <SkipLink />
           <Header />
           {children}
         </StrictMode>

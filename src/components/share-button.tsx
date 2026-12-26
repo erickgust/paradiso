@@ -13,6 +13,7 @@ type ShareButtonProps = {
 
 export function ShareButton({ title, className }: ShareButtonProps) {
   const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     if (!copied) {
@@ -30,26 +31,43 @@ export function ShareButton({ title, className }: ShareButtonProps) {
       return;
     }
 
-    await navigator.clipboard
-      .writeText(url)
-      .then(() => setCopied(true))
-      .catch(() => {});
+    setFailed(false);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      setFailed(true);
+    }
   };
 
   return (
-    <button
-      type="button"
-      onClick={() => void share()}
-      className={cn(secondaryButton, "w-11 max-lg:px-0 lg:w-auto", className)}
-    >
-      {copied ? (
-        <CheckIcon aria-hidden="true" className="size-3.5 flex-none animate-word-in lg:size-3" />
-      ) : (
-        <ShareIcon aria-hidden="true" className="size-3.5 flex-none lg:size-3" />
+    <>
+      <button
+        type="button"
+        onClick={() => void share()}
+        className={cn(secondaryButton, "w-11 max-lg:px-0 lg:w-auto", className)}
+      >
+        {copied ? (
+          <CheckIcon
+            aria-hidden="true"
+            className="size-3.5 flex-none animate-word-in motion-reduce:animate-fade-in lg:size-3"
+          />
+        ) : (
+          <ShareIcon aria-hidden="true" className="size-3.5 flex-none lg:size-3" />
+        )}
+        <span aria-live="polite" className="sr-only lg:not-sr-only">
+          {copied ? (
+            <span className="animate-word-in motion-reduce:animate-fade-in">Link copiado</span>
+          ) : (
+            "Compartilhar"
+          )}
+        </span>
+      </button>
+      {failed && (
+        <p role="alert" className="w-full text-value text-muted">
+          Não foi possível copiar o link.
+        </p>
       )}
-      <span aria-live="polite" className="sr-only lg:not-sr-only">
-        {copied ? <span className="animate-word-in">Link copiado</span> : "Compartilhar"}
-      </span>
-    </button>
+    </>
   );
 }

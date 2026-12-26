@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import {
   activeSlide,
   carousel,
@@ -17,6 +17,10 @@ const genreButtons = (page: Page) =>
   page.locator('[aria-label="Filtrar por gênero"] button[aria-pressed]');
 
 const genre = (page: Page, name: string) => genreButtons(page).getByText(name, { exact: true });
+
+const filmStatus = (page: Page, text: RegExp) => page.getByRole("status").filter({ hasText: text });
+
+const loadingFilms = (page: Page) => filmStatus(page, /^Carregando filmes$/);
 
 test("home renders genres and movies", async ({ page }) => {
   await page.goto("/");
@@ -67,7 +71,7 @@ test("selecting every genre narrows the grid to movies in all of them", async ({
     await button.click();
   }
 
-  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(loadingFilms(page)).toHaveCount(0);
   expect(await cards.count()).toBeLessThan(fullPage);
 });
 
@@ -121,7 +125,7 @@ test("the genre filter survives opening a movie and going back", async ({ page }
   await page.goto("/");
   await genre(page, "Animação").click();
   await expect(page).toHaveURL(/genres=/);
-  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(loadingFilms(page)).toHaveCount(0);
 
   await movieCards(page).locator("a").first().click();
   await expect(page.getByRole("heading", { name: "Detalhes" })).toBeVisible();
@@ -163,8 +167,8 @@ test("sorting by score reorders the grid and keeps the genre filter", async ({ p
   await expect(page).toHaveURL(/sort=score/);
   await expect(page).toHaveURL(/genres=/);
   await expect(sortButton(page, "Nota")).toHaveAttribute("aria-pressed", "true");
-  await expect(page.locator("h1")).toHaveText("Mais bem avaliados");
-  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 2, name: "Mais bem avaliados" })).toBeVisible();
+  await expect(loadingFilms(page)).toHaveCount(0);
   await expect.poll(() => titles.allTextContents()).not.toEqual(popularTitles);
 
   const labels = await movieCards(page)
@@ -189,7 +193,7 @@ test("the default sort is left out of the url", async ({ page }) => {
   await sortButton(page, "Populares").click();
 
   await expect(page).not.toHaveURL(/sort=/);
-  await expect(page.locator("h1")).toHaveText("Populares");
+  await expect(page.getByRole("heading", { level: 2, name: "Populares" })).toBeVisible();
 });
 
 test("a sorted url is rendered sorted on the server", async ({ request }) => {
@@ -207,9 +211,9 @@ test("quick clicks keep every genre while movies load", async ({ page }) => {
   await genre(page, "Comédia").click();
 
   await expect(checkedGenres(page)).toHaveCount(2);
-  await expect(page.getByRole("status")).toBeVisible();
+  await expect(loadingFilms(page)).toBeVisible();
   await release();
-  await expect(page.getByRole("status")).toHaveCount(0, { timeout: 15_000 });
+  await expect(loadingFilms(page)).toHaveCount(0, { timeout: 15_000 });
 
   const genres: unknown = JSON.parse(new URL(page.url()).searchParams.get("genres") ?? "[]");
   expect(genres).toHaveLength(2);
@@ -237,7 +241,7 @@ test("hovering a movie card does not hide the grid", async ({ page }) => {
 
   await movieCards(page).locator("a").first().hover();
 
-  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(loadingFilms(page)).toHaveCount(0);
   await waitForMovieGrid(page);
 });
 
@@ -265,7 +269,7 @@ test("data the browser fetches later is cacheable on the cdn", async ({ page }) 
   const movies = page.waitForResponse((response) => isServerFn(response.url()));
   await genre(page, "Animação").click();
   expect((await movies).headers()["netlify-cdn-cache-control"]).toBe(cdnCacheControl(3600));
-  await expect(page.getByRole("status")).toHaveCount(0);
+  await expect(loadingFilms(page)).toHaveCount(0);
 
   const movie = page.waitForResponse((response) => isServerFn(response.url()));
   await movieCards(page).locator("a").first().hover();
@@ -338,6 +342,69 @@ test("show more keeps keyboard focus while the next page loads", async ({ page }
 
   await expect.poll(() => cards.count()).toBeGreaterThan(firstPage);
   await expect(showMore).toBeFocused();
+});
+
+test("the film count is announced after filtering and after loading more", async ({ page }) => {
+  await page.goto("/");
+  await waitForMovieGrid(page);
+  const count = /^(Mais de )?[\d.]+ filmes?\. Mostrando \d+\.$/;
+  await expect(filmStatus(page, count)).toBeAttached();
+  const before = await filmStatus(page, count).innerText();
+
+  await genre(page, "Drama").click();
+  await expect(filmStatus(page, count)).not.toHaveText(before);
+  const filtered = await movieCards(page).count();
+  await expect(filmStatus(page, count)).toHaveText(new RegExp(`Mostrando ${filtered}\\.$`));
+
+  await page.getByRole("button", { name: "Mostrar mais filmes" }).click();
+  await expect.poll(() => movieCards(page).count()).toBeGreaterThan(filtered);
+  const shown = await movieCards(page).count();
+  await expect(filmStatus(page, count)).toHaveText(new RegExp(`Mostrando ${shown}\\.$`));
+});
+
+const backgroundColor = (locator: Locator) =>
+  locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+
+test("the selected genre and sort stand out in forced colors", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/");
+
+  expect(await backgroundColor(genre(page, "Todos"))).not.toBe(
+    await backgroundColor(genre(page, "Drama")),
+  );
+  expect(await backgroundColor(sortButton(page, "Populares"))).not.toBe(
+    await backgroundColor(sortButton(page, "Nota")),
+  );
+  await expect(genre(page, "Todos")).toHaveCSS("forced-color-adjust", "none");
+  await expect(sortButton(page, "Populares")).toHaveCSS("forced-color-adjust", "none");
+});
+
+test("the skip link moves focus to the films", async ({ page }) => {
+  await page.goto("/");
+  await waitForMovieGrid(page);
+
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Pular para o conteúdo" });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Enter");
+  await expect(movieCards(page).first().locator("a").first()).toBeInViewport({ ratio: 0.5 });
+  await page.keyboard.press("Tab");
+
+  await expect(movieCards(page).first().locator("h3 a")).toBeFocused();
+  await expect(page).toHaveURL(/\/$/);
+});
+
+test("the home headings start at level 1 and skip no level", async ({ page }) => {
+  await page.goto("/");
+  await waitForMovieGrid(page);
+
+  const levels = await page
+    .locator("h1, h2, h3, h4, h5, h6")
+    .evaluateAll((headings) => headings.map((heading) => Number(heading.tagName.slice(1))));
+  expect(levels.filter((level) => level === 1)).toHaveLength(1);
+  expect(levels[0]).toBe(1);
+  expect(levels.every((level, index) => level - (levels[index - 1] ?? 0) <= 1)).toBe(true);
 });
 
 const nextFeatured = (page: Page) =>
@@ -421,6 +488,6 @@ test("the featured details link opens the movie page", async ({ page }) => {
 
 test("the featured carousel is rendered on the server", async ({ request }) => {
   const html = await (await request.get("/")).text();
-  expect(html).toContain('aria-roledescription="carousel"');
+  expect(html).toContain('aria-roledescription="carrossel"');
   expect(html).toContain('aria-roledescription="slide"');
 });

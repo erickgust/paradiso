@@ -79,9 +79,9 @@ describe("selectVideos", () => {
     ];
 
     expect(selectVideos(videos)).toEqual([
-      { key: "trailer-pt", name: "Trailer oficial", label: "Trailer" },
-      { key: "teaser", name: "Teaser", label: "Teaser" },
-      { key: "clip", name: "Cena do bar", label: "Cena" },
+      { key: "trailer-pt", name: "Trailer oficial", label: "Trailer", lang: "pt-BR" },
+      { key: "teaser", name: "Teaser", label: "Teaser", lang: "pt-BR" },
+      { key: "clip", name: "Cena do bar", label: "Cena", lang: "pt-BR" },
     ]);
   });
 
@@ -99,7 +99,13 @@ describe("selectVideos", () => {
 
   it("labels behind-the-scenes videos", () => {
     expect(selectVideos([video({ type: "Behind the Scenes" })])).toEqual([
-      { key: "k", name: "Trailer oficial", label: "Bastidores" },
+      { key: "k", name: "Trailer oficial", label: "Bastidores", lang: "pt-BR" },
+    ]);
+  });
+
+  it("marks the language of an English video", () => {
+    expect(selectVideos([video({ iso_639_1: "en", name: "Official trailer" })])).toEqual([
+      { key: "k", name: "Official trailer", label: "Trailer", lang: "en" },
     ]);
   });
 

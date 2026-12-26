@@ -72,8 +72,8 @@ describe("toMovieDetails", () => {
       directors: ["David Fincher"],
       trailer: { key: "abc", name: "Trailer oficial" },
       videos: [
-        { key: "abc", name: "Trailer oficial", label: "Trailer" },
-        { key: "teaser", name: "Teaser", label: "Teaser" },
+        { key: "abc", name: "Trailer oficial", label: "Trailer", lang: "pt-BR" },
+        { key: "teaser", name: "Teaser", label: "Teaser", lang: "pt-BR" },
       ],
       ageRestriction: "18",
       country: "BR",

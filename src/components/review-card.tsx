@@ -76,7 +76,10 @@ export function ReviewCard({ review }: ReviewCardProps) {
           </span>
         )}
       </div>
-      <p className="line-clamp-5 text-[1.0625rem] leading-[1.45] whitespace-pre-line md:line-clamp-6 md:text-value md:leading-[1.45]">
+      <p
+        lang="en"
+        className="line-clamp-5 text-[1.0625rem] leading-[1.45] whitespace-pre-line md:line-clamp-6 md:text-value md:leading-[1.45]"
+      >
         {review.text}
       </p>
       <div className="mt-auto flex items-center justify-between gap-4 border-t border-rule pt-2.5">
@@ -85,7 +88,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
           href={review.url}
           target="_blank"
           rel="noreferrer"
-          aria-label={`Ler a review de ${review.name} no TMDB`}
+          aria-label={`Ler no TMDB: review de ${review.name}`}
           className={moreLink}
         >
           Ler no TMDB
