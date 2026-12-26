@@ -6,6 +6,7 @@ import { pressable } from "@/components/pressable";
 import { SearchIcon } from "@/components/search-icon";
 import { genresQueryOptions } from "@/services/genres-services";
 import { searchQueryOptions } from "@/services/movies-services";
+import { isDialogOpen } from "@/utils/is-dialog-open";
 import { isSearchShortcut } from "@/utils/search-shortcut";
 
 const [SearchDialog, prefetchSearchDialog] = lazyComponent(() =>
@@ -37,25 +38,11 @@ export function MovieSearch() {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
-      const { target } = event;
-      const field =
-        target !== null &&
-        "tagName" in target &&
-        typeof target.tagName === "string" &&
-        "isContentEditable" in target
-          ? { tagName: target.tagName, isContentEditable: target.isContentEditable === true }
-          : null;
-      const shortcut = isSearchShortcut({
-        key: event.key,
-        ctrlKey: event.ctrlKey,
-        metaKey: event.metaKey,
-        altKey: event.altKey,
-        defaultPrevented: event.defaultPrevented,
-        target: field,
-      });
-      if (shortcut) {
+      if (isSearchShortcut(event)) {
         event.preventDefault();
-        openSearch();
+        if (!isDialogOpen()) {
+          openSearch();
+        }
       }
     }
     window.addEventListener("keydown", onKeyDown);
@@ -70,7 +57,7 @@ export function MovieSearch() {
         aria-label="Buscar filmes"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-keyshortcuts="/"
+        aria-keyshortcuts="Control+K Meta+K"
         onClick={openSearch}
         onPointerEnter={prefetch}
         onFocus={prefetch}

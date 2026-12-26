@@ -2,11 +2,14 @@ import type { Page } from "@playwright/test";
 import {
   expect,
   fixedRevealDelay,
+  holdServerFns,
   isChunk,
   isServerFn,
+  movieCards,
   openDelay,
   recordRequests,
   test,
+  waitForMovieGrid,
 } from "./fixtures";
 
 const searchBox = (page: Page) => page.getByRole("combobox", { name: "Buscar filmes" });
@@ -48,7 +51,8 @@ test("typing finds a movie and choosing it opens its page", async ({ page }) => 
 
 test("the keyboard opens search and Enter opens the highlighted film", async ({ page }) => {
   await page.goto("/550");
-  await page.keyboard.press("/");
+  await page.waitForLoadState("networkidle");
+  await page.keyboard.press("ControlOrMeta+k");
   await expect(searchBox(page)).toBeFocused();
   await searchBox(page).pressSequentially("matrix");
 
@@ -58,6 +62,91 @@ test("the keyboard opens search and Enter opens the highlighted film", async ({ 
 
   await expect(page).toHaveURL(/\/\d+$/);
   await expect(page).not.toHaveURL(/\/550$/);
+});
+
+test("a plain slash does not open search", async ({ page }) => {
+  await page.goto("/550");
+  await page.waitForLoadState("networkidle");
+
+  await page.keyboard.press("/");
+
+  await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger(page)).toHaveAttribute("aria-keyshortcuts", "Control+K Meta+K");
+});
+
+for (const forcedColors of ["none", "active"] as const) {
+  test(`the highlighted film has an outline with forced colors ${forcedColors}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors });
+    await openSearch(page);
+    await expect.poll(() => page.getByRole("option").count(), { timeout: 10_000 }).toBe(5);
+
+    await page.keyboard.press("ArrowDown");
+
+    const options = page.getByRole("option");
+    await expect(options.nth(1)).toHaveCSS("outline-style", "solid");
+    await expect(options.nth(0)).toHaveCSS("outline-style", "none");
+  });
+}
+
+test("the number of results is announced in Portuguese", async ({ page }) => {
+  await openSearch(page);
+  await searchBox(page).fill("clube da luta");
+
+  await expect(page.getByRole("status").filter({ hasText: /^\d+ resultados?$/ })).toBeAttached();
+});
+
+test("choosing a film moves focus to its heading", async ({ page }) => {
+  await openSearch(page);
+  await searchBox(page).fill("clube da luta");
+  await page
+    .getByRole("option", { name: /Clube da Luta/ })
+    .first()
+    .click();
+  const heading = page.getByRole("heading", { level: 1, name: "Clube da Luta" });
+  await expect(heading).toBeFocused();
+
+  await page.locator("header a").first().click();
+  await waitForMovieGrid(page);
+  await trigger(page).click();
+  await searchBox(page).fill("clube da luta");
+  await page
+    .getByRole("option", { name: /Clube da Luta/ })
+    .first()
+    .click();
+  await expect(heading).toBeFocused();
+});
+
+test("the shortcut does not open search behind a video", async ({ page }) => {
+  await page.goto("/550");
+  await trigger(page).hover();
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("link", { name: "Assistir ao trailer" }).click();
+  const close = page.getByRole("button", { name: "Fechar vídeo" });
+  await expect(close).toBeFocused();
+
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.waitForTimeout(fixedRevealDelay);
+
+  await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(close).toBeFocused();
+});
+
+test("a film that finishes loading leaves focus in an open search", async ({ page }) => {
+  await page.goto("/");
+  await waitForMovieGrid(page);
+  const release = await holdServerFns(page);
+  const card = movieCards(page).first().locator("h3 a");
+  const title = await card.innerText();
+  await card.click();
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(searchBox(page)).toBeFocused();
+
+  await release();
+
+  await expect(page.locator("h1")).toHaveText(title);
+  await expect(searchBox(page)).toBeFocused();
 });
 
 test("Escape clears the text, then closes and returns focus", async ({ page }) => {
@@ -207,7 +296,7 @@ test("search reuses results it already loaded", async ({ page }) => {
   await expect(page.getByText("Populares agora")).toBeVisible();
   await searchBox(page).fill("clube");
   await expect(page.getByText("Filmes", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Fechar busca" }).click();
+  await page.getByRole("button", { name: "Esc: fechar busca" }).click();
   await trigger(page).click();
   await expect.poll(() => page.getByRole("option").count()).toBe(5);
 

@@ -11,7 +11,7 @@ import {
 } from "@ui-sdk/react/command";
 import { Dialog, DialogClose, DialogContent, DialogTitle } from "@ui-sdk/react/dialog";
 import { useState } from "react";
-import type { RefObject } from "react";
+import type { ComponentProps, RefObject } from "react";
 import { pressable } from "@/components/pressable";
 import { SearchIcon } from "@/components/search-icon";
 import { loadGenreCatalog, useGenreCatalog } from "@/services/genres-services";
@@ -46,6 +46,13 @@ export function SearchDialog({ open, onOpenChange, returnFocusTo }: SearchDialog
   );
 }
 
+const announceResults: ComponentProps<typeof Command>["announcement"] = (change) => {
+  if (change.type !== "results") {
+    return null;
+  }
+  return change.loading ? "Buscando" : countLabel(change.count, "resultado", "resultados");
+};
+
 function SearchPanel({ onChoose }: { onChoose: () => void }) {
   const [text, setText] = useState("");
   const queryClient = useQueryClient();
@@ -70,19 +77,20 @@ function SearchPanel({ onChoose }: { onChoose: () => void }) {
       }}
       filter={false}
       status={results.status}
+      announcement={announceResults}
       autoHighlight
       onAction={onChoose}
       className="flex min-h-0 flex-1 flex-col md:block"
     >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-rule py-1.5 pr-3 pl-5 md:block md:border-0 md:p-0">
-        <div className="flex h-11 items-center gap-2.5 border border-line bg-white px-3 md:h-10 md:pr-1.5">
+        <div className="relative z-1 flex h-11 items-center gap-2.5 border border-line bg-white px-3 has-[input:focus]:border-ink md:h-10 md:pr-1.5">
           <SearchIcon className="size-3.75 flex-none md:size-3.5" />
           <CommandInput
             id="movie-search-input"
             type="search"
             aria-label="Buscar filmes"
             placeholder="Buscar filmes"
-            className="min-w-0 flex-1 bg-transparent text-value text-ink outline-none placeholder:text-faint md:text-base [&::-webkit-search-cancel-button]:hidden"
+            className="min-w-0 flex-1 bg-transparent text-value text-ink outline-none placeholder:text-muted md:text-base [&::-webkit-search-cancel-button]:hidden"
           />
           {text !== "" && (
             <button
@@ -110,7 +118,7 @@ function SearchPanel({ onChoose }: { onChoose: () => void }) {
             </button>
           )}
           <DialogClose
-            aria-label="Fechar busca"
+            aria-label="Esc: fechar busca"
             className={cn(
               "hidden h-5.5 min-w-5.5 flex-none items-center justify-center border border-line px-1.25 cap text-ink md:inline-flex",
               pressable,
@@ -128,7 +136,7 @@ function SearchPanel({ onChoose }: { onChoose: () => void }) {
 
       <div className="flex min-h-0 flex-1 flex-col px-5 pt-5 md:-mt-px md:block md:border md:border-line md:bg-white md:p-0 md:shadow-[0_16px_40px_rgba(10,10,10,0.12)]">
         <div className="flex items-center justify-between border-b border-rule pb-2.5 md:border-0 md:px-4 md:pt-3">
-          <span className="cap text-faint">{searching ? "Filmes" : "Populares agora"}</span>
+          <span className="cap text-muted">{searching ? "Filmes" : "Populares agora"}</span>
           <span className="cap text-muted">
             {results.status === "loading" && loaded === undefined
               ? "Buscando…"
@@ -190,7 +198,7 @@ function SuggestionRow({ movie, query }: { movie: SearchSuggestion; query: strin
           }}
         />
       }
-      className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3.5 border-b border-rule px-5 py-2.5 text-ink no-underline data-highlighted:bg-cream md:grid-cols-[2rem_minmax(0,1fr)_auto] md:gap-3 md:px-4 md:py-2"
+      className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-3.5 border-b border-rule px-5 py-2.5 text-ink no-underline data-highlighted:bg-cream data-highlighted:outline-2 data-highlighted:-outline-offset-2 data-highlighted:outline-ink md:grid-cols-[2rem_minmax(0,1fr)_auto] md:gap-3 md:px-4 md:py-2"
     >
       <span
         className={cn(
@@ -230,9 +238,9 @@ function SuggestionRow({ movie, query }: { movie: SearchSuggestion; query: strin
       <span
         role="img"
         aria-label={movie.score === null ? "Sem nota no TMDB" : `Nota no TMDB: ${movie.score}`}
-        className="flex flex-col items-end text-score"
+        className="flex flex-col items-end text-muted"
       >
-        <span aria-hidden="true" className="cap text-score md:hidden">
+        <span aria-hidden="true" className="cap md:hidden">
           TMDB
         </span>
         <span aria-hidden="true" className="text-card-sm md:text-value">
